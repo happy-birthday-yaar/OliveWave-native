@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 OliveWave Authors (https://github.com/Clash-Projects/LastWave-Native)
+ * Copyright (C) 2026 OliveWave Authors (https://github.com/happy-birthday-yaar/OliveWave-native)
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *

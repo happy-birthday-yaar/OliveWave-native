@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 OliveWave Authors (https://github.com/Clash-Projects/LastWave-Native)
+ * Copyright (C) 2026 OliveWave Authors (https://github.com/happy-birthday-yaar/OliveWave-native)
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
@@ -87,7 +87,7 @@ object DiscordPresence {
      * Repo the card's buttons open — this Android project, so "Get OliveWave"
      * lands on the native build.
      */
-    const val PROJECT_URL = "https://github.com/Clash-Projects/LastWave-Native"
+    const val PROJECT_URL = "https://github.com/happy-birthday-yaar/OliveWave-native"
     const val RELEASES_URL = "$PROJECT_URL/releases"
     const val DEFAULT_BUTTON_1 = "Listen On OliveWave"
     const val DEFAULT_BUTTON_2 = "Get OliveWave"

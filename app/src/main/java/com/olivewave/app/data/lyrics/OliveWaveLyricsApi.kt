@@ -61,7 +61,7 @@ class OliveWaveLyricsApi @Inject constructor(private val okHttpClient: OkHttpCli
         videoId?.takeIf { it.isNotBlank() }?.let { url.addQueryParameter("yt_id", it) }
         val request = Request.Builder()
             .url(url.build())
-            .header("User-Agent", "OliveWave/${BuildConfig.VERSION_NAME} (https://github.com/Clash-Projects/LastWave-Native)")
+            .header("User-Agent", "OliveWave/${BuildConfig.VERSION_NAME} (https://github.com/happy-birthday-yaar/OliveWave-native)")
             .header("Accept", "application/json")
             .get()
             .build()

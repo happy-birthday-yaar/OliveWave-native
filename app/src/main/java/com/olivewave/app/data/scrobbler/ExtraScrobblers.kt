@@ -77,7 +77,7 @@ internal fun normalizeServer(raw: String, fallback: String): String {
 }
 
 private val json = Json { ignoreUnknownKeys = true }
-private val USER_AGENT = "OliveWave/${BuildConfig.VERSION_NAME} (https://github.com/Clash-Projects/LastWave-Native)"
+private val USER_AGENT = "OliveWave/${BuildConfig.VERSION_NAME} (https://github.com/happy-birthday-yaar/OliveWave-native)"
 private const val TAG = "ExtraScrobblers"
 
 internal object ExtraScrobbleStamp {

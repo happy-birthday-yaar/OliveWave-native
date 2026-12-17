@@ -104,7 +104,7 @@ class LrcRedLyricsApi @Inject constructor(
     private suspend fun fetchUrl(url: String): String? {
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "OliveWave-Android/1.0 (https://github.com/clash-projects/OliveWave)")
+            .header("User-Agent", "OliveWave-Android/1.0 (https://github.com/happy-birthday-yaar/OliveWave-native)")
             .header("Accept", "*/*")
             .get()
             .build()

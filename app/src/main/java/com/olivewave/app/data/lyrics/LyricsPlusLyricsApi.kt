@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val LYRICS_PLUS_UA = "OliveWave-Android/1.0 (https://github.com/clash-projects/OliveWave)"
+private const val LYRICS_PLUS_UA = "OliveWave-Android/1.0 (https://github.com/happy-birthday-yaar/OliveWave-native)"
 
 private val BACKEND_HOSTS = listOf(
     "https://lyricsplus.prjktla.my.id",

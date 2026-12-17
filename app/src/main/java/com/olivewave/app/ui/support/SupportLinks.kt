@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.olivewave.app.R
 
 internal object SupportLinks {
-    const val GITHUB_REPO_URL = "https://github.com/Clash-Projects/LastWave-Native"
+    const val GITHUB_REPO_URL = "https://github.com/happy-birthday-yaar/OliveWave-native"
     const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/ajisth"
 
     data class CryptoNetwork(@param:StringRes val network: Int, val address: String)

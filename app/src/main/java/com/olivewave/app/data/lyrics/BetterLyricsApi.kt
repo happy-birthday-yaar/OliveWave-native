@@ -149,7 +149,7 @@ class BetterLyricsApi @Inject constructor(
         }
         val request = Request.Builder()
             .url(builder.build())
-            .header("User-Agent", "OliveWave-Android/1.0 (https://github.com/clash-projects/OliveWave)")
+            .header("User-Agent", "OliveWave-Android/1.0 (https://github.com/happy-birthday-yaar/OliveWave-native)")
             .header("Accept", "application/json")
             .get()
             .build()

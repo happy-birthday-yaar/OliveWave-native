@@ -100,6 +100,6 @@ class UnisonLyricsApi @Inject constructor(
     companion object {
         private const val TTML = "ttml"
         private const val PLAIN = "plain"
-        private const val USER_AGENT = "OliveWave-Android/1.0 (https://github.com/clash-projects/OliveWave)"
+        private const val USER_AGENT = "OliveWave-Android/1.0 (https://github.com/happy-birthday-yaar/OliveWave-native)"
     }
 }

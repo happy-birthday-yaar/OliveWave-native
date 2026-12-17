@@ -8,19 +8,19 @@ class AppUpdateManagerTest {
     private val sampleAssets = listOf(
         ReleaseAsset(
             name = "OliveWave-v4.2.4-android7.apk",
-            downloadUrl = "https://github.com/Clash-Projects/LastWave-Native/releases/download/4.2.4/OliveWave-v4.2.4-android7.apk",
+            downloadUrl = "https://github.com/happy-birthday-yaar/OliveWave-native/releases/download/4.2.4/OliveWave-v4.2.4-android7.apk",
         ),
         ReleaseAsset(
             name = "OliveWave-v4.2.4-universal-uncompressed.apk",
-            downloadUrl = "https://github.com/Clash-Projects/LastWave-Native/releases/download/4.2.4/OliveWave-v4.2.4-universal-uncompressed.apk",
+            downloadUrl = "https://github.com/happy-birthday-yaar/OliveWave-native/releases/download/4.2.4/OliveWave-v4.2.4-universal-uncompressed.apk",
         ),
         ReleaseAsset(
             name = "OliveWave-v4.2.4-universal.apk",
-            downloadUrl = "https://github.com/Clash-Projects/LastWave-Native/releases/download/4.2.4/OliveWave-v4.2.4-universal.apk",
+            downloadUrl = "https://github.com/happy-birthday-yaar/OliveWave-native/releases/download/4.2.4/OliveWave-v4.2.4-universal.apk",
         ),
         ReleaseAsset(
             name = "SHA256SUMS.txt",
-            downloadUrl = "https://github.com/Clash-Projects/LastWave-Native/releases/download/4.2.4/SHA256SUMS.txt",
+            downloadUrl = "https://github.com/happy-birthday-yaar/OliveWave-native/releases/download/4.2.4/SHA256SUMS.txt",
         ),
     )
 

@@ -2910,7 +2910,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_source_code),
                                 subtitle = "github.com/Clash-Projects/LastWave-Native",
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Clash-Projects/LastWave-Native"))
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/happy-birthday-yaar/OliveWave-native"))
                                     if (!startActivitySafely(context, intent)) {
                                         viewModel.showToast(context.getString(R.string.toast_no_browser_plain))
                                     }
@@ -2925,7 +2925,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_desktop_app),
                                 subtitle = "github.com/Clash-Projects/OliveWave-Desktop",
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Clash-Projects/OliveWave-Desktop"))
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/happy-birthday-yaar/OliveWave-native-Desktop"))
                                     if (!startActivitySafely(context, intent)) {
                                         viewModel.showToast(context.getString(R.string.toast_no_browser_plain))
                                     }

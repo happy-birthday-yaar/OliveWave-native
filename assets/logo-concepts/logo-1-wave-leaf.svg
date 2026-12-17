@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OliveWave">
+  <rect width="512" height="512" rx="128" fill="#0E120E"/>
+  <path d="M120 300c32-84 72-84 104 0s72 84 104 0" fill="none" stroke="#C9FB00" stroke-width="30" stroke-linecap="round"/>
+  <path d="M330 140c34 20 44 58 12 90-34-30-26-68-12-90z" fill="#F5F2EA"/>
+</svg>

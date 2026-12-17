@@ -36,7 +36,7 @@ private fun gsFlex(
     grade: Float = 0f,
 ): FontFamily = FontFamily(
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = when {
             weight >= 700f -> FontWeight.Bold
             weight >= 600f -> FontWeight.SemiBold
@@ -44,11 +44,8 @@ private fun gsFlex(
             else -> FontWeight.Normal
         },
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(weight.toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", round),
+            FontVariation.weight(weight.toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
-            FontVariation.Setting("GRAD", grade),
         ),
     ),
 )
@@ -74,52 +71,42 @@ private fun lyricsFamilyWithWeights(
     opticalSize: Float,
 ): FontFamily = FontFamily(
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight((boldWeight - 200f).toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.weight((boldWeight - 200f).toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
         ),
     ),
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = FontWeight.SemiBold,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight((boldWeight - 80f).toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.weight((boldWeight - 80f).toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
         ),
     ),
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(boldWeight.toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.weight(boldWeight.toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
         ),
     ),
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = FontWeight.ExtraBold,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(extraBoldWeight.toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.weight(extraBoldWeight.toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
         ),
     ),
     Font(
-        R.font.google_sans_flex,
+        R.font.dmsans,
         weight = FontWeight.Black,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight((extraBoldWeight + 50f).toInt().coerceIn(1, 1000)),
-            FontVariation.width(width),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.weight((extraBoldWeight + 50f).toInt().coerceIn(100, 1000)),
             FontVariation.Setting("opsz", opticalSize),
         ),
     ),

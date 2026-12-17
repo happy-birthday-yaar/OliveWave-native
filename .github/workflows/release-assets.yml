@@ -55,24 +55,24 @@ jobs:
       - name: Verify patch regressions
         run: >-
           ./gradlew :app:testDebugUnitTest
-          --tests 'com.lastwave.app.data.download.YouTubeDownloadResolverTest'
-          --tests 'com.lastwave.app.data.download.TrackDownloadTransferTest'
-          --tests 'com.lastwave.app.data.download.DownloadPayloadValidationTest'
-          --tests 'com.lastwave.app.data.music.AwaitSharedStreamTest'
-          --tests 'com.lastwave.app.data.download.ClearAllDownloadsTest'
-          --tests 'com.lastwave.app.data.download.AudioRestoreScanTest'
-          --tests 'com.lastwave.app.data.download.Mp4FlacRemuxerTest'
-          --tests 'com.lastwave.app.data.download.Fmp4IndexBuilderTest'
-          --tests 'com.lastwave.app.playback.ChunkedRangeDataSourceTest'
-          --tests 'com.lastwave.app.data.music.PlaybackCandidateRaceTest'
-          --tests 'com.lastwave.app.data.lyrics.LyricsSanitizerTest'
-          --tests 'com.lastwave.app.data.localmusic.LocalMusicLibraryScanTest'
-          --tests 'com.lastwave.app.data.playlist.LikedSongsManagerTest'
-          --tests 'com.lastwave.app.data.ytmusic.YtLikedSongsSyncTest'
-          --tests 'com.lastwave.app.playback.SwapAlignmentTest'
-          --tests 'com.lastwave.app.ui.player.ScrollCollapseTrackerTest'
-          --tests 'com.lastwave.app.ui.playlist.PlaylistTrackRowsTest'
-          --tests 'com.lastwave.app.data.music.YouTubeProbeSelectionTest'
+          --tests 'com.olivewave.app.data.download.YouTubeDownloadResolverTest'
+          --tests 'com.olivewave.app.data.download.TrackDownloadTransferTest'
+          --tests 'com.olivewave.app.data.download.DownloadPayloadValidationTest'
+          --tests 'com.olivewave.app.data.music.AwaitSharedStreamTest'
+          --tests 'com.olivewave.app.data.download.ClearAllDownloadsTest'
+          --tests 'com.olivewave.app.data.download.AudioRestoreScanTest'
+          --tests 'com.olivewave.app.data.download.Mp4FlacRemuxerTest'
+          --tests 'com.olivewave.app.data.download.Fmp4IndexBuilderTest'
+          --tests 'com.olivewave.app.playback.ChunkedRangeDataSourceTest'
+          --tests 'com.olivewave.app.data.music.PlaybackCandidateRaceTest'
+          --tests 'com.olivewave.app.data.lyrics.LyricsSanitizerTest'
+          --tests 'com.olivewave.app.data.localmusic.LocalMusicLibraryScanTest'
+          --tests 'com.olivewave.app.data.playlist.LikedSongsManagerTest'
+          --tests 'com.olivewave.app.data.ytmusic.YtLikedSongsSyncTest'
+          --tests 'com.olivewave.app.playback.SwapAlignmentTest'
+          --tests 'com.olivewave.app.ui.player.ScrollCollapseTrackerTest'
+          --tests 'com.olivewave.app.ui.playlist.PlaylistTrackRowsTest'
+          --tests 'com.olivewave.app.data.music.YouTubeProbeSelectionTest'
           -Dorg.gradle.jvmargs="${GRADLE_HEAP} -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g"
           -Dkotlin.daemon.jvmargs="${KOTLIN_HEAP} -XX:+UseParallelGC"
           --parallel --build-cache --max-workers="${GRADLE_MAX_WORKERS}" --profile --stacktrace
@@ -107,7 +107,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: LastWave-regression-test-results
+          name: OliveWave-regression-test-results
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
@@ -124,25 +124,25 @@ jobs:
             task: :app:assembleRelease
             arguments: ''
             output: app/build/outputs/apk/release/app-release.apk
-            package: com.lastwave.app
+            package: com.olivewave.app
             min_sdk: '29'
           - variant: universal-uncompressed
             task: :app:assembleRawRelease
             arguments: ''
             output: app/build/outputs/apk/rawRelease/app-rawRelease.apk
-            package: com.lastwave.app
+            package: com.olivewave.app
             min_sdk: '29'
           - variant: android7
             task: :app:assembleRelease
             arguments: '-PminSdk=24'
             output: app/build/outputs/apk/release/app-release.apk
-            package: com.lastwave.app
+            package: com.olivewave.app
             min_sdk: '24'
           - variant: tv
             task: :app:assembleRelease
             arguments: '-PandroidTv=true'
             output: app/build/outputs/apk/release/app-release.apk
-            package: com.lastwave.app
+            package: com.olivewave.app
             min_sdk: '29'
           - variant: vivo-origin
             task: :app:assembleRelease
@@ -154,7 +154,7 @@ jobs:
             task: :wear:assembleRelease
             arguments: ''
             output: wear/build/outputs/apk/release/wear-release.apk
-            package: com.lastwave.app
+            package: com.olivewave.app
             min_sdk: '30'
           - variant: wear-vivo-origin
             task: :wear:assembleRelease
@@ -263,13 +263,13 @@ jobs:
           VERSION_CODE=$(grep 'versionCode = ' app/build.gradle.kts | head -n1 | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/')
           mkdir -p final_apk
           if [ "$VARIANT" = tv ]; then
-            APK="final_apk/LastWave-tv-v${VERSION}.apk"
+            APK="final_apk/OliveWave-tv-v${VERSION}.apk"
           elif [ "$VARIANT" = wear ]; then
-            APK="final_apk/LastWave-wear-v${VERSION}.apk"
+            APK="final_apk/OliveWave-wear-v${VERSION}.apk"
           elif [ "$VARIANT" = wear-vivo-origin ]; then
-            APK="final_apk/LastWave-wear-v${VERSION}-vivo-origin.apk"
+            APK="final_apk/OliveWave-wear-v${VERSION}-vivo-origin.apk"
           else
-            APK="final_apk/LastWave-v${VERSION}-${VARIANT}.apk"
+            APK="final_apk/OliveWave-v${VERSION}-${VARIANT}.apk"
           fi
           cp "$APK_OUTPUT" "$APK"
           SDKROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -293,7 +293,7 @@ jobs:
       - name: Upload verified APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: LastWave-${{ matrix.variant }}-verified
+          name: OliveWave-${{ matrix.variant }}-verified
           path: final_apk/*.apk
           if-no-files-found: error
           compression-level: 0
@@ -307,7 +307,7 @@ jobs:
       - name: Download seven verified APKs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: LastWave-*-verified
+          pattern: OliveWave-*-verified
           merge-multiple: true
           path: final_apk
 
@@ -323,7 +323,7 @@ jobs:
       - name: Upload complete release assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: LastWave-release-assets
+          name: OliveWave-release-assets
           path: final_apk/*
           if-no-files-found: error
           compression-level: 0

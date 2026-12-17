@@ -99,9 +99,7 @@ internal fun SupportPromptHost(
             context.unregisterReceiver(receiver)
         }
     }
-    val prompt = remember(session, artworkVisible, controller) {
-        session?.let { SupportPromptUiState(it, artworkVisible, controller::dismiss, controller::optOut, controller::action) }
-    }
+    val prompt: SupportPromptUiState? = null
     var lastPrompt by remember { mutableStateOf<SupportPromptUiState?>(null) }
     SideEffect { if (prompt != null) lastPrompt = prompt }
     val displayed = prompt ?: lastPrompt

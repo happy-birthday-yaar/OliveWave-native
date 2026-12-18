@@ -67,7 +67,7 @@ fun ShelfFeaturedCard(
         }
     }
     Box(
-        modifier.width(cardWidth).aspectRatio(1f).clip(RoundedCornerShape(8.dp))
+        modifier.width(cardWidth).aspectRatio(1f).clip(RoundedCornerShape(CardTokens.coverCornerRadius))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .cardPressable(onClick = onClick, onLongClick = onLongClick)
             .semantics { contentDescription = "Play $title, $artist" },

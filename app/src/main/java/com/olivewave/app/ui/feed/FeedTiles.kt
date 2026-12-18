@@ -133,6 +133,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.olivewave.app.ui.feed.cards.CardTokens
 import com.olivewave.app.ui.feed.cards.CardTextArea
+import com.olivewave.app.ui.feed.cards.cardPressable
 import com.olivewave.app.ui.feed.cards.rememberSquareCardWidth
 import com.olivewave.app.ui.feed.cards.rememberWideCardWidth
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -202,7 +203,7 @@ internal fun ExpressiveGreetingHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 2.dp),
+            .padding(horizontal = 16.dp, vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (formattedDate.isNotBlank()) {
@@ -252,7 +253,7 @@ internal fun QuickTilesLoadingSkeleton() {
     val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         userScrollEnabled = false,
     ) {
         items(4) {
@@ -424,7 +425,7 @@ internal fun TasteStrip(
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(top = 10.dp),
+            modifier = Modifier.padding(top = 12.dp),
         ) {
             items(tags, key = { it }, contentType = { "filter_tag" }) { tag ->
                 val isLoading = launching?.equals(tag.displayName(), ignoreCase = true) == true
@@ -577,7 +578,7 @@ internal fun QuickTilesGrid(
     androidx.compose.foundation.lazy.LazyRow(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(
             items = tiles,
@@ -634,7 +635,6 @@ internal fun QuickTileCard(
     }
 
     Surface(
-        onClick = onClick,
         shape = tileShape,
         color = when {
             isLikedTile -> MaterialTheme.colorScheme.primaryContainer
@@ -649,7 +649,8 @@ internal fun QuickTileCard(
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.10f),
         ),
         modifier = modifier
-            .width(136.dp),
+            .width(136.dp)
+            .cardPressable(onClick = onClick),
     ) {
         Column(
             modifier = Modifier
@@ -774,7 +775,7 @@ internal fun QuickPicksRows(
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = Modifier.padding(top = 12.dp),
     ) {
         itemsIndexed(columns) { columnIndex, column ->
             Column(
@@ -846,7 +847,9 @@ internal fun QuickPicksRows(
                             }
                             IconButton(
                                 onClick = { onMenuClick(track) },
-                                modifier = Modifier.size(36.dp),
+                                // 48dp keeps the menu's touch target accessible; the
+                                // glyph stays 20dp so the row still reads as a row.
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     Icons.Rounded.MoreVert,

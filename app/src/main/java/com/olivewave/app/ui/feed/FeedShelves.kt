@@ -771,9 +771,11 @@ internal fun HomeContainerSection(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     Column(
+        // Rows and headers own their 16dp content padding, so the section adds
+        // none horizontally: every edge in the feed lines up on one 16dp margin.
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+            .padding(vertical = 12.dp),
         content = content,
     )
 }

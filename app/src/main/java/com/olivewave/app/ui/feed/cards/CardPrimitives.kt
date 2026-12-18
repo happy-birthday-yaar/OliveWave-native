@@ -51,9 +51,11 @@ internal fun Modifier.cardPressable(
     val haptics = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    // Critically damped: a press is not a momentum gesture, so any bounce reads
+    // as a wobble. One spring for every card keeps the whole feed feeling alike.
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessHigh),
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh),
         label = "cardPressScale",
     )
     return this
@@ -132,7 +134,7 @@ internal fun CardTextArea(
             text = title,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = CardTokens.titleFontSize,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 lineHeight = CardTokens.titleLineHeight,
             ),
             maxLines = 1,

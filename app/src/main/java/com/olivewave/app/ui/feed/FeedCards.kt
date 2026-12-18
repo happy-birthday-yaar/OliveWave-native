@@ -6,10 +6,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -116,10 +113,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import com.olivewave.app.R
@@ -134,6 +129,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.olivewave.app.ui.feed.cards.CardTokens
 import com.olivewave.app.ui.feed.cards.CardTextArea
+import com.olivewave.app.ui.feed.cards.cardPressable
 import com.olivewave.app.ui.feed.cards.rememberSquareCardWidth
 import com.olivewave.app.ui.feed.cards.rememberWideCardWidth
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -391,7 +387,7 @@ internal fun FeedMediaRow(
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
-        modifier = Modifier.padding(top = 10.dp),
+        modifier = Modifier.padding(top = 12.dp),
         content = content,
     )
 }
@@ -409,29 +405,19 @@ internal fun FeedMediaCard(
     badgeText: String? = null,
     cardWidth: androidx.compose.ui.unit.Dp = rememberSquareCardWidth(),
 ) {
-    val haptics = LocalHapticFeedback.current
     val coverHeight = cardWidth
     Column(
         modifier = Modifier
             .width(cardWidth)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onLongClick = onLongClick,
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
-            ),
+            .cardPressable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Box(modifier = Modifier.width(cardWidth).height(coverHeight)) {
-            // No onClick here on purpose: the outer Column's combinedClickable
-            // owns tap + long-press for the whole card. An inner clickable
-            // Surface would swallow the press and starve the long-press tray.
+            // No onClick here on purpose: the outer cardPressable owns tap +
+            // long-press for the whole card. An inner clickable Surface would
+            // swallow the press and starve the long-press tray.
             Surface(
                 shape = RoundedCornerShape(CardTokens.coverCornerRadius),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 1.dp,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(Modifier.fillMaxSize()) {
@@ -497,31 +483,16 @@ internal fun RecentTrackCard(
     val ago = remember(track.date?.uts, track.url) { relativeTime(context, track.date?.uts) }
     val primaryArtistName = remember(track.artist.displayName) { ArtistHelper.primaryArtist(track.artist.displayName) }
     val subtitle = if (ago != null) "$primaryArtistName \u2022 $ago" else primaryArtistName
-    val haptics = LocalHapticFeedback.current
     val cardWidth = rememberSquareCardWidth()
     val coverHeight = cardWidth
     Column(
         modifier = Modifier
             .width(cardWidth)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
-                onLongClick = onLongClick?.let {
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                },
-            ),
+            .cardPressable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Surface(
             shape = RoundedCornerShape(CardTokens.coverCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 1.dp,
             modifier = Modifier.width(cardWidth).height(coverHeight),
         ) {
             Box(Modifier.fillMaxSize()) {
@@ -565,7 +536,6 @@ internal fun ChartTrackCard(
     onLongClick: (() -> Unit)? = null,
 ) {
     val isTop3 = rank <= 3
-    val haptics = LocalHapticFeedback.current
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = if (isTop3) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
@@ -574,18 +544,7 @@ internal fun ChartTrackCard(
         modifier = Modifier
             .width(288.dp)
             .height(76.dp)
-            .combinedClickable(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
-                onLongClick = onLongClick?.let {
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                },
-            ),
+            .cardPressable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

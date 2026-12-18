@@ -176,7 +176,9 @@ private fun LazyListScope.feedSectionItem(
     content: @Composable LazyItemScope.() -> Unit,
 ) {
     item(key = key, contentType = contentType) {
-        Box(Modifier.fillMaxWidth()) { content() }
+        // Sections stream in as their data lands; the default item animation
+        // fades each one in and slides the rest when the order changes.
+        Box(Modifier.fillMaxWidth().animateItem()) { content() }
     }
 }
 
@@ -1197,7 +1199,7 @@ fun FeedScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(top = 10.dp, bottom = 10.dp),
+                                                    .padding(vertical = 12.dp),
                                             ) {
                                                 SpotlightPager(listOf(spotlight) + spotlight.more) { item ->
                                                     SpotlightHeroCard(
@@ -1225,7 +1227,7 @@ fun FeedScreen(
                                             )
                                             LazyRow(
                                                 contentPadding = PaddingValues(horizontal = 16.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                 modifier = Modifier.padding(top = 12.dp),
                                             ) {
                                                 itemsIndexed(individualTopArtists) { index, artist ->
@@ -1324,7 +1326,7 @@ fun FeedScreen(
                                             )
                                             LazyRow(
                                                 contentPadding = PaddingValues(horizontal = 16.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                 modifier = Modifier.padding(top = 12.dp),
                                             ) {
                                                 itemsIndexed(state.feedData.charts.take(15)) { index, track ->
@@ -1400,7 +1402,6 @@ fun FeedScreen(
                                                 },
                                                 onLongClick = { sectionMenuTarget = "podcast_shelf" to "Podcasts" },
                                             )
-                                            Spacer(Modifier.height(8.dp))
                                             FeedMediaRow(
                                                 content = {
                                                     items(

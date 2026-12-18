@@ -259,6 +259,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -578,6 +579,9 @@ internal fun FullPlayer(
     var isArtworkDragging by remember(track.videoId, track.title) { mutableStateOf(false) }
     var artworkDragX by remember(track.videoId, track.title) { mutableFloatStateOf(0f) }
     var dismissDragY by remember(track.videoId, track.title) { mutableFloatStateOf(0f) }
+    // Finger velocity at release, handed to the settle spring so the drag and
+    // the animation join without a seam (Apple's velocity handoff).
+    var dismissReleaseVelocity by remember { mutableFloatStateOf(0f) }
     var isDismissDragging by remember { mutableStateOf(false) }
     var seekOverlayDirection by remember(track.videoId, track.title) { mutableStateOf<SeekDirection?>(null) }
     var seekOverlaySeconds by remember(track.videoId, track.title) { mutableIntStateOf(0) }
@@ -597,7 +601,14 @@ internal fun FullPlayer(
             }
         }
         snapshotFlow { dismissDragY to isDismissDragging }.collectLatest { (y, dragging) ->
-            if (dragging) dismissOffset.snapTo(y) else dismissOffset.animateTo(y, ExpressiveMotion.spatialSpring())
+            if (dragging) {
+                dismissReleaseVelocity = 0f
+                dismissOffset.snapTo(y)
+            } else {
+                val releaseVelocity = dismissReleaseVelocity
+                dismissReleaseVelocity = 0f
+                dismissOffset.animateTo(y, ExpressiveMotion.spatialSpring(), initialVelocity = releaseVelocity)
+            }
         }
     }
     val shownArtworkX by artworkOffset.asState()
@@ -763,12 +774,14 @@ internal fun FullPlayer(
     fun Modifier.playerVerticalSwipe(enabled: Boolean): Modifier = if (!enabled) this else pointerInput(track.videoId, track.title, currentTab) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val velocityTracker = VelocityTracker()
             var slopY = 0f
             var dragging = false
             while (true) {
                 // Final pass: a child that scrolled with this move (the lyrics list)
                 // has consumed it by now, and then the gesture stays the child's.
                 val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: break
+                velocityTracker.addPointerInputChange(change)
                 if (!change.pressed) break
                 val dy = change.positionChange().y
                 if (!dragging) {
@@ -787,12 +800,16 @@ internal fun FullPlayer(
                 dismissDragY = updatedDrag
             }
             if (!dragging) return@awaitEachGesture
+            val releaseVy = velocityTracker.calculateVelocity().y
+            dismissReleaseVelocity = releaseVy
             isDismissDragging = false
             var collapsing = false
             when {
                 currentTab == FullPlayerTab.QUEUE && dismissDragY > swipeThreshold -> onTabChange(FullPlayerTab.NOW_PLAYING)
                 currentTab == FullPlayerTab.NOW_PLAYING && dismissDragY < -swipeThreshold -> onTabChange(FullPlayerTab.QUEUE)
-                dismissDragY > swipeThreshold -> {
+                // A deliberate downward flick closes even before the distance threshold,
+                // like an iOS sheet - the gesture's momentum decides, not just position.
+                dismissDragY > swipeThreshold || releaseVy > 1600f -> {
                     collapsing = true
                     onCollapse()
                 }

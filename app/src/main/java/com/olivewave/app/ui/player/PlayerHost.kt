@@ -624,13 +624,20 @@ fun PlayerHost(
                 MiniPlayer(
                     state = state,
                     progressState = viewModel.miniProgressState,
-                    onExpand = expandPlayer,
+                    onExpand = {
+                        // Tap opens the player straight on Lyrics, not Now Playing.
+                        currentTab = FullPlayerTab.LYRICS
+                        expandPlayer()
+                    },
                     onToggle = viewModel.player::togglePlayPause,
                     onPrevious = viewModel.player::previous,
                     onNext = viewModel.player::next,
                     onClose = viewModel.player::stopAndClear,
                     bottomPadding = miniBottomPadding,
-                    edgeToEdge = !hasBottomNavigation,
+                    // Always float as a rounded card with side margins, even on
+                    // detail screens without the bottom nav (edge-to-edge made it
+                    // a fixed full-width bar there).
+                    edgeToEdge = false,
                     timelineEnabled = settings.miniPlayerTimelineEnabled && !LocalLiquidGlass.current,
                     backdrop = if (miniGlass) miniBackdrop else null,
                     onCardBounds = { rootBounds ->
@@ -949,8 +956,9 @@ internal val PlayerSheetOpenSpec = spring<Float>(
     visibilityThreshold = 0.001f,
 )
 internal val PlayerSheetCloseSpec = spring<Float>(
-    dampingRatio = 0.92f,
-    stiffness = 95f,
+    // Exits are faster than entries and never bounce.
+    dampingRatio = 1f,
+    stiffness = 150f,
     visibilityThreshold = 0.001f,
 )
 

@@ -98,12 +98,10 @@ internal class ChromeCollapseState(thresholdPx: Float) {
 
 internal val LocalChromeCollapse = staticCompositionLocalOf<ChromeCollapseState?> { null }
 
-// Apple-like glide: softer than the Material default so the bar settles instead
-// of snapping. Still critically damped so an interrupted scroll cannot overshoot
-// the 0..1 range the layout lambdas read.
+// Apple's default for standard UI: critically damped. ~0.31 s response.
 private val ChromeCollapseSpec = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessLow,
+    stiffness = Spring.StiffnessMediumLow,
     visibilityThreshold = 0.001f,
 )
 
@@ -140,6 +138,15 @@ internal val CompactRowGap = 8.dp
 private fun navBarFade(progress: Float) = (progress / 0.5f).coerceIn(0f, 1f)
 
 /**
+ * Shared dock curve: the mini card's shift and the pill's growth ride the same
+ * ease, so the row reads as one morph instead of two linear slides crossing.
+ */
+private fun dockEase(p: Float): Float {
+    val t = p.coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
+/**
  * The full bar slides and shrinks towards its start edge and fades out over the first half.
  * Once invisible it is left unplaced, so the compact player row under it takes the touches.
  */
@@ -172,7 +179,7 @@ internal fun Modifier.collapsedNavPill(progress: () -> Float): Modifier = this
         layout(placeable.width, placeable.height) {
             if (progress() > 0f) {
                 placeable.placeWithLayer(0, 0) {
-                    val t = ((progress() - 0.3f) / 0.5f).coerceIn(0f, 1f)
+                    val t = dockEase(((progress() - 0.3f) / 0.5f).coerceIn(0f, 1f))
                     alpha = t
                     scaleX = lerp(0.6f, 1f, t)
                     scaleY = scaleX
@@ -189,7 +196,7 @@ internal fun Modifier.collapsedNavPill(progress: () -> Float): Modifier = this
  */
 internal fun Modifier.dockBesidePill(lift: Dp, progress: () -> Float): Modifier =
     layout { measurable, constraints ->
-        val p = progress()
+        val p = dockEase(progress())
         val shiftX = ((CompactPillSize + CompactRowGap).toPx() * p).roundToInt()
         val shiftY = ((lift - CompactRowBottomMargin).toPx() * p).roundToInt()
         val placeable = measurable.measure(constraints.offset(horizontal = -shiftX))

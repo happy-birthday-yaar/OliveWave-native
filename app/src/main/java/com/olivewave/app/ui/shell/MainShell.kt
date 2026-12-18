@@ -250,8 +250,9 @@ fun MainShell(
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val feedTapEvents = remember { kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     val scope = rememberCoroutineScope()
-    // Tap-to-tab glide: fast with almost no bounce, so the dock's own spring leads.
-    val pagerNavSpec = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)
+    // Tap-to-tab glide: critically damped (Apple's default), so the dock's own
+    // spring leads and the pager settles without overshoot.
+    val pagerNavSpec = spring<Float>(dampingRatio = 1f, stiffness = 380f)
     val context = LocalContext.current
     // Drive the dock selection from an explicit tab index instead of
     // pagerState.currentPage. currentPage flips mid-scroll (halfway through

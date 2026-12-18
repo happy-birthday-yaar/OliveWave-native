@@ -477,7 +477,7 @@ fun MainShell(
         val currentSelectedIndex by androidx.compose.runtime.rememberUpdatedState(selectedTabIndex)
         val navHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
         val currentOnSelect by androidx.compose.runtime.rememberUpdatedState { index: Int ->
-            navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+            if (settings?.uiHapticsEnabled != false) navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
             if (tabs[index] == MainTab.FEED) {
                 val wasOnDetail = onReturnToHome()
                 if (wasOnDetail) {
@@ -502,7 +502,7 @@ fun MainShell(
         // A scrub commits once on release. It must never use Feed's re-tap
         // refresh action, or enqueue a page animation at every crossed tab.
         fun selectLiquidTab(index: Int, refreshIfSelected: Boolean, animate: Boolean = false) {
-            navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+            if (settings?.uiHapticsEnabled != false) navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
             val isFeed = tabs[index] == MainTab.FEED
             val returnedFromDetail = isFeed && onReturnToHome()
             val alreadySettled = selectedTabIndex == index &&
@@ -584,6 +584,7 @@ fun MainShell(
                                 tabs = tabs,
                                 selectedIndex = currentSelectedIndex,
                                 onSelect = currentOnSelect,
+                                onScrubSelect = currentOnScrubSelect,
                                 onOpenGenerator = currentOnOpenGenerator,
                                 modifier = barModifier,
                             )

@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The OliveWave mark: four lime bars + the olive fruit and leaf, taken
+         straight from assets/olivewave_logo.svg (512 viewport) and scaled 0.18
+         into the adaptive icon's 66dp safe zone. Background: #0E120E. -->
+    <group
+        android:scaleX="0.18"
+        android:scaleY="0.18"
+        android:translateX="8"
+        android:translateY="8">
+        <path
+            android:fillColor="#FFC9FB00"
+            android:pathData="M159,230 A13,13 0 0 1 172,243 L172,297 A13,13 0 0 1 159,310 A13,13 0 0 1 146,297 L146,243 A13,13 0 0 1 159,230 Z" />
+        <path
+            android:fillColor="#FFC9FB00"
+            android:pathData="M201,196 A13,13 0 0 1 214,209 L214,331 A13,13 0 0 1 201,344 A13,13 0 0 1 188,331 L188,209 A13,13 0 0 1 201,196 Z" />
+        <path
+            android:fillColor="#FFC9FB00"
+            android:pathData="M243,158 A13,13 0 0 1 256,171 L256,369 A13,13 0 0 1 243,382 A13,13 0 0 1 230,369 L230,171 A13,13 0 0 1 243,158 Z" />
+        <path
+            android:fillColor="#FFC9FB00"
+            android:pathData="M285,196 A13,13 0 0 1 298,209 L298,331 A13,13 0 0 1 285,344 A13,13 0 0 1 272,331 L272,209 A13,13 0 0 1 285,196 Z" />
+        <group
+            android:pivotX="356"
+            android:pivotY="250"
+            android:rotation="24">
+            <path
+                android:fillColor="#FFF5F2EA"
+                android:pathData="M326,250 a30,42 0 1 0 60,0 a30,42 0 1 0 -60,0 Z" />
+        </group>
+        <path
+            android:fillColor="#FF9FD400"
+            android:pathData="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" />
+    </group>
+</vector>

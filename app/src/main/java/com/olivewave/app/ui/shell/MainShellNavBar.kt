@@ -138,6 +138,7 @@ internal fun FloatingNavBar(
     tabs: List<MainTab>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
+    onScrubSelect: (Int) -> Unit = onSelect,
     onOpenGenerator: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -211,17 +212,25 @@ internal fun FloatingNavBar(
                             }
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
-                                val initialHit = hitIndex(down.position)
-                                if (initialHit != null && initialHit != selectedIndex) {
-                                    onSelect(initialHit)
-                                }
+                                val origin = down.position
+                                var scrubbing = false
                                 while (true) {
                                     val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id }
-                                    if (change == null || !change.pressed) break
-                                    val currentHit = hitIndex(change.position)
-                                    if (currentHit != null && currentHit != selectedIndex) {
-                                        onSelect(currentHit)
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) {
+                                        // A plain tap commits on release; a hold that
+                                        // turned into a drag has already followed the finger.
+                                        if (!scrubbing) hitIndex(change.position)?.let(onSelect)
+                                        break
+                                    }
+                                    if (!scrubbing &&
+                                        (change.position - origin).getDistance() > viewConfiguration.touchSlop
+                                    ) {
+                                        scrubbing = true
+                                    }
+                                    if (scrubbing) {
+                                        val hit = hitIndex(change.position)
+                                        if (hit != null && hit != selectedIndex) onScrubSelect(hit)
                                     }
                                 }
                             }

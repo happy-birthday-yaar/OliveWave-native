@@ -461,7 +461,8 @@ internal fun MiniPlayer(
     @Suppress("NAME_SHADOWING")
     val onPrevious: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onPrevious() }
     @Suppress("NAME_SHADOWING")
-    val onExpand: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onExpand() }
+    val uiHapticsEnabled = LocalUiHapticsEnabled.current
+    val onExpand: () -> Unit = { if (uiHapticsEnabled) miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onExpand() }
     @Suppress("NAME_SHADOWING")
     val onClose: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.GestureEnd); onClose() }
     val latestOnExpand by rememberUpdatedState(onExpand)
@@ -625,7 +626,7 @@ internal fun MiniPlayer(
                             .collapseVerticalPadding(6.dp, 2.5.dp, compactProgress),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.collapseSquare(56.dp, 36.dp, compactProgress)) {
+                        Box(Modifier.collapseSquare(56.dp, 0.dp, compactProgress)) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -741,7 +742,7 @@ internal fun MiniPlayer(
                     // variant made the restored Material You tray feel oversized.
                     Box(
                         modifier = Modifier
-                            .collapseSquare(54.dp, 34.dp, compactProgress)
+                            .collapseSquare(54.dp, 0.dp, compactProgress)
                             .graphicsLayer {
                                 scaleX = m3ArtworkScale.value
                                 scaleY = scaleX

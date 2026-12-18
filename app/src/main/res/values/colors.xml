@@ -9,6 +9,8 @@
          four bars in the official logo. Used as the adaptive icon's
          background layer, paired with ic_launcher_foreground for the bars. -->
     <color name="ic_launcher_background">#FFC9FB00</color>
+    <!-- Dark canvas of the OliveWave mark (assets/olivewave_logo.svg). -->
+    <color name="ic_launcher_background_olivewave">#FF0E120E</color>
     <color name="splash_logo_foreground">#FF012226</color>
     <color name="ic_launcher_background_desktop">#FFBFF30C</color>
     <color name="ic_launcher_background_white">#FFFFFFFF</color>

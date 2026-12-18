@@ -202,6 +202,7 @@ import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Animation
@@ -1664,7 +1665,7 @@ fun SettingsScreen(
                         item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_navigation_menus))
-                    SettingsGroup(rowCount = 2) { index, position ->
+                    SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> SettingsToggleCard(
                                 icon = Icons.Rounded.VerticalAlignBottom,
@@ -1687,6 +1688,16 @@ fun SettingsScreen(
                                 onCheckedChange = viewModel::setLegacyTrackMenu,
                                 position = position,
                                 isHighlighted = (highlightedSettingId == "appearance.legacy_track_menu"),
+                            )
+                            2 -> SettingsToggleCard(
+                                icon = Icons.Rounded.Vibration,
+                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                title = stringResource(R.string.settings_ui_haptics),
+                                subtitle = stringResource(R.string.settings_ui_haptics_sub),
+                                checked = misc.uiHapticsEnabled,
+                                onCheckedChange = viewModel::setUiHapticsEnabled,
+                                position = position,
                             )
 
                         }

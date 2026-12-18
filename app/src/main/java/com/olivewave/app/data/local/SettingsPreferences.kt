@@ -224,6 +224,8 @@ data class MiscSettings(
     val useBoldFont: Boolean = false,
     /** Scrolling a tab shrinks the nav bar to an icon pill with the mini player docked beside it. Off keeps the classic bar. */
     val collapsingNavBar: Boolean = true,
+    /** Haptic ticks on UI actions (tabs, nav dock, player open/close). Off silences them. */
+    val uiHapticsEnabled: Boolean = true,
     /** When true, the player attempts to resolve and stream lossless / Hi-Res audio
      *  directly from lossless CDN when a high-confidence match exists. Falls back to YouTube Music. */
     val preferLosslessStreaming: Boolean = true,
@@ -545,6 +547,7 @@ class SettingsPreferences @Inject constructor(
         val USE_CUSTOM_FONT = booleanPreferencesKey("lw_use_custom_font")
         val USE_BOLD_FONT = booleanPreferencesKey("lw_use_bold_font")
         val COLLAPSING_NAV_BAR = booleanPreferencesKey("lw_collapsing_nav_bar")
+        val UI_HAPTICS_ENABLED = booleanPreferencesKey("lw_ui_haptics_enabled")
         val PREFER_LOSSLESS_STREAMING = booleanPreferencesKey("lw_prefer_lossless_streaming")
         /** Legacy on/off toggle; read once to seed [HI_RES_START]. */
         val AUTO_UPGRADE_HI_RES = booleanPreferencesKey("lw_auto_upgrade_hi_res")
@@ -680,6 +683,7 @@ class SettingsPreferences @Inject constructor(
                 useCustomFont = p.readSafely(Keys.USE_CUSTOM_FONT) ?: true,
                 useBoldFont = p.readSafely(Keys.USE_BOLD_FONT) ?: false,
                 collapsingNavBar = p.readSafely(Keys.COLLAPSING_NAV_BAR) ?: true,
+                uiHapticsEnabled = p.readSafely(Keys.UI_HAPTICS_ENABLED) ?: true,
                 preferLosslessStreaming = p.readSafely(Keys.PREFER_LOSSLESS_STREAMING) ?: true,
                 hiResStart = HiResStart.fromId(p.readSafely(Keys.HI_RES_START), p.readSafely(Keys.AUTO_UPGRADE_HI_RES)),
                 preferProviderModules = p.readSafely(Keys.PREFER_PROVIDER_MODULES) ?: true,
@@ -1015,6 +1019,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setCollapsingNavBar(enabled: Boolean) {
         dataStore.edit { it[Keys.COLLAPSING_NAV_BAR] = enabled }
+    }
+
+    suspend fun setUiHapticsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.UI_HAPTICS_ENABLED] = enabled }
     }
 
     suspend fun setPodcastsEnabled(enabled: Boolean) {

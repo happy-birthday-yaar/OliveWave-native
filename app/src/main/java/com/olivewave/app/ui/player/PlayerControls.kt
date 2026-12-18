@@ -339,8 +339,9 @@ internal fun hapticClick(
     action: () -> Unit,
 ): () -> Unit {
     val haptics = LocalHapticFeedback.current
+    val enabled = LocalUiHapticsEnabled.current
     return {
-        haptics.performHapticFeedback(type)
+        if (enabled) haptics.performHapticFeedback(type)
         action()
     }
 }

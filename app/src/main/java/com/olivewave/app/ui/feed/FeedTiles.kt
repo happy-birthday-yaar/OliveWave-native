@@ -205,16 +205,6 @@ internal fun ExpressiveGreetingHeader(
             .padding(horizontal = 20.dp, vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(
-            text = greeting,
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 32.sp,
-                lineHeight = 38.sp,
-                letterSpacing = (-0.5).sp,
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
         if (formattedDate.isNotBlank()) {
             Text(
                 text = formattedDate.uppercase(),
@@ -224,6 +214,16 @@ internal fun ExpressiveGreetingHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
             )
         }
+        Text(
+            text = greeting,
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontSize = 34.sp,
+                lineHeight = 40.sp,
+                letterSpacing = (-0.6).sp,
+            ),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

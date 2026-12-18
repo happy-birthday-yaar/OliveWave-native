@@ -625,7 +625,7 @@ internal fun MiniPlayer(
                             .collapseVerticalPadding(6.dp, 2.5.dp, compactProgress),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.collapseSquare(56.dp, 40.dp, compactProgress)) {
+                        Box(Modifier.collapseSquare(56.dp, 0.dp, compactProgress)) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -741,7 +741,7 @@ internal fun MiniPlayer(
                     // variant made the restored Material You tray feel oversized.
                     Box(
                         modifier = Modifier
-                            .collapseSquare(54.dp, 40.dp, compactProgress)
+                            .collapseSquare(54.dp, 0.dp, compactProgress)
                             .graphicsLayer {
                                 scaleX = m3ArtworkScale.value
                                 scaleY = scaleX

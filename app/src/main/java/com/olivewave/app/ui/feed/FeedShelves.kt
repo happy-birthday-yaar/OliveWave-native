@@ -764,30 +764,20 @@ internal fun ArtistAvatarCard(
     }
 }
 
+/** A feed section: no box or tint, hierarchy comes from the header and spacing. */
 @Composable
 internal fun HomeContainerSection(
     modifier: Modifier = Modifier,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(0.dp),
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    Surface(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .padding(bottom = 3.dp),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            content = content,
-        )
-    }
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        content = content,
+    )
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun FeedSectionHeader(
     title: String,
@@ -797,83 +787,13 @@ internal fun FeedSectionHeader(
     onAddToQueueClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val haptics = LocalHapticFeedback.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = { onActionClick?.invoke() },
-                    onLongClick = onLongClick?.let {
-                        {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            it()
-                        }
-                    },
-                ),
-        ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, letterSpacing = (-0.4).sp),
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .semantics { heading() }
-                    .padding(start = 2.dp),
-            )
-            if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(1.dp))
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 2.dp),
-                )
-            }
-        }
-        if (onAddToQueueClick != null) {
-            ExpressiveAddToQueueButton(
-                onClick = onAddToQueueClick,
-                contentDescription = stringResource(R.string.feed_add_queue_title_cd, title),
-            )
-        } else if (onShuffleClick != null) {
-            ExpressiveShuffleButton(
-                onClick = onShuffleClick,
-                contentDescription = stringResource(R.string.feed_shuffle_title_cd, title),
-            )
-        }
-        if (onActionClick != null) {
-            Surface(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onActionClick()
-                },
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                // 38 dp glyph pill inside a 48 dp touch target.
-                modifier = Modifier.minimumInteractiveComponentSize().size(38.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                        contentDescription = stringResource(R.string.feed_see_all),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
-            }
-        }
-    }
+    com.olivewave.app.ui.feed.cards.ShelfHeaderV2(
+        title = title,
+        subtitle = subtitle,
+        showMore = onActionClick != null,
+        onMoreClick = onActionClick,
+        onShuffle = onShuffleClick,
+        onAddToQueue = onAddToQueueClick,
+        onLongClick = onLongClick,
+    )
 }

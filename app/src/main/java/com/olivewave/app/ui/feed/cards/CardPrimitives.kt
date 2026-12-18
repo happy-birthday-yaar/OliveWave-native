@@ -93,7 +93,6 @@ internal fun CardArtwork(
     Surface(
         shape = RoundedCornerShape(cornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 1.dp,
         modifier = modifier,
     ) {
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius))) {
@@ -133,7 +132,7 @@ internal fun CardTextArea(
             text = title,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = CardTokens.titleFontSize,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Normal,
                 lineHeight = CardTokens.titleLineHeight,
             ),
             maxLines = 1,

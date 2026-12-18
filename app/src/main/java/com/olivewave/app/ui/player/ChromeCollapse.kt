@@ -134,7 +134,7 @@ internal val CompactRowGap = 8.dp
 private fun navBarFade(progress: Float) = (progress / 0.5f).coerceIn(0f, 1f)
 
 /**
- * The full bar shrinks towards its start edge and fades out over the first half.
+ * The full bar slides and shrinks towards its start edge and fades out over the first half.
  * Once invisible it is left unplaced, so the compact player row under it takes the touches.
  */
 internal fun Modifier.collapsingNavBar(progress: () -> Float): Modifier =
@@ -148,6 +148,8 @@ internal fun Modifier.collapsingNavBar(progress: () -> Float): Modifier =
                     alpha = 1f - t
                     scaleX = lerp(1f, 0.7f, t)
                     scaleY = scaleX
+                    // Slides towards the ball it turns into, not just shrinks in place.
+                    translationX = -t * 0.3f * placeable.width * (1f - 2f * pivotX)
                     transformOrigin = TransformOrigin(pivotX, 1f)
                 }
             }

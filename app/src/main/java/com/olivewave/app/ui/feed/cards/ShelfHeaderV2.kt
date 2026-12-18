@@ -8,22 +8,20 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -44,10 +42,9 @@ import com.olivewave.app.ui.common.ExpressiveAddToQueueButton
 import com.olivewave.app.ui.common.ExpressiveShuffleButton
 
 /**
- * Native shelf header, matching FeedSectionHeader's liquid-glass pill style but
- * adding an optional uppercase eyebrow (YTM strapline), an optional one-line
- * subtitle, and an optional "more" chevron (only when the shelf actually has a
- * supported destination). Shuffle button appears for playable shelves.
+ * The one shelf header: bold title with an inline chevron when the shelf has a
+ * destination (Apple Music style), plus an optional uppercase eyebrow and one-line
+ * subtitle. Shuffle button appears for playable shelves.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -72,10 +69,17 @@ fun ShelfHeaderV2(
         Column(
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = 48.dp)
                 .combinedClickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                     indication = null,
-                    onClick = { if (showMore && onMoreClick != null) onMoreClick() },
+                    onClickLabel = if (showMore) stringResource(R.string.feed_see_all) else null,
+                    onClick = {
+                        if (showMore && onMoreClick != null) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onMoreClick()
+                        }
+                    },
                     onLongClick = onLongClick?.let {
                         {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -83,6 +87,7 @@ fun ShelfHeaderV2(
                         }
                     },
                 ),
+            verticalArrangement = Arrangement.Center,
         ) {
             if (!eyebrow.isNullOrBlank()) {
                 Text(
@@ -99,17 +104,28 @@ fun ShelfHeaderV2(
                 )
                 Spacer(Modifier.height(1.dp))
             }
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, letterSpacing = (-0.4).sp),
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .semantics { heading() }
-                    .padding(start = 2.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, letterSpacing = (-0.4).sp),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .semantics { heading() }
+                        .padding(start = 2.dp),
+                )
+                if (showMore && onMoreClick != null) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 6.dp).size(14.dp),
+                    )
+                }
+            }
             if (!subtitle.isNullOrBlank()) {
                 Spacer(Modifier.height(1.dp))
                 Text(
@@ -133,26 +149,6 @@ fun ShelfHeaderV2(
                 onClick = onShuffle,
                 contentDescription = stringResource(R.string.feed_shuffle_title_cd, title),
             )
-        }
-
-        if (showMore && onMoreClick != null) {
-            Surface(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onMoreClick()
-                },
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-            ) {
-                Box(modifier = Modifier.padding(8.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
         }
     }
 }

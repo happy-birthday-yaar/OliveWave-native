@@ -104,14 +104,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -371,10 +366,6 @@ fun FeedScreen(
         var topBarHeightPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val topBarHeight = with(androidx.compose.ui.platform.LocalDensity.current) { topBarHeightPx.toDp() }
         val listTopInset = if (useFeedGlass) topBarHeight else 0.dp
-        val feedCornerDensity = androidx.compose.ui.platform.LocalDensity.current
-        val feedCornerInsetPx = with(feedCornerDensity) { 8.dp.toPx() }
-        val feedCornerRadiusPx = with(feedCornerDensity) { 28.dp.toPx() }
-        val feedCornerTopPx = with(feedCornerDensity) { listTopInset.toPx() }
         val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
 
         Box(
@@ -718,37 +709,6 @@ fun FeedScreen(
                 val isInfiniteRadioVisible = showSynthetic && (combinedQuickPicks.isNotEmpty() || showInitialPlaceholders)
                 val isQuickTilesVisible = showSynthetic && isSectionVisible(HomeSection.QUICK_TILES) &&
                     (quickTiles.isNotEmpty() || showInitialPlaceholders)
-                val hasSectionsBelowQuickTiles = allContainerKeys.isNotEmpty()
-                val quickTilesShape = RoundedCornerShape(
-                    topStart = if (isInfiniteRadioVisible) 0.dp else 28.dp,
-                    topEnd = if (isInfiniteRadioVisible) 0.dp else 28.dp,
-                    bottomStart = if (hasSectionsBelowQuickTiles) 0.dp else 28.dp,
-                    bottomEnd = if (hasSectionsBelowQuickTiles) 0.dp else 28.dp,
-                )
-
-                val spotlightIndex = allContainerKeys.indexOf("spotlight_hero")
-                val hasPermanentContainerAbove = isQuickTilesVisible || isInfiniteRadioVisible
-                val getContainerShape: (String) -> RoundedCornerShape = { key ->
-                    val index = allContainerKeys.indexOf(key)
-                    if (index == -1) {
-                        RoundedCornerShape(0.dp)
-                    } else {
-                        val isFirst = index == 0
-                        val isLast = index == allContainerKeys.size - 1
-                        val isBeforeSpotlight = spotlightIndex != -1 && index == spotlightIndex - 1
-                        val isAfterSpotlight = spotlightIndex != -1 && index == spotlightIndex + 1
-
-                        val topRadius = if ((isFirst && !hasPermanentContainerAbove) || isAfterSpotlight) 28.dp else 0.dp
-                        val bottomRadius = if (isLast || isBeforeSpotlight) 28.dp else 0.dp
-
-                        RoundedCornerShape(
-                            topStart = topRadius,
-                            topEnd = topRadius,
-                            bottomStart = bottomRadius,
-                            bottomEnd = bottomRadius,
-                        )
-                    }
-                }
 
                 val hasAnyFeedSections = showSynthetic || allContainerKeys.isNotEmpty()
 
@@ -756,57 +716,7 @@ fun FeedScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .safeHorizontalContentPadding()
-                        // A generic Shape here promoted the whole scrolling viewport to an
-                        // offscreen layer: frames re-recorded and re-uploaded its sections
-                        // instead of drawing straight to the window. Mask the rounded top
-                        // corners at draw time instead, with or without glass (top = 0
-                        // when the list starts below the header).
-                        .drawWithContent {
-                            drawContent()
-                            val left = feedCornerInsetPx
-                            val right = size.width - feedCornerInsetPx
-                            val top = feedCornerTopPx
-                            if (right <= left || size.height <= top) return@drawWithContent
-                            val radius = feedCornerRadiusPx
-                                .coerceAtMost((right - left) / 2f)
-                                .coerceAtMost(size.height - top)
-                            if (radius <= 0f) return@drawWithContent
-                            val mask = feedBackgroundColor
-                            drawRect(mask, Offset.Zero, Size(left, top + radius))
-                            // No band above `top`: the content there is what the glass
-                            // header refracts. Masking it left the glass a flat bar.
-                            val topLeft = Path().apply {
-                                moveTo(left, top)
-                                lineTo(left, top + radius)
-                                arcTo(
-                                    Rect(left, top, left + 2f * radius, top + 2f * radius),
-                                    180f,
-                                    90f,
-                                    false,
-                                )
-                                close()
-                            }
-                            drawPath(topLeft, mask)
-                            // Right gutter and corner as ONE path. As a rect plus a
-                            // corner path they met along x = right, and the two
-                            // antialiased edges left a hairline of feed showing through.
-                            val topRight = Path().apply {
-                                moveTo(right, 0f)
-                                lineTo(size.width, 0f)
-                                lineTo(size.width, top + radius)
-                                lineTo(right, top + radius)
-                                arcTo(
-                                    Rect(right - 2f * radius, top, right, top + 2f * radius),
-                                    0f,
-                                    -90f,
-                                    false,
-                                )
-                                lineTo(right, top)
-                                close()
-                            }
-                            drawPath(topRight, mask)
-                        },
+                        .safeHorizontalContentPadding(),
                     contentPadding = PaddingValues(
                         bottom = FloatingNavDefaults.contentBottomPadding(),
                         top = 8.dp + listTopInset,
@@ -825,7 +735,7 @@ fun FeedScreen(
                                     ) {
                                         ExpressiveInlineLoadingIndicator(size = 52.dp)
                                     }
-                                } else HomeContainerSection(shape = RoundedCornerShape(28.dp)) {
+                                } else HomeContainerSection {
                                     Column(verticalArrangement = Arrangement.spacedBy(CardTokens.sectionGap)) {
                                         com.olivewave.app.ui.feed.cards.ShelfSquareSkeletonRow(
                                             cardWidth = com.olivewave.app.ui.feed.cards.rememberSquareCardWidth(),
@@ -881,7 +791,7 @@ fun FeedScreen(
                             }
                         } else if (state.chipShelves.isEmpty()) {
                             item(key = "chip_empty_state", contentType = "shelf") {
-                                HomeContainerSection(shape = RoundedCornerShape(28.dp)) {
+                                HomeContainerSection {
                                     PodcastGuestEmptyState(
                                         onLoginClick = onOpenYouTubeLogin,
                                     )
@@ -891,14 +801,7 @@ fun FeedScreen(
                             for ((shelfIndex, shelf) in state.chipShelves.withIndex()) {
                                 if (shelf.items.isEmpty()) continue
                                 item(key = "chip_shelf_${shelfIndex}_${shelf.title}", contentType = "shelf") {
-                                    HomeContainerSection(
-                                        shape = RoundedCornerShape(
-                                            topStart = if (shelfIndex == 0) 28.dp else 0.dp,
-                                            topEnd = if (shelfIndex == 0) 28.dp else 0.dp,
-                                            bottomStart = if (shelfIndex == state.chipShelves.size - 1) 28.dp else 0.dp,
-                                            bottomEnd = if (shelfIndex == state.chipShelves.size - 1) 28.dp else 0.dp,
-                                        ),
-                                    ) {
+                                    HomeContainerSection {
                                         HomeShelfCard(
                                             shelf = shelf,
                                             onPlayTrack = { track, title -> viewModel.playTrack(track, title) },
@@ -943,9 +846,7 @@ fun FeedScreen(
 
                         if (isQuickTilesVisible) {
                             feedSectionItem(key = "quick_tiles", contentType = "quick_tiles") {
-                                HomeContainerSection(
-                                    shape = quickTilesShape,
-                                ) {
+                                HomeContainerSection {
                                     val quickAccessTitle = stringResource(R.string.feed_quick_access)
                                     FeedSectionHeader(
                                         title = quickAccessTitle,
@@ -992,7 +893,7 @@ fun FeedScreen(
                                 sectionKey.startsWith("paged_shelf_") -> {
                                     val shelf = pagedShelvesByKey[sectionKey] ?: continue
                                     feedSectionItem(key = sectionKey, contentType = "shelf") {
-                                        HomeContainerSection(shape = getContainerShape(sectionKey)) {
+                                        HomeContainerSection {
                                             HomeShelfCard(
                                                 shelf = shelf,
                                                 onPlayTrack = { track, title -> viewModel.playTrack(track, title) },
@@ -1013,9 +914,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "taste_strip" -> {
                                     feedSectionItem(key = "taste_strip", contentType = "taste_strip") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("taste_strip"),
-                                        ) {
+                                        HomeContainerSection {
                                             TasteStrip(
                                                 tags = displayTags,
                                                 launching = state.launchingRadio,
@@ -1028,9 +927,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "discover_new_music" -> {
                                     feedSectionItem(key = "discover_new_music", contentType = "discover_new_music") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("discover_new_music"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_discover),
                                                 subtitle = stringResource(R.string.feed_discover_sub),
@@ -1085,9 +982,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "preview_queues" -> {
                                     feedSectionItem(key = "preview_queues", contentType = "preview_queues") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("preview_queues"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = "Preview Queues",
                                                 subtitle = "Your recent listening sessions",
@@ -1122,9 +1017,7 @@ fun FeedScreen(
                                         LaunchedEffect(likelyTracks) {
                                             viewModel.warmQuickPicks(likelyTracks)
                                         }
-                                        HomeContainerSection(
-                                            shape = getContainerShape("quick_picks"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_quick_picks),
                                                 subtitle = stringResource(R.string.feed_trending_worth),
@@ -1162,9 +1055,7 @@ fun FeedScreen(
                                 sectionKey == "because_you_listen_to" -> {
                                     state.feedData.becauseYouListenTo?.takeIf { it.items.isNotEmpty() }?.let { section ->
                                         feedSectionItem(key = "because_you_listen_to", contentType = "because_you_listen_to") {
-                                            HomeContainerSection(
-                                                shape = getContainerShape("because_you_listen_to"),
-                                            ) {
+                                            HomeContainerSection {
                                                 FeedSectionHeader(
                                                     title = section.title,
                                                     subtitle = section.subtitle,
@@ -1202,9 +1093,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "fresh_finds" -> {
                                     feedSectionItem(key = "fresh_finds", contentType = "fresh_finds") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("fresh_finds"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_fresh),
                                                 subtitle = stringResource(R.string.feed_fresh_sub),
@@ -1242,9 +1131,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "jump_back_in" -> {
                                     feedSectionItem(key = "jump_back_in", contentType = "jump_back_in") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("jump_back_in"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_jump),
                                                 subtitle = stringResource(R.string.feed_jump_sub),
@@ -1275,9 +1162,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "mixed_for_you" || sectionKey == "mixes" -> {
                                     feedSectionItem(key = "mixed_for_you", contentType = "mixed_for_you") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("mixed_for_you"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_mixes),
                                                 subtitle = stringResource(R.string.feed_mixes_sub),
@@ -1332,9 +1217,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "top_artists" -> {
                                     feedSectionItem(key = "top_artists", contentType = "top_artists") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("top_artists"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_artists),
                                                 subtitle = stringResource(R.string.feed_artists_sub),
@@ -1363,9 +1246,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "heavy_rotation" -> {
                                     feedSectionItem(key = "heavy_rotation", contentType = "heavy_rotation") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("heavy_rotation"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_favorites),
                                                 subtitle = stringResource(R.string.feed_favorites_sub),
@@ -1400,9 +1281,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "albums_in_rotation" || sectionKey == "albums" -> {
                                     feedSectionItem(key = "albums_in_rotation", contentType = "albums_in_rotation") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("albums_in_rotation"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_albums),
                                                 subtitle = stringResource(R.string.feed_albums_sub),
@@ -1436,9 +1315,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "trending_charts" || sectionKey == "charts" -> {
                                     feedSectionItem(key = "trending_charts", contentType = "trending_charts") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("trending_charts"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_trending),
                                                 subtitle = stringResource(R.string.feed_trending_sub),
@@ -1475,9 +1352,7 @@ fun FeedScreen(
                                 sectionKey == "new_releases" -> {
                                     feedSectionItem(key = "new_releases", contentType = "new_releases") {
                                         val sectionReleases = currentNewReleases
-                                        HomeContainerSection(
-                                            shape = getContainerShape("new_releases"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = stringResource(R.string.feed_releases),
                                                 subtitle = stringResource(R.string.feed_releases_sub),
@@ -1513,9 +1388,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "podcast_shelf" || sectionKey == "podcasts" -> {
                                     feedSectionItem(key = "podcast_shelf", contentType = "podcast_shelf") {
-                                        HomeContainerSection(
-                                            shape = getContainerShape("podcast_shelf"),
-                                        ) {
+                                        HomeContainerSection {
                                             FeedSectionHeader(
                                                 title = state.feedData.podcastShelfTitle
                                                     ?.takeIf { it.isNotBlank() }
@@ -1553,7 +1426,7 @@ fun FeedScreen(
                                 }
                                 sectionKey == "moods_and_genres" -> {
                                     feedSectionItem(key = "moods_and_genres", contentType = "moods_and_genres") {
-                                        HomeContainerSection(shape = getContainerShape("moods_and_genres")) {
+                                        HomeContainerSection {
                                             val moodsTitle = stringResource(R.string.moods_title)
                                             com.olivewave.app.ui.moods.HomeMoodsSection(
                                                 onLongClick = { sectionMenuTarget = "moods_and_genres" to moodsTitle },
@@ -1566,9 +1439,7 @@ fun FeedScreen(
                                     if (shelf != null && shelf.items.isNotEmpty()) {
                                         // unique, orderedFeedSections has one key per shelf
                                         feedSectionItem(key = "yt_shelf_${shelf.title.trim().lowercase()}", contentType = "shelf") {
-                                            HomeContainerSection(
-                                                shape = getContainerShape(sectionKey),
-                                            ) {
+                                            HomeContainerSection {
                                                 HomeShelfCard(
                                                     shelf = shelf,
                                                     onPlayTrack = { track, title -> viewModel.playTrack(track, title) },

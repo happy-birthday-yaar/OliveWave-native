@@ -54,7 +54,6 @@ fun ShelfWideCard(
         Surface(
             shape = RoundedCornerShape(CardTokens.coverCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 1.dp,
             modifier = Modifier.width(art.width).height(coverHeight),
         ) {
             // Album-art enrichment would replace this provider thumbnail with a square cover.

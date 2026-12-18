@@ -291,18 +291,7 @@ fun MainShell(
 
     val launching = launchBrandVisible()
     val currentSettings = settings
-    val shouldShowJoinSupport = currentSettings != null &&
-        !currentSettings.hasDismissedJoinSupportPrompt &&
-        !joinSupportDismissedThisSession
-
-    if (shouldShowJoinSupport && !launching) {
-        JoinSupportDialog(
-            onDismiss = {
-                mainShellViewModel.setDismissedJoinSupportPrompt(true)
-                joinSupportDismissedThisSession = true
-            },
-        )
-    }
+    val shouldShowJoinSupport = false
 
     val shouldShowLoginPrompt = currentSettings != null &&
         !shouldShowJoinSupport &&
@@ -701,7 +690,7 @@ fun MainShell(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 androidx.compose.foundation.Image(
-                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_OliveWave_logo_mono),
+                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_olivewave_logo_mono),
                                     contentDescription = null,
                                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF67E8F9)),
                                     modifier = Modifier.size(20.dp),

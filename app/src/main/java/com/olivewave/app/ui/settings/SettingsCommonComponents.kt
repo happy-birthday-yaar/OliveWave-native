@@ -287,8 +287,8 @@ internal val IconBadgeShape = RoundedCornerShape(14.dp)
  *  below and the GROUP_GAP spacing used between rows in a group's Column). */
 internal enum class GroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
-internal val GROUP_OUTER_RADIUS = 22.dp
-internal val GROUP_INNER_RADIUS = 6.dp
+internal val GROUP_OUTER_RADIUS = 24.dp
+internal val GROUP_INNER_RADIUS = 8.dp
 internal val GROUP_GAP = 2.dp
 
 internal fun groupShape(position: GroupPosition): RoundedCornerShape = when (position) {
@@ -327,26 +327,29 @@ internal fun SettingsGroup(rowCount: Int, content: @Composable (index: Int, posi
 
 
 /** Small tap-scale used across the row-style cards on this screen for a
- *  softer, springier press response than the plain ripple alone gives. */
+ *  softer, springier press response than the plain ripple alone gives.
+ *  Returns State so callers can read it inside graphicsLayer: a Float read in
+ *  composition recomposed the whole row on every frame of the press. */
 @Composable
-internal fun rememberPressScale(interactionSource: MutableInteractionSource): Float {
+internal fun rememberPressScale(interactionSource: MutableInteractionSource): androidx.compose.runtime.State<Float> {
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    return animateFloatAsState(
         targetValue = if (pressed) 0.97f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale",
     )
-    return scale
 }
 
 @Composable
 internal fun SectionLabel(text: String) {
+    // Uppercase eyebrow with open tracking: it reads as a quiet chapter mark
+    // above the grouped cards instead of competing with the row titles.
     Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.8.sp),
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -435,7 +438,7 @@ internal fun SettingsToggleCard(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                val s = if (enabled) scale else 1f
+                val s = if (enabled) scale.value else 1f
                 scaleX = s
                 scaleY = s
             }
@@ -531,7 +534,7 @@ internal fun SettingsToggleCard(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                val s = if (enabled) scale else 1f
+                val s = if (enabled) scale.value else 1f
                 scaleX = s
                 scaleY = s
             }
@@ -630,8 +633,8 @@ internal fun SettingsActionCard(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .settingHighlightGlow(isHighlighted = isHighlighted, shape = shape)
             .clip(shape)

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,7 +46,15 @@ internal fun NavigationGlyphs(
 ) {
     Row(modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         items.forEachIndexed { index, item ->
-            val tint = if (selectedIndex == index) active else neutral
+            val selected = selectedIndex == index
+            val tint = if (selected) active else neutral
+            // State read inside graphicsLayer below, so the glyph grows on the
+            // render thread instead of recomposing the rail each frame.
+            val iconScale = androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (selected) 1.08f else 1f,
+                animationSpec = com.olivewave.app.ui.common.ExpressiveMotion.spatialFast(),
+                label = "navGlyphScale",
+            )
             val inputModifier = if (captured) {
                 // The optical copy must neither receive touches nor duplicate tab semantics.
                 Modifier.clearAndSetSemantics { }
@@ -77,14 +86,22 @@ internal fun NavigationGlyphs(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                        Icon(
+                            item.icon,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(24.dp).graphicsLayer {
+                                scaleX = iconScale.value
+                                scaleY = iconScale.value
+                            },
+                        )
                         if (captionIndex == index) {
                             Text(
                                 text = item.label,
                                 modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp).then(textSemantics),
                                 color = tint,
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -95,14 +112,22 @@ internal fun NavigationGlyphs(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(23.dp))
-                        Spacer(Modifier.height(2.dp))
+                        Icon(
+                            item.icon,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(23.dp).graphicsLayer {
+                                scaleX = iconScale.value
+                                scaleY = iconScale.value
+                            },
+                        )
+                        Spacer(Modifier.height(3.dp))
                         Text(
                             text = item.label,
                             modifier = textSemantics,
                             color = tint,
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

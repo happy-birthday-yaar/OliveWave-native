@@ -117,7 +117,9 @@ private fun LiquidNavigationBarContent(
     var touchY by remember { mutableFloatStateOf(0f) }
     var captionAtPress by remember { mutableIntStateOf(selectedIndex) }
     var releaseGeneration by remember { mutableIntStateOf(0) }
-    val lift by animateFloatAsState(
+    // State, not Float: read inside graphicsLayer/liquid lambdas, otherwise
+    // every frame of the press lift recomposed the whole rail.
+    val lift = animateFloatAsState(
         if (pressed) 1f else 0f,
         spring(dampingRatio = 0.90f, stiffness = 520f),
         label = "liquidDropLift",
@@ -284,7 +286,7 @@ private fun LiquidNavigationBarContent(
                     Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset {
                         IntOffset((currentPosition() * tabPx + (tabPx - lensPx) / 2f).roundToInt(), 0)
                     }.width(lensWidth).fillMaxHeight().graphicsLayer {
-                        val amount = lift.coerceIn(0f, 1f)
+                        val amount = lift.value.coerceIn(0f, 1f)
                         val flow = ((currentPosition() - trailingPosition.value) * 2f).coerceIn(-1f, 1f)
                         // Keep the clearer selection window visible at rest,
                         // as in the first build; never blend doubled glyphs.
@@ -299,9 +301,9 @@ private fun LiquidNavigationBarContent(
                         ambientShadowColor = Color.Black.copy(alpha = 0.08f)
                         spotShadowColor = Color.Black.copy(alpha = 0.16f)
                     }.testTag("liquid_navigation_lens")
-                        .liquidBubbleHighlight(isDark) { 0.25f + 0.75f * lift.coerceIn(0f, 1f) }
+                        .liquidBubbleHighlight(isDark) { 0.25f + 0.75f * lift.value.coerceIn(0f, 1f) }
                         .liquid(railState) {
-                            val amount = lift.coerceIn(0f, 1f)
+                            val amount = lift.value.coerceIn(0f, 1f)
                             shape = LensShape
                             frost = 0.dp
                             refraction = 0.08f + 0.37f * amount

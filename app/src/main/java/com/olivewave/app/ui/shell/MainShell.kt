@@ -253,6 +253,15 @@ fun MainShell(
     // Tap-to-tab glide: critically damped (Apple's default), so the dock's own
     // spring leads and the pager settles without overshoot.
     val pagerNavSpec = spring<Float>(dampingRatio = 1f, stiffness = 380f)
+    // Glide only between neighbours. A two-tab jump slides through the middle
+    // page and reads as lag, so it cuts straight there instead.
+    val glideToPage: suspend (Int) -> Unit = { index ->
+        if (index - pagerState.settledPage in -1..1) {
+            pagerState.animateScrollToPage(index, animationSpec = pagerNavSpec)
+        } else {
+            pagerState.scrollToPage(index)
+        }
+    }
     val context = LocalContext.current
     // Drive the dock selection from an explicit tab index instead of
     // pagerState.currentPage. currentPage flips mid-scroll (halfway through
@@ -482,18 +491,18 @@ fun MainShell(
                 val wasOnDetail = onReturnToHome()
                 if (wasOnDetail) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = pagerNavSpec) }
+                    scope.launch { glideToPage(feedIndex) }
                     return@rememberUpdatedState
                 }
                 if (pagerState.currentPage != feedIndex) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = pagerNavSpec) }
+                    scope.launch { glideToPage(feedIndex) }
                     return@rememberUpdatedState
                 }
                 feedTapEvents.tryEmit(Unit)
             } else {
                 if (index != selectedTabIndex) selectedTabIndex = index
-                scope.launch { pagerState.animateScrollToPage(index, animationSpec = pagerNavSpec) }
+                scope.launch { glideToPage(index) }
             }
             Unit
         }
@@ -517,7 +526,7 @@ fun MainShell(
             liquidNavigationJob = scope.launch {
                 try {
                     // A tap glides; a scrubbing finger crosses tabs and must stay instant.
-                    if (animate) pagerState.animateScrollToPage(index, animationSpec = pagerNavSpec)
+                    if (animate) glideToPage(index)
                     else pagerState.scrollToPage(index)
                 } finally {
                     // A previous canceled request must not reset a newer target.

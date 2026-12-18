@@ -86,14 +86,15 @@ fun Modifier.expressivePressScale(
     targetScale: Float = 0.96f,
 ): Modifier {
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    // State read inside graphicsLayer: keeps the press animation off composition.
+    val scale = animateFloatAsState(
         targetValue = if (isPressed) targetScale else 1f,
         animationSpec = ExpressiveMotion.spatialFast(),
         label = "expressivePressScale",
     )
     return this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+        scaleX = scale.value
+        scaleY = scale.value
     }
 }
 

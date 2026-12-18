@@ -66,7 +66,9 @@ internal fun ExpressiveTransportControls(
     val scope = rememberCoroutineScope()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.90f else 1f, ExpressiveMotion.spatialSpring(), label = "transportPress")
+    // State read inside graphicsLayer: a 0.94 squish still reads as press, and
+    // the render-thread read keeps the transport from recomposing per frame.
+    val scale = animateFloatAsState(if (pressed) 0.94f else 1f, ExpressiveMotion.spatialSpring(), label = "transportPress")
     val playPulse = remember { Animatable(1f) }
     val expressiveCorner by animateDpAsState(
         targetValue = when {
@@ -89,11 +91,11 @@ internal fun ExpressiveTransportControls(
     }
     val previousInteraction = remember { MutableInteractionSource() }
     val previousPressed by previousInteraction.collectIsPressedAsState()
-    val previousScale by animateFloatAsState(if (previousPressed) 0.88f else 1f, ExpressiveMotion.spatialSpring(), label = "previousPress")
+    val previousScale = animateFloatAsState(if (previousPressed) 0.92f else 1f, ExpressiveMotion.spatialSpring(), label = "previousPress")
     val prevNudge = remember { Animatable(0f) }
     val nextInteraction = remember { MutableInteractionSource() }
     val nextPressed by nextInteraction.collectIsPressedAsState()
-    val nextScale by animateFloatAsState(if (nextPressed) 0.88f else 1f, ExpressiveMotion.spatialSpring(), label = "nextPress")
+    val nextScale = animateFloatAsState(if (nextPressed) 0.92f else 1f, ExpressiveMotion.spatialSpring(), label = "nextPress")
     val nextNudge = remember { Animatable(0f) }
     val scheme = MaterialTheme.colorScheme
     val glass = LocalLiquidGlass.current
@@ -121,7 +123,7 @@ internal fun ExpressiveTransportControls(
             contentColor = sideContent,
             glassModifier = Modifier.liquidGlassChrome(shape, glass, LiquidGlassPreset.PlayerControls, interactionSource = previousInteraction),
             interactionSource = previousInteraction,
-            modifier = Modifier.size(52.dp).graphicsLayer { scaleX = previousScale; scaleY = previousScale },
+            modifier = Modifier.size(54.dp).graphicsLayer { scaleX = previousScale.value; scaleY = previousScale.value },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(28.dp).graphicsLayer { translationX = prevNudge.value })
@@ -145,7 +147,7 @@ internal fun ExpressiveTransportControls(
                 .height(if (design == NowPlayingDesign.FOCUS) 64.dp else 72.dp)
                 .playerLikePauseTarget()
                 .graphicsLayer {
-                    val s = scale * playPulse.value
+                    val s = scale.value * playPulse.value
                     scaleX = s
                     scaleY = s
                 },
@@ -178,7 +180,7 @@ internal fun ExpressiveTransportControls(
             contentColor = sideContent,
             glassModifier = Modifier.liquidGlassChrome(shape, glass, LiquidGlassPreset.PlayerControls, interactionSource = nextInteraction),
             interactionSource = nextInteraction,
-            modifier = Modifier.size(52.dp).playerLikeNextTarget().graphicsLayer { scaleX = nextScale; scaleY = nextScale },
+            modifier = Modifier.size(54.dp).playerLikeNextTarget().graphicsLayer { scaleX = nextScale.value; scaleY = nextScale.value },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(28.dp).graphicsLayer { translationX = nextNudge.value })

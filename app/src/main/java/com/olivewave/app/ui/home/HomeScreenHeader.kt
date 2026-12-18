@@ -117,6 +117,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -300,7 +301,8 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
     LaunchedEffect(pillPressed) {
         if (pillPressed) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
     }
-    val pillScale by animateFloatAsState(
+    // State read in graphicsLayer below; `by` would recompose the pill per frame.
+    val pillScale = animateFloatAsState(
         targetValue = if (pillPressed) 0.96f else 1f,
         animationSpec = ExpressiveMotion.spatialFast(),
         label = "sortPillPressScale",
@@ -310,7 +312,7 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
         animationSpec = ExpressiveMotion.spatialFast(),
         label = "sortPillCorner",
     )
-    val arrowRotation by animateFloatAsState(
+    val arrowRotation = animateFloatAsState(
         targetValue = if (menuOpen) 180f else 0f,
         animationSpec = ExpressiveMotion.spatialFast(),
         label = "sortPillArrow",
@@ -336,10 +338,10 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 interactionSource = pillInteractionSource,
                 modifier = Modifier
-                    .heightIn(min = 34.dp)
+                    .heightIn(min = 40.dp)
                     .graphicsLayer {
-                        scaleX = pillScale
-                        scaleY = pillScale
+                        scaleX = pillScale.value
+                        scaleY = pillScale.value
                     },
             ) {
                 Row(
@@ -364,7 +366,7 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
                     Icon(
                         Icons.Rounded.ExpandMore,
                         contentDescription = null,
-                        modifier = Modifier.size(15.dp).graphicsLayer { rotationZ = arrowRotation },
+                        modifier = Modifier.size(15.dp).graphicsLayer { rotationZ = arrowRotation.value },
                     )
                 }
             }
@@ -450,9 +452,10 @@ internal fun SortOption(
 @Composable
 internal fun DateHeaderRow(label: String) {
     Text(
-        label,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, bottom = 2.dp),
+        label.uppercase(),
+        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 12.dp, bottom = 4.dp),
     )
 }

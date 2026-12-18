@@ -630,11 +630,7 @@ fun PlayerHost(
                 MiniPlayer(
                     state = state,
                     progressState = viewModel.miniProgressState,
-                    onExpand = {
-                        // Tap opens the player straight on Lyrics, not Now Playing.
-                        currentTab = FullPlayerTab.LYRICS
-                        expandPlayer()
-                    },
+                    onExpand = expandPlayer,
                     onToggle = viewModel.player::togglePlayPause,
                     onPrevious = viewModel.player::previous,
                     onNext = viewModel.player::next,

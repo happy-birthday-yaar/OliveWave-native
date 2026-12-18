@@ -520,8 +520,8 @@ internal fun SearchResultCard(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             },
     ) {
         Column(

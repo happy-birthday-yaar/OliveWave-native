@@ -1,7 +1,5 @@
 package com.olivewave.app.ui.common
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
@@ -10,12 +8,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 
@@ -40,10 +36,7 @@ fun LiquidGlassCard(
 
     val baseColor = if (tintColor.isSpecified) tintColor else MaterialTheme.colorScheme.surfaceContainer
     val clickModifier = if (onClick != null) {
-        Modifier.clickable(
-            role = Role.Button,
-            onClick = onClick,
-        )
+        Modifier.expressiveBounceClickable(onClick = onClick)
     } else Modifier
 
     Card(

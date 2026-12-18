@@ -9,16 +9,20 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /** Shared, restrained Material 3 Expressive motion language for the app. */
 object ExpressiveMotion {
@@ -26,19 +30,21 @@ object ExpressiveMotion {
     const val Standard = 300
     const val Emphasized = 440
 
-    // Spatial springs: overshoot and bounce for layout and scale transitions
+    // Spatial springs: Apple-style, critically damped by default so things
+    // settle exactly where they land instead of wobbling past the target.
+    // Press feedback keeps a hair of overshoot so it still feels alive.
     fun <T> spatialFast() = spring<T>(
-        dampingRatio = 0.75f,
+        dampingRatio = 0.9f,
         stiffness = Spring.StiffnessMedium, // 1500f: immediate, tactile button feedback (~180ms)
     )
 
     fun <T> spatialDefault() = spring<T>(
-        dampingRatio = 0.8f,
+        dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = 650f, // Snappy & fluid Material 3 expressive motion (~280ms)
     )
 
     fun <T> spatialSlow() = spring<T>(
-        dampingRatio = 0.85f,
+        dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMediumLow, // 400f
     )
 
@@ -95,6 +101,37 @@ fun Modifier.expressivePressScale(
     return this.graphicsLayer {
         scaleX = scale.value
         scaleY = scale.value
+    }
+}
+
+/**
+ * Apple-style list entrance: fades and lifts an item into place, staggered
+ * 60 ms apart by index. Capped so scrolled-in rows past the first screen do
+ * not queue up for a second; everything runs in a graphicsLayer, so only the
+ * layer updates per frame, never composition.
+ */
+@Composable
+fun Modifier.staggeredEntrance(
+    index: Int,
+    stepMillis: Int = 60,
+    maxStaggered: Int = 8,
+): Modifier {
+    // Start settled past the cap: rows scrolled in later must not wait for a
+    // stagger that already played. Kept as a remembered value so a row whose
+    // index shifts (a now-playing row landing on top) never replays its fade.
+    // Off-screen content skips it too: nothing is there to see it.
+    val animationsActive = LocalAmbientAnimationsActive.current
+    val progress = remember {
+        Animatable(if (animationsActive && index < maxStaggered) 0f else 1f)
+    }
+    LaunchedEffect(Unit) {
+        if (progress.value >= 1f) return@LaunchedEffect
+        delay((index * stepMillis).toLong())
+        progress.animateTo(1f, ExpressiveMotion.effectsDefault())
+    }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 10.dp.toPx()
     }
 }
 

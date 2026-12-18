@@ -37,7 +37,7 @@ internal fun CommunityDiscoverShelf(
     val tracks = remember(shelf.items) { shelf.items.filterIsInstance<HomeShelfItem.Track>().map { it.track } }
     val moreId = shelf.moreBrowseId?.removePrefix("VL")
         ?.takeIf { it.startsWith("PL") || it.startsWith("MPRE") || it.startsWith("RD") || it.startsWith("OLAK") }
-    Column(modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)) {
         ShelfHeaderV2(
             title = shelf.title, eyebrow = shelf.strapline, subtitle = shelf.subtitle,
             showMore = moreId != null, onMoreClick = moreId?.let { { onOpenPlaylist(it) } },

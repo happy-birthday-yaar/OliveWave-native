@@ -136,8 +136,9 @@ internal fun CardTextArea(
             text = title,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = CardTokens.titleFontSize,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 lineHeight = CardTokens.titleLineHeight,
+                letterSpacing = (-0.1).sp,
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -749,7 +749,7 @@ fun SettingsScreen(
         val connectorBlockMinHeight = maxOf(
             148.dp,
             (maxHeight - (16.dp + listTopInset) -
-                (32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()) - 14.dp * 2) / 3,
+                (32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()) - 20.dp * 2) / 3,
         )
         AnimatedContent(
             targetState = activeTab to activeScrobbler,
@@ -802,7 +802,7 @@ fun SettingsScreen(
                     top = 16.dp + listTopInset,
                     bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                 ),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
             ) {
                 when (tab) {

@@ -124,6 +124,7 @@ import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
 import com.olivewave.app.ui.common.adaptiveContentWidth
+import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ExpressivePillShape
 import java.text.SimpleDateFormat
@@ -607,7 +608,7 @@ fun PlaylistScreen(
                                 items = effectiveSpotify,
                                 key = { _, pl -> "sp_${pl.id}" },
                             ) { index, pl ->
-                                Box(Modifier.animateItem()) {
+                                Box(Modifier.animateItem().staggeredEntrance(index)) {
                                     SpotifyPlaylistCard(
                                         playlist = pl,
                                         position = playlistGroupPosition(index),
@@ -626,7 +627,7 @@ fun PlaylistScreen(
                         ) { index, playlist ->
                             val isNewest = playlist.id == state.newestId
                             val globalIndex = effectiveSpotify.size + index
-                            Box(Modifier.animateItem()) {
+                            Box(Modifier.animateItem().staggeredEntrance(globalIndex)) {
                                 PlaylistCard(
                                     playlist = playlist,
                                     isNewest = isNewest,

@@ -48,7 +48,7 @@ fun ExpressiveRefreshButton(
             val nextFullTurn = (kotlin.math.ceil(rotation.value / 360f).toInt().coerceAtLeast(1)) * 360f
             rotation.animateTo(
                 targetValue = nextFullTurn,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
             )
             rotation.snapTo(0f)
         }

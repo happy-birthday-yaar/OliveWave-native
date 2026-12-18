@@ -203,24 +203,24 @@ internal fun ExpressiveGreetingHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         if (formattedDate.isNotBlank()) {
             Text(
                 text = formattedDate.uppercase(),
                 style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = 1.3.sp,
+                    letterSpacing = 1.2.sp,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
         }
         Text(
             text = greeting,
             style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 34.sp,
-                lineHeight = 40.sp,
-                letterSpacing = (-0.6).sp,
+                fontSize = 32.sp,
+                lineHeight = 38.sp,
+                letterSpacing = (-0.8).sp,
             ),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -231,9 +231,9 @@ internal fun ExpressiveGreetingHeader(
 @Composable
 internal fun InfiniteRadioLoadingSkeleton() {
     Surface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 3.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
         val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Column(
@@ -284,20 +284,16 @@ internal fun InfiniteRadioHero(
 ) {
     val haptics = LocalHapticFeedback.current
     val heroArt = quickPicks.firstOrNull { !it.artworkUrl.isNullOrBlank() }?.artworkUrl
-    val heroShape = RoundedCornerShape(
-        topStart = 28.dp,
-        topEnd = 28.dp,
-        bottomStart = 0.dp,
-        bottomEnd = 0.dp,
-    )
+    // Full rounded card on the same 16dp margin as every other shelf: the old
+    // flat-bottom sheet read as a separate panel, not an editorial hero.
+    val heroShape = RoundedCornerShape(24.dp)
     Surface(
         shape = heroShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
         tonalElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .padding(bottom = 3.dp),
+            .padding(horizontal = 16.dp),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (!heroArt.isNullOrBlank()) {
@@ -479,16 +475,16 @@ internal fun PinnedChipsBar(
 
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(vertical = 2.dp),
     ) {
         LazyRow(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 1. (All) button chip at index 0
@@ -510,7 +506,7 @@ internal fun PinnedChipsBar(
                     },
                     shape = RoundedCornerShape(16.dp),
                     color = bgColor,
-                    modifier = Modifier.height(38.dp),
+                    modifier = Modifier.height(40.dp),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -548,7 +544,7 @@ internal fun PinnedChipsBar(
                     },
                     shape = RoundedCornerShape(16.dp),
                     color = bgColor,
-                    modifier = Modifier.height(38.dp),
+                    modifier = Modifier.height(40.dp),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -765,7 +761,6 @@ internal fun QuickPicksRows(
     onLongClick: (YouTubeMusicTrack, Int) -> Unit = { _, _ -> },
 ) {
     val sizeClass = rememberWindowSizeClass()
-    val haptics = LocalHapticFeedback.current
     val widthFraction = when (sizeClass) {
         WindowSizeClass.COMPACT -> 0.92f
         WindowSizeClass.MEDIUM -> 0.48f
@@ -792,12 +787,9 @@ internal fun QuickPicksRows(
                         border = null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .combinedClickable(
+                            .cardPressable(
                                 onClick = { onTrackClick(overallIndex) },
-                                onLongClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onLongClick(track, overallIndex)
-                                },
+                                onLongClick = { onLongClick(track, overallIndex) },
                             ),
                     ) {
                         Row(
@@ -813,7 +805,7 @@ internal fun QuickPicksRows(
                                     artist = ArtistHelper.primaryArtist(track.artist),
                                     embeddedUrl = track.artworkUrl,
                                     fallbackIcon = Icons.Rounded.MusicNote,
-                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)),
+                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(CardTokens.coverCornerRadius)),
                                 )
                                 if (isCurrent && isPlaying) {
                                     PlayingWaveBars(

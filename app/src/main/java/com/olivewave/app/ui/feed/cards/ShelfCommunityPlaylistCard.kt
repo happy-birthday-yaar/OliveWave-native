@@ -81,7 +81,7 @@ fun ShelfCommunityPlaylistCard(
     )
     Surface(
         modifier = modifier.width(cardWidth),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = background,
         border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)),
     ) {

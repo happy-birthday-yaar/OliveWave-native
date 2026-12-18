@@ -46,7 +46,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -355,90 +354,76 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
         return
     }
     val playerForeground = LocalPlayerForeground.current
-    val solidContainer = LocalPlayerButtonContainer.current
     val solidContent = LocalPlayerButtonContent.current
     // The player background can be dark even while the app uses a light surface scheme.
-    val sideContainer = liquidGlassContainerColor(
-        if (!isTranslucent && solidContainer != null) solidContainer else playerForeground.copy(alpha = 0.14f),
-    )
     val sideContent = if (!isTranslucent && solidContent != null) solidContent else playerForeground
     val scope = rememberCoroutineScope()
+    // Apple press feedback: springs back without overshoot.
+    val pressSpring = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
     val prevInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isPrevPressed by prevInteraction.collectIsPressedAsState()
-    val prevScale by animateFloatAsState(if (isPrevPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "prevScale")
+    val prevScale by animateFloatAsState(if (isPrevPressed) 0.88f else 1.0f, pressSpring, label = "prevScale")
     val prevNudge = remember { Animatable(0f) }
 
     val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isPlayPressed by playInteraction.collectIsPressedAsState()
     val playScale by animateFloatAsState(
-        targetValue = if (isPlayPressed) 0.88f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
+        targetValue = if (isPlayPressed) 0.92f else 1.0f,
+        animationSpec = pressSpring,
         label = "playScale",
     )
     val playPulse = remember { Animatable(1f) }
+    val onPlayPause = hapticClick(if (state.isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
+        scope.launch {
+            playPulse.snapTo(1.06f)
+            playPulse.animateTo(1f, pressSpring)
+        }
+        player.togglePlayPause()
+    }
 
     val nextInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isNextPressed by nextInteraction.collectIsPressedAsState()
-    val nextScale by animateFloatAsState(if (isNextPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "nextScale")
+    val nextScale by animateFloatAsState(if (isNextPressed) 0.88f else 1.0f, pressSpring, label = "nextScale")
     val nextNudge = remember { Animatable(0f) }
 
-    // Adaptive transport row: fixed 58+188+58dp used to overflow narrow
-    // screens (320dp class + parent padding), clipping the side buttons so
-    // Next looked crushed against the edge. The pill now flexes between a
-    // legible floor and its design width; prev/next never clip on any
-    // screen size or Android version.
-    val sideSize = if (isTranslucent) 54.dp else 58.dp
-    val gapSize = if (isTranslucent) 18.dp else 16.dp
-    androidx.compose.foundation.layout.BoxWithConstraints(
+    val onPrevious = hapticClick {
+        scope.launch {
+            prevNudge.snapTo(-8f)
+            prevNudge.animateTo(0f, ExpressiveMotion.spatialFast())
+        }
+        player.previous()
+    }
+    val onNext = hapticClick {
+        scope.launch {
+            nextNudge.snapTo(8f)
+            nextNudge.animateTo(0f, ExpressiveMotion.spatialFast())
+        }
+        player.next()
+    }
+    // Apple transport: bare skip glyphs flank one large, bright play disc.
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val pillWidth = (maxWidth - sideSize * 2 - gapSize * 2)
-            .coerceIn(112.dp, if (isTranslucent) 180.dp else 188.dp)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(gapSize, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-        LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = prevInteraction),
-            onClick = hapticClick {
-                scope.launch {
-                    prevNudge.snapTo(-10f)
-                    prevNudge.animateTo(0f, ExpressiveMotion.spatialFast())
-                }
-                player.previous()
-            },
-            interactionSource = prevInteraction,
-            shape = CircleShape,
-            color = sideContainer,
-            contentColor = sideContent,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(sideSize)
+        Box(
+            Modifier
+                .size(56.dp)
                 .playerLikeNextTarget()
+                .clickable(interactionSource = prevInteraction, indication = null, onClick = onPrevious)
                 .graphicsLayer {
                     scaleX = prevScale
                     scaleY = prevScale
                 },
+            contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Rounded.SkipPrevious,
-                    textContext.getString(R.string.desc_previous),
-                    Modifier.size(if (isTranslucent) 28.dp else 31.dp).graphicsLayer { translationX = prevNudge.value },
-                )
-            }
+            Icon(
+                Icons.Rounded.SkipPrevious,
+                textContext.getString(R.string.desc_previous),
+                Modifier.size(30.dp).graphicsLayer { translationX = prevNudge.value },
+                tint = sideContent,
+            )
         }
-        val pillCorner by animateDpAsState(
-            targetValue = if (state.isPlaying) 18.dp else 30.dp,
-            animationSpec = ExpressiveMotion.spatialSpring(),
-            label = "classicPlayCorner",
-        )
-        val pillShape = RoundedCornerShape(pillCorner)
         // Single source of truth for "glass is actually refracting": the
         // container helper returns Transparent only when setting + device
         // capability + backdrop all hold. The old contentColor checked only
@@ -450,19 +435,12 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             isLiquidGlassBackdropSupported() &&
             LocalLiquidGlassBackdrop.current != null
         LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(pillShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = playInteraction),
-            onClick = hapticClick(if (state.isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
-                scope.launch {
-                    playPulse.snapTo(1.07f)
-                    playPulse.animateTo(1f, spring(dampingRatio = 0.50f, stiffness = 420f))
-                }
-                player.togglePlayPause()
-            },
+            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = playInteraction),
+            onClick = onPlayPause,
             interactionSource = playInteraction,
-            shape = pillShape,
-            // Fallback matches the sibling prev/next buttons (14% white veil,
-            // never solid white): on the full player's dark scrim the white
-            // icon stays readable with or without refraction.
+            shape = CircleShape,
+            // A 14% white veil keeps the glyph readable over any artwork,
+            // with or without refraction.
             color = liquidGlassContainerColor(if (isTranslucent) playerForeground.copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary),
             contentColor = if (isPillGlassActive) {
                 if (isTranslucent) playerForeground else MaterialTheme.colorScheme.primary
@@ -470,8 +448,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             modifier = Modifier
-                .width(pillWidth)
-                .height(if (isTranslucent) 56.dp else 60.dp)
+                .size(64.dp)
                 .playerLikePauseTarget()
                 .graphicsLayer {
                     val s = playScale * playPulse.value
@@ -479,66 +456,48 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
                     scaleY = s
                 },
         ) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (state.isBuffering) {
                     ExpressiveInlineLoadingIndicator(
-                        size = if (isTranslucent) 28.dp else 30.dp,
+                        size = 30.dp,
                         color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 3.dp,
                     )
                 } else {
-                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(if (isTranslucent) 28.dp else 30.dp))
-                    Spacer(Modifier.width(8.dp))
                     AnimatedContent(
                         targetState = state.isPlaying,
-                        transitionSpec = { (fadeIn(tween(140)) + scaleIn(initialScale = 0.90f)) togetherWith (fadeOut(tween(110)) + scaleOut(targetScale = 0.90f)) },
-                        label = "classicPlayLabel",
+                        transitionSpec = {
+                            (fadeIn(tween(140)) + scaleIn(initialScale = 0.86f)) togetherWith
+                                (fadeOut(tween(110)) + scaleOut(targetScale = 0.86f))
+                        },
+                        label = "classicPlayIcon",
                     ) { isPlaying ->
-                        Text(
-                            text = if (isPlaying) textContext.getString(R.string.wave_widget_pause) else textContext.getString(R.string.wave_widget_play),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = androidx.compose.material3.LocalContentColor.current,
+                        Icon(
+                            if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            if (isPlaying) textContext.getString(R.string.wave_widget_pause) else textContext.getString(R.string.wave_widget_play),
+                            Modifier.size(32.dp),
                         )
                     }
                 }
             }
         }
-        LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = nextInteraction),
-            onClick = hapticClick {
-                scope.launch {
-                    nextNudge.snapTo(10f)
-                    nextNudge.animateTo(0f, ExpressiveMotion.spatialFast())
-                }
-                player.next()
-            },
-            interactionSource = nextInteraction,
-            shape = CircleShape,
-            color = sideContainer,
-            contentColor = sideContent,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(sideSize)
+        Box(
+            Modifier
+                .size(56.dp)
                 .playerLikeNextTarget()
+                .clickable(interactionSource = nextInteraction, indication = null, onClick = onNext)
                 .graphicsLayer {
                     scaleX = nextScale
                     scaleY = nextScale
                 },
+            contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Rounded.SkipNext,
-                    textContext.getString(R.string.desc_next),
-                    Modifier.size(if (isTranslucent) 28.dp else 31.dp).graphicsLayer { translationX = nextNudge.value },
-                )
-            }
-        }
+            Icon(
+                Icons.Rounded.SkipNext,
+                textContext.getString(R.string.desc_next),
+                Modifier.size(30.dp).graphicsLayer { translationX = nextNudge.value },
+                tint = sideContent,
+            )
         }
     }
 }

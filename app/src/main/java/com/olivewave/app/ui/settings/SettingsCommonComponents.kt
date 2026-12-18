@@ -278,8 +278,8 @@ data class SettingDetailInfo(
 val LocalSettingDetailViewer = staticCompositionLocalOf<((SettingDetailInfo) -> Unit)?> { null }
 
 // -- Expressive shape scale used only within this screen --
-internal val CardOuterShape = RoundedCornerShape(22.dp)
-internal val IconBadgeShape = RoundedCornerShape(14.dp)
+internal val CardOuterShape = RoundedCornerShape(16.dp)
+internal val IconBadgeShape = RoundedCornerShape(10.dp)
 
 /** Where a row sits within a visually-connected group of settings rows —
  *  drives per-row corner radii so a multi-row group reads as one premium
@@ -287,7 +287,7 @@ internal val IconBadgeShape = RoundedCornerShape(14.dp)
  *  below and the GROUP_GAP spacing used between rows in a group's Column). */
 internal enum class GroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
-internal val GROUP_OUTER_RADIUS = 24.dp
+internal val GROUP_OUTER_RADIUS = 16.dp
 internal val GROUP_INNER_RADIUS = 8.dp
 internal val GROUP_GAP = 2.dp
 
@@ -334,7 +334,7 @@ internal fun SettingsGroup(rowCount: Int, content: @Composable (index: Int, posi
 internal fun rememberPressScale(interactionSource: MutableInteractionSource): androidx.compose.runtime.State<Float> {
     val pressed by interactionSource.collectIsPressedAsState()
     return animateFloatAsState(
-        targetValue = if (pressed) 0.97f else 1f,
+        targetValue = if (pressed) 0.98f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale",
     )
@@ -346,10 +346,10 @@ internal fun SectionLabel(text: String) {
     // above the grouped cards instead of competing with the row titles.
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.8.sp),
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.6.sp),
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 6.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -359,12 +359,12 @@ internal fun SectionLabel(text: String) {
 internal fun IconBadge(icon: ImageVector, container: Color, tint: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(46.dp)
+            .size(36.dp)
             .clip(IconBadgeShape)
             .background(container),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -372,12 +372,12 @@ internal fun IconBadge(icon: ImageVector, container: Color, tint: Color, modifie
 internal fun IconBadge(painter: Painter, container: Color, tint: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(46.dp)
+            .size(36.dp)
             .clip(IconBadgeShape)
             .background(container),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painter, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(painter, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -488,13 +488,6 @@ internal fun SettingsToggleCard(
                 enabled = enabled,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 colors = OliveWaveSwitchColors(),
-                thumbContent = {
-                    Icon(
-                        imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                },
             )
         }
     }
@@ -584,13 +577,6 @@ internal fun SettingsToggleCard(
                 enabled = enabled,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 colors = OliveWaveSwitchColors(),
-                thumbContent = {
-                    Icon(
-                        imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                },
             )
         }
     }
@@ -662,9 +648,10 @@ internal fun SettingsActionCard(
                 progress?.let { ImportProgressBar(it, Modifier.padding(top = 6.dp)) }
             }
             Icon(
-                Icons.Rounded.ChevronRight,
+                Icons.AutoMirrored.Rounded.ArrowForwardIos,
                 contentDescription = null,
-                tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.size(14.dp),
             )
         }
     }

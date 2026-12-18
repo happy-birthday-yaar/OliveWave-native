@@ -370,8 +370,8 @@ private fun rememberAnimatedCount(target: Long): Long {
         animated.animateTo(
             targetValue = target.toFloat(),
             animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessVeryLow,
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessLow,
             ),
         )
     }

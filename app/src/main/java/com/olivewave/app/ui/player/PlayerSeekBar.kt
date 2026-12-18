@@ -720,6 +720,12 @@ internal fun SeekBar(
     // Second precision for the invisible slider: only changes once per second
     // (or while dragging), so SeekBar composition stays off the 60 ms ticker.
     val sliderValue = (dragFraction ?: sliderFraction.floatValue).coerceIn(0f, 1f)
+    // Apple's slider has no permanent thumb: a dot fades in under the finger.
+    val thumbPresence by animateFloatAsState(
+        targetValue = if (isInteracting || dragFraction != null) 1f else 0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "seekThumb",
+    )
 
     val isGlassActive = LocalLiquidGlass.current &&
         isLiquidGlassBackdropSupported() &&
@@ -796,70 +802,38 @@ internal fun SeekBar(
                 // Draw-phase read: the 60 ms tick invalidates draw without a recomposition.
                 val fraction = (dragFraction ?: progressFraction.floatValue).coerceIn(0f, 1f)
                 val width = size.width
-                val height = size.height
-                val centerY = height / 2f
-                val trackHeightPx = 14.dp.toPx()
+                val centerY = size.height / 2f
+                val trackHeightPx = 4.dp.toPx()
                 val cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
-                val thumbWidthPx = 5.dp.toPx()
-                val thumbHeightPx = 38.dp.toPx()
-                val thumbClearancePx = 9.dp.toPx()
-                val rawThumbCenterX = fraction * width
-                val thumbCenterX = if (width > thumbWidthPx) {
-                    rawThumbCenterX.coerceIn(thumbWidthPx / 2f, width - thumbWidthPx / 2f)
-                } else {
-                    width / 2f
-                }
-                val activeEndX = (thumbCenterX - thumbClearancePx).coerceIn(0f, width)
-                val inactiveStartX = (thumbCenterX + thumbClearancePx).coerceIn(0f, width)
-
-                // Thick active capsule ending before the vertical thumb.
-                if (activeEndX > 0f) {
-                    drawRoundRect(
-                        color = effectivePrimary,
-                        topLeft = Offset(0f, centerY - trackHeightPx / 2f),
-                        size = Size(activeEndX, trackHeightPx),
-                        cornerRadius = cornerRadius,
-                    )
-                }
-
-                // Thick inactive capsule starting after the vertical thumb.
-                if (inactiveStartX < width) {
-                    drawRoundRect(
-                        color = inactiveColor,
-                        topLeft = Offset(inactiveStartX, centerY - trackHeightPx / 2f),
-                        size = Size(width - inactiveStartX, trackHeightPx),
-                        cornerRadius = cornerRadius,
-                    )
-                }
-
-                // Small endpoint marker from the reference design.
-                val endpointX = width - trackHeightPx / 2f
-                if (inactiveStartX < endpointX) {
-                    drawCircle(
-                        color = effectivePrimary.copy(alpha = 0.90f),
-                        radius = 2.dp.toPx(),
-                        center = Offset(endpointX, centerY),
-                    )
-                }
-
-                // Tall vertical pill thumb with clear space on both sides.
-                val thumbX = thumbCenterX - thumbWidthPx / 2f
-                val thumbCornerRadius = CornerRadius(thumbWidthPx / 2f, thumbWidthPx / 2f)
-
-                // Subtle dark drop-shadow behind thumb to guarantee 100% boundary separation on any artwork
-                drawRoundRect(
-                    color = Color.Black.copy(alpha = 0.35f),
-                    topLeft = Offset(thumbX - 1.dp.toPx(), centerY - thumbHeightPx / 2f - 1.dp.toPx()),
-                    size = Size(thumbWidthPx + 2.dp.toPx(), thumbHeightPx + 2.dp.toPx()),
-                    cornerRadius = CornerRadius((thumbWidthPx + 2.dp.toPx()) / 2f, (thumbWidthPx + 2.dp.toPx()) / 2f),
-                )
+                val playedWidth = width * fraction
 
                 drawRoundRect(
                     color = effectivePrimary,
-                    topLeft = Offset(thumbX, centerY - thumbHeightPx / 2f),
-                    size = Size(thumbWidthPx, thumbHeightPx),
-                    cornerRadius = thumbCornerRadius,
+                    topLeft = Offset(0f, centerY - trackHeightPx / 2f),
+                    size = Size(playedWidth, trackHeightPx),
+                    cornerRadius = cornerRadius,
                 )
+                drawRoundRect(
+                    color = inactiveColor,
+                    topLeft = Offset(playedWidth, centerY - trackHeightPx / 2f),
+                    size = Size((width - playedWidth).coerceAtLeast(0f), trackHeightPx),
+                    cornerRadius = cornerRadius,
+                )
+
+                if (thumbPresence > 0.01f) {
+                    val thumbRadius = 7.dp.toPx() * (0.6f + 0.4f * thumbPresence)
+                    val thumbX = playedWidth.coerceIn(thumbRadius, (width - thumbRadius).coerceAtLeast(thumbRadius))
+                    drawCircle(
+                        color = Color.Black.copy(alpha = 0.25f * thumbPresence),
+                        radius = thumbRadius + 1.5.dp.toPx(),
+                        center = Offset(thumbX, centerY + 1.dp.toPx()),
+                    )
+                    drawCircle(
+                        color = if (isTranslucent) Color.White else effectivePrimary,
+                        radius = thumbRadius,
+                        center = Offset(thumbX, centerY),
+                    )
+                }
             }
 
             // Invisible Material interaction layer: custom visuals, reliable seeking semantics.

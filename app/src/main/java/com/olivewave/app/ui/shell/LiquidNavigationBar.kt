@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.olivewave.app.ui.common.expressivePressScale
 import com.olivewave.app.ui.theme.LocalIsDarkTheme
 import com.olivewave.app.ui.theme.frostedNavigationGlass
 import com.olivewave.app.ui.theme.navigationRailTint
@@ -147,7 +149,8 @@ private fun LiquidNavigationBarContent(
     }
 
     val ink = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
-    val neutralInk = ink.copy(alpha = 0.92f)
+    // Resting tabs recede: the lens and the active glyph carry the single focus.
+    val neutralInk = ink.copy(alpha = 0.72f)
     val pageColor = MaterialTheme.colorScheme.background
     val surfaceColor = MaterialTheme.colorScheme.surface
     val railTint = navigationRailTint(isDark)
@@ -329,12 +332,15 @@ internal fun LiquidNavigationPill(
     modifier: Modifier = Modifier,
 ) {
     val isDark = LocalIsDarkTheme.current
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier.railShadow()
+            // Outer to the glass/background so the whole pill presses, not just its glyph.
+            .expressivePressScale(interaction, targetScale = 0.94f)
             .background(MaterialTheme.colorScheme.surface, CircleShape)
             .frostedNavigationGlass(liquidState, CircleShape, navigationRailTint(isDark))
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         NavPillGlyph(item.icon, item.label, if (isDark) Color.White else MaterialTheme.colorScheme.onSurface)

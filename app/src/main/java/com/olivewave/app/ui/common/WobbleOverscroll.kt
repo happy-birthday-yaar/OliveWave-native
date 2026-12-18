@@ -58,7 +58,7 @@ fun Modifier.wobbleOverscroll(): Modifier {
                     raw = 0f
                     settleAnim.animateTo(
                         0f,
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
                     )
                 }
                 return Velocity.Zero

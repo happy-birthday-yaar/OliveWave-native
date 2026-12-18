@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +57,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import com.olivewave.app.playback.toPlayableTrack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -65,6 +65,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.HeaderActionIcon
+import com.olivewave.app.ui.common.expressiveBounceClickable
+import com.olivewave.app.ui.common.expressivePressScale
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.TrackContextMenuSheet
@@ -156,6 +158,10 @@ internal fun TrackRow(
     val secondaryTextColor =
         if (isNowPlaying) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
         else MaterialTheme.colorScheme.onSurfaceVariant
+    // Press feedback on touch-down, like a native list cell: the scale is read
+    // inside graphicsLayer, so only the layer animates, not this row.
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressScale = Modifier.expressivePressScale(interactionSource, targetScale = 0.985f)
     val cardModifier = if (isNowPlaying) {
         Modifier
             .fillMaxWidth()
@@ -169,11 +175,23 @@ internal fun TrackRow(
                     ),
                 ),
             )
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .then(pressScale)
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
     } else {
         Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .then(pressScale)
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
     }
 
     Surface(
@@ -443,7 +461,7 @@ internal fun AlbumRow(
     Surface(
         shape = TrackRowShape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth().expressiveBounceClickable(targetScale = 0.985f, onClick = onClick)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 6.dp, horizontal = 8.dp),
@@ -506,7 +524,7 @@ internal fun ArtistRow(
     Surface(
         shape = TrackRowShape,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth().expressiveBounceClickable(targetScale = 0.985f, onClick = onClick)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 6.dp, horizontal = 8.dp),

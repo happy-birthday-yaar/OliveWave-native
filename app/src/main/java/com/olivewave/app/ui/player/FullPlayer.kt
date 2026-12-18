@@ -52,14 +52,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import com.olivewave.app.ui.player.automix.AutoMixPopupHost
 import com.olivewave.app.ui.player.automix.AutoMixPopupState
@@ -1391,7 +1389,7 @@ internal fun FullPlayer(
                                 ),
                                 modifier = Modifier
                                     .align(Alignment.CenterStart)
-                                    .size(44.dp),
+                                    .size(48.dp),
                             ) {
                                 Icon(
                                     if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.Rounded.ArrowBack else Icons.Rounded.ExpandMore,
@@ -1399,37 +1397,41 @@ internal fun FullPlayer(
                                     modifier = Modifier.size(26.dp),
                                 )
                             }
-                            Column(
-                                Modifier
-                                    .align(Alignment.Center)
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 96.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Text(
-                                    when (currentTab) {
-                                        FullPlayerTab.NOW_PLAYING -> textContext.getString(R.string.common_player_heading)
-                                        FullPlayerTab.LYRICS -> textContext.getString(R.string.player_lyrics)
-                                        FullPlayerTab.QUEUE -> textContext.getString(R.string.player_playing_queue)
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (isThemeLight) Color(0xFF222226) else Color.White.copy(alpha = 0.95f),
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.9.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    if (currentTab == FullPlayerTab.LYRICS) {
-                                        textContext.getString(R.string.set_clarity_row, (track.title).toString(), (track.artist).toString())
-                                    } else {
-                                        state.sourceLabel.takeIf { it.isNotBlank() } ?: "OliveWave"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (isThemeLight) Color(0xFF444448) else Color.White.copy(alpha = 0.70f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                            // Apple's now playing keeps the top bar empty between the
+                            // collapse and menu buttons; the artwork already says what plays.
+                            if (currentTab != FullPlayerTab.NOW_PLAYING) {
+                                Column(
+                                    Modifier
+                                        .align(Alignment.Center)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 96.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        when (currentTab) {
+                                            FullPlayerTab.NOW_PLAYING -> textContext.getString(R.string.common_player_heading)
+                                            FullPlayerTab.LYRICS -> textContext.getString(R.string.player_lyrics)
+                                            FullPlayerTab.QUEUE -> textContext.getString(R.string.player_playing_queue)
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isThemeLight) Color(0xFF222226) else Color.White.copy(alpha = 0.95f),
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.9.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        if (currentTab == FullPlayerTab.LYRICS) {
+                                            textContext.getString(R.string.set_clarity_row, (track.title).toString(), (track.artist).toString())
+                                        } else {
+                                            state.sourceLabel.takeIf { it.isNotBlank() } ?: "OliveWave"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isThemeLight) Color(0xFF444448) else Color.White.copy(alpha = 0.70f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                             Row(
                                 modifier = Modifier.align(Alignment.CenterEnd),
@@ -1448,7 +1450,7 @@ internal fun FullPlayer(
                                             LocalLiquidGlass.current,
                                             LiquidGlassPreset.FloatingControls,
                                         ),
-                                        modifier = Modifier.size(44.dp),
+                                        modifier = Modifier.size(48.dp),
                                     ) {
                                         Icon(
                                             Icons.Rounded.Timer,
@@ -1468,7 +1470,7 @@ internal fun FullPlayer(
                                             LocalLiquidGlass.current,
                                             LiquidGlassPreset.FloatingControls,
                                         ),
-                                        modifier = Modifier.size(44.dp),
+                                        modifier = Modifier.size(48.dp),
                                     ) {
                                         Icon(
                                             Icons.Rounded.FullscreenExit,
@@ -1487,7 +1489,7 @@ internal fun FullPlayer(
                                         LocalLiquidGlass.current,
                                         LiquidGlassPreset.FloatingControls,
                                     ),
-                                    modifier = Modifier.size(44.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         Icons.Rounded.MoreVert,
@@ -1959,25 +1961,15 @@ internal fun FullPlayer(
                                                     ),
                                             )
 
-                                            val artworkPlayingScale by animateFloatAsState(
-                                                targetValue = if (state.isPlaying) 1.0f else 0.88f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                ),
-                                                label = "artworkPlayingScale",
-                                            )
-
                                             Surface(
-                                                shape = RoundedCornerShape(22.dp),
+                                                shape = RoundedCornerShape(18.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f * sleeveAlpha),
-                                                tonalElevation = 6.dp * sleeveAlpha,
-                                                shadowElevation = if (state.isPlaying) 28.dp * sleeveAlpha else 12.dp * sleeveAlpha,
+                                                tonalElevation = 0.dp,
+                                                // A fixed soft lift: Apple's artwork never pops on pause.
+                                                shadowElevation = 24.dp * sleeveAlpha,
                                                 modifier = Modifier
                                                     .size(artworkSize)
                                                     .graphicsLayer {
-                                                        scaleX = artworkPlayingScale
-                                                        scaleY = artworkPlayingScale
                                                         translationX = shownArtworkX
                                                         rotationZ = shownArtworkX / 80f
                                                         alpha = sleeveAlpha
@@ -1986,7 +1978,7 @@ internal fun FullPlayer(
                                                 PlayerArtwork(
                                                     track = track,
                                                     modifier = Modifier.fillMaxSize(),
-                                                    corner = 22.dp,
+                                                    corner = 18.dp,
                                                     canvas = if (showSleeveCanvas) canvas else null,
                                                     isPlaying = state.isPlaying,
                                                     pausedForTransition = dismissPaused || currentTab != FullPlayerTab.NOW_PLAYING,
@@ -2123,7 +2115,7 @@ internal fun FullPlayer(
                                     }
                                     }
                                     val showMiniLyricsSlot = nowPlayingMiniLyricsEnabled && !playerLyricsActive
-                                    Spacer(Modifier.height(if (showMiniLyricsSlot) 4.dp else 8.dp))
+                                    Spacer(Modifier.height(if (showMiniLyricsSlot) 6.dp else 10.dp))
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -2170,9 +2162,9 @@ internal fun FullPlayer(
                                             ) { title ->
                                                 Text(
                                                     title,
-                                                    style = MaterialTheme.typography.headlineSmall.copy(
-                                                        letterSpacing = (-0.35).sp,
-                                                        fontWeight = FontWeight.ExtraBold,
+                                                    style = MaterialTheme.typography.titleLarge.copy(
+                                                        letterSpacing = (-0.4).sp,
+                                                        fontWeight = FontWeight.Bold,
                                                     ),
                                                     color = playerForeground,
                                                     maxLines = 1,
@@ -2195,11 +2187,8 @@ internal fun FullPlayer(
                                                 splitArtists.forEachIndexed { index, artName ->
                                                     Text(
                                                         text = artName,
-                                                        style = MaterialTheme.typography.titleMedium.copy(
-                                                            fontSize = 17.sp,
-                                                            fontWeight = FontWeight.Medium,
-                                                        ),
-                                                        color = playerForeground.copy(alpha = 0.72f),
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        color = playerForeground.copy(alpha = 0.64f),
                                                         maxLines = 1,
                                                         modifier = Modifier
                                                             .clickable(
@@ -2211,11 +2200,8 @@ internal fun FullPlayer(
                                                     if (index < splitArtists.lastIndex) {
                                                         Text(
                                                             text = ", ",
-                                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                                fontSize = 17.sp,
-                                                                fontWeight = FontWeight.Normal,
-                                                            ),
-                                                            color = playerForeground.copy(alpha = 0.50f),
+                                                            style = MaterialTheme.typography.bodyLarge,
+                                                            color = playerForeground.copy(alpha = 0.45f),
                                                             maxLines = 1,
                                                         )
                                                     }
@@ -2280,7 +2266,7 @@ internal fun FullPlayer(
                                                     tonalElevation = 0.dp,
                                                     shadowElevation = 0.dp,
                                                     modifier = Modifier
-                                                        .size(46.dp)
+                                                        .size(48.dp)
                                                         .graphicsLayer {
                                                             scaleX = lyricsScale
                                                             scaleY = lyricsScale
@@ -2297,7 +2283,7 @@ internal fun FullPlayer(
                                             }
                                         }
                                     }
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(Modifier.height(12.dp))
                                     SeekBar(
                                         progressState = progressState,
                                         isPlaying = state.isPlaying,
@@ -2320,12 +2306,12 @@ internal fun FullPlayer(
                                         autoMixUi = autoMixUi,
                                         progressState = progressState,
                                         onClick = openBadge,
-                                        modifier = Modifier.offset(y = (-8).dp),
+                                        modifier = Modifier.offset(y = (-6).dp),
                                     )
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(10.dp))
                                     MainControls(state, player, isTranslucent = isControlsTranslucent, design = nowPlayingDesign)
                                     }
-                                    Spacer(Modifier.height(14.dp))
+                                    Spacer(Modifier.height(16.dp))
                                     PlayerUtilityControls(
                                         state = state,
                                         player = player,

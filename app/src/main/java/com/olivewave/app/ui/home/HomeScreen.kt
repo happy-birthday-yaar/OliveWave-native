@@ -67,6 +67,7 @@ import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.HeaderActionIcon
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
+import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
@@ -270,7 +271,7 @@ fun HomeScreen(
                         )
                     },
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
             }
 
 
@@ -390,7 +391,7 @@ fun HomeScreen(
                                 }
                             },
                         ) { rowIndex, row ->
-                            Box {
+                            Box(Modifier.animateItem().staggeredEntrance(rowIndex)) {
                                 when (row) {
                                     is HomeRow.DateHeader -> DateHeaderRow(row.label)
                                     is HomeRow.Track -> TrackRow(
@@ -433,11 +434,30 @@ fun HomeScreen(
 
                         if (rows.isEmpty()) {
                             item(key = "empty", contentType = "empty") {
-                                Box(
+                                Column(
                                     Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                                    contentAlignment = Alignment.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(stringResource(R.string.home_no_tracks), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.size(64.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.MusicNote,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(28.dp),
+                                            )
+                                        }
+                                    }
+                                    Spacer(Modifier.height(12.dp))
+                                    Text(
+                                        stringResource(R.string.home_no_tracks),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }

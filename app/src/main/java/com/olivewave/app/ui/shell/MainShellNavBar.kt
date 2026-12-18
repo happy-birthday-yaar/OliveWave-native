@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -36,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -84,8 +84,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.graphicsLayer
 import com.olivewave.app.ui.common.ExpressiveMotion
+import com.olivewave.app.ui.common.expressivePressScale
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import androidx.compose.foundation.shape.CornerBasedShape
 import com.olivewave.app.ui.theme.LocalLiquidGlass
@@ -95,6 +97,7 @@ import com.olivewave.app.ui.theme.liquidGlassChrome
 import com.olivewave.app.ui.theme.GlassEdge
 import com.olivewave.app.ui.theme.hideGlassEdgeRim
 import com.olivewave.app.ui.theme.liquidGlassContainerColor
+import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.LayerBackdrop
 
 /** Shared with any screen hosted inside [MainShell] so their scrolling
@@ -126,7 +129,9 @@ object FloatingNavDefaults {
     }
 }
 
-private val DockShape: CornerBasedShape = RoundedCornerShape(32.dp)
+// Continuous curvature, not a plain rounded rect: the corners read as one
+// surface with the glass instead of four quarter-circles.
+private val DockShape: CornerBasedShape = SquircleShape(32.dp)
 
 private val PillShape: Shape = CircleShape
 
@@ -266,6 +271,7 @@ internal fun FloatingNavPill(
     modifier: Modifier = Modifier,
 ) {
     val liquidGlass = LocalLiquidGlass.current
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         shape = PillShape,
@@ -277,7 +283,10 @@ internal fun FloatingNavPill(
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = if (liquidGlass) 0.dp else 6.dp,
         shadowElevation = if (liquidGlass) 0.dp else 12.dp,
-        modifier = modifier.liquidGlassChrome(CircleShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop),
+        interactionSource = interaction,
+        modifier = modifier
+            .expressivePressScale(interaction, targetScale = 0.94f)
+            .liquidGlassChrome(CircleShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop),
     ) {
         Box(contentAlignment = Alignment.Center) {
             NavPillGlyph(tab.icon(), stringResource(tab.labelRes), LocalContentColor.current)
@@ -362,12 +371,22 @@ private fun FloatingNavItem(
         animationSpec = navSpring(),
         label = "navItemPadding",
     )
+    val interaction = remember { MutableInteractionSource() }
+    // Same glyph pop as the liquid rail: the icon leads the label expansion.
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = navSpring(),
+        label = "navItemIconScale",
+    )
 
     Surface(
         onClick = onClick,
         shape = PillShape,
         color = backgroundColor,
-        modifier = modifier.height(48.dp),
+        interactionSource = interaction,
+        modifier = modifier
+            .height(48.dp)
+            .expressivePressScale(interaction, targetScale = 0.94f),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -380,7 +399,10 @@ private fun FloatingNavItem(
                 imageVector = icon,
                 contentDescription = label,
                 tint = contentColor,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(24.dp).graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
             )
             AnimatedVisibility(
                 visible = selected,
@@ -403,6 +425,7 @@ private fun FloatingNavItem(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.sp,
                         color = contentColor,
                         maxLines = 1,
                         softWrap = false,

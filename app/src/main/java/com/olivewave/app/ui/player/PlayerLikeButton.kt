@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.olivewave.app.ui.common.ExpressiveMotion
 import com.olivewave.app.ui.common.LocalAmbientAnimationsActive
 import com.olivewave.app.ui.theme.LiquidGlassPreset
 import com.olivewave.app.ui.theme.LiquidGlassSurface
@@ -42,7 +41,6 @@ import com.olivewave.app.ui.theme.liquidGlassChrome
 import com.olivewave.app.ui.theme.liquidGlassContainerColor
 
 internal val PlayerLikedColor = Color(0xFFE91E63) // Vibrant pink-red
-private val LikedBg = Color.White.copy(alpha = 0.92f)
 
 @Composable
 internal fun PlayerLikeButton(
@@ -62,7 +60,7 @@ internal fun PlayerLikeButton(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = ExpressiveMotion.spatialFast(),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "heartPress",
     )
 
@@ -89,11 +87,8 @@ internal fun PlayerLikeButton(
         label = "heartFill",
     )
 
-    val background by animateColorAsState(
-        targetValue = if (liked) LikedBg else (solidContainer ?: playerForeground.copy(alpha = 0.14f)),
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-        label = "heartBackground",
-    )
+    // Apple's heart stays on its quiet disc; only the glyph turns red.
+    val background = solidContainer ?: playerForeground.copy(alpha = 0.14f)
 
     val foreground by animateColorAsState(
         targetValue = if (liked) PlayerLikedColor else (solidContent ?: playerForeground.copy(alpha = 0.85f)),

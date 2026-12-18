@@ -82,6 +82,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.ui.layout.onSizeChanged
 import com.olivewave.app.ui.theme.liquidGlassSource
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -94,6 +97,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.SharedFlow
 import com.olivewave.app.ui.navigation.FEED_TAP_DEBOUNCE_MS
@@ -104,6 +108,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -176,9 +181,27 @@ private fun LazyListScope.feedSectionItem(
     content: @Composable LazyItemScope.() -> Unit,
 ) {
     item(key = key, contentType = contentType) {
-        // Sections stream in as their data lands; the default item animation
-        // fades each one in and slides the rest when the order changes.
-        Box(Modifier.fillMaxWidth().animateItem()) { content() }
+        // Sections stream in as their data lands. Fade + rise once per key
+        // (saved across scroll), while animateItem keeps handling reorders.
+        // Values are read inside graphicsLayer only, so the motion never
+        // recomposes the section.
+        var entered by rememberSaveable { mutableStateOf(false) }
+        val entrance = remember { Animatable(if (entered) 1f else 0f) }
+        LaunchedEffect(Unit) {
+            if (!entered) {
+                entrance.animateTo(1f, tween(durationMillis = 360, easing = FastOutSlowInEasing))
+                entered = true
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = entrance.value
+                    translationY = (1f - entrance.value) * 20.dp.toPx()
+                }
+                .animateItem(),
+        ) { content() }
     }
 }
 

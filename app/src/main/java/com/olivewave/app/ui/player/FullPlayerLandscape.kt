@@ -448,9 +448,9 @@ internal fun FullPlayerLandscape(
                 Column(Modifier.weight(1f)) {
                     Text(
                         track.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            letterSpacing = (-0.35).sp,
-                            fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            letterSpacing = (-0.4).sp,
+                            fontWeight = FontWeight.Bold,
                         ),
                         color = playerForeground,
                         maxLines = 1,
@@ -472,11 +472,8 @@ internal fun FullPlayerLandscape(
                         splitArtists.forEachIndexed { index, artName ->
                             Text(
                                 text = artName,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                                color = playerForeground.copy(alpha = 0.72f),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = playerForeground.copy(alpha = 0.64f),
                                 maxLines = 1,
                                 modifier = Modifier
                                     .clickable(
@@ -488,11 +485,8 @@ internal fun FullPlayerLandscape(
                             if (index < splitArtists.lastIndex) {
                                 Text(
                                     text = ", ",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Normal,
-                                    ),
-                                    color = playerForeground.copy(alpha = 0.50f),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = playerForeground.copy(alpha = 0.45f),
                                     maxLines = 1,
                                 )
                             }

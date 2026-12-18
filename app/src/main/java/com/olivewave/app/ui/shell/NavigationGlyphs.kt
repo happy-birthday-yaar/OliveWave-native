@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** Shared, stationary geometry for the visible rail and the lens's captured glyph plane. */
 @Composable
@@ -101,7 +102,10 @@ internal fun NavigationGlyphs(
                                 modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp).then(textSemantics),
                                 color = tint,
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                // Same weight the rail width was measured with, so the
+                                // selected caption never ellipsizes on release.
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -128,6 +132,7 @@ internal fun NavigationGlyphs(
                             color = tint,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            letterSpacing = 0.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

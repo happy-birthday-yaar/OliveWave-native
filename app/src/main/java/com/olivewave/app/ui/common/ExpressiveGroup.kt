@@ -124,7 +124,7 @@ fun rememberGroupPressScale(interactionSource: MutableInteractionSource): Float 
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.97f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = ExpressiveMotion.spatialFast(),
         label = "groupPressScale",
     )
     return scale

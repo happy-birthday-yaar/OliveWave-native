@@ -139,6 +139,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.olivewave.app.ui.feed.cards.CardTokens
 import com.olivewave.app.ui.feed.cards.CardTextArea
+import com.olivewave.app.ui.feed.cards.cardPressable
 import com.olivewave.app.ui.feed.cards.rememberSquareCardWidth
 import com.olivewave.app.ui.feed.cards.rememberWideCardWidth
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -497,7 +498,6 @@ internal fun SpotlightHeroCard(
     onOpenArtist: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val haptics = LocalHapticFeedback.current
     val primaryArtistName = remember(spotlight.artistName) { ArtistHelper.primaryArtist(spotlight.artistName) }
     val gradientBrush = Brush.linearGradient(
         colors = listOf(
@@ -515,16 +515,9 @@ internal fun SpotlightHeroCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+            .cardPressable(
                 onClick = onOpenArtist,
-                onLongClick = onLongClick?.let {
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                },
+                onLongClick = onLongClick,
             ),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -773,9 +766,11 @@ internal fun HomeContainerSection(
     Column(
         // Rows and headers own their 16dp content padding, so the section adds
         // none horizontally: every edge in the feed lines up on one 16dp margin.
+        // Asymmetric vertical padding gives the editorial gap between sections
+        // without a dead band under the last row.
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(top = 16.dp, bottom = 4.dp),
         content = content,
     )
 }

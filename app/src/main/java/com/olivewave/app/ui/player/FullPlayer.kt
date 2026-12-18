@@ -2141,19 +2141,29 @@ internal fun FullPlayer(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text(
-                                                track.title,
-                                                style = MaterialTheme.typography.headlineSmall.copy(
-                                                    letterSpacing = (-0.35).sp,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                ),
-                                                color = playerForeground,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .playingMarquee(state.isPlaying && windowActive),
-                                            )
+                                            AnimatedContent(
+                                                targetState = track.title,
+                                                transitionSpec = {
+                                                    // New title rises in as the old one lifts away, like iOS now playing.
+                                                    (slideInVertically(tween(240)) { it / 3 } + fadeIn(tween(240))) togetherWith
+                                                        (slideOutVertically(tween(180)) { -it / 3 } + fadeOut(tween(180)))
+                                                },
+                                                label = "titleChange",
+                                            ) { title ->
+                                                Text(
+                                                    title,
+                                                    style = MaterialTheme.typography.headlineSmall.copy(
+                                                        letterSpacing = (-0.35).sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                    ),
+                                                    color = playerForeground,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .playingMarquee(state.isPlaying && windowActive),
+                                                )
+                                            }
                                             Spacer(Modifier.height(4.dp))
                                             val splitArtists = remember(track.artist) {
                                                 com.olivewave.app.util.ArtistHelper.splitArtists(track.artist)

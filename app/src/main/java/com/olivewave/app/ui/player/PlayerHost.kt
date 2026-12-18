@@ -500,11 +500,22 @@ fun PlayerHost(
     // receives a clean dimming scrim without blur or zoom distortions.
     val playerExpansion = remember { Animatable(if (expanded && state.current != null) 1f else 0f) }
     val expansionTarget = if (expanded && state.current != null) 1f else 0f
+    val haptic = LocalHapticFeedback.current
+    var hapticPrimed by remember { mutableStateOf(false) }
     // The full player is heavy to compose. Mount it (invisible, expansion still 0) and let it
     // finish its first composition/measure before the spring starts, so that cost lands before
     // the animation instead of inside its first frames (the open stutter/freeze).
     var playerMounted by remember { mutableStateOf(expanded && state.current != null) }
     LaunchedEffect(expansionTarget) {
+        // A tick marks the sheet presenting/dismissing, like iOS impact feedback.
+        // Skip the first run so the screen does not buzz on load.
+        if (hapticPrimed) {
+            haptic.performHapticFeedback(
+                if (expansionTarget == 1f) HapticFeedbackType.ContextClick else HapticFeedbackType.TextHandleMove,
+            )
+        } else {
+            hapticPrimed = true
+        }
         if (expansionTarget == 1f) {
             if (!playerMounted) {
                 playerMounted = true
@@ -706,6 +717,11 @@ fun PlayerHost(
                                 // with a 24dp upward settle (PixelMusic FullPlayerVisualState).
                                 val contentAlpha = ((p - 0.25f) / 0.75f).coerceIn(0f, 1f)
                                 alpha = contentAlpha
+                                // Content settles up from slightly small, so it reads as the
+                                // card's content arriving rather than a cut to full size.
+                                val contentScale = androidx.compose.ui.util.lerp(0.96f, 1f, contentAlpha)
+                                scaleX = contentScale
+                                scaleY = contentScale
                                 val settlePx = with(sheetDensity) { 24.dp.toPx() }
                                 translationY = androidx.compose.ui.util.lerp(settlePx, 0f, contentAlpha)
                             },

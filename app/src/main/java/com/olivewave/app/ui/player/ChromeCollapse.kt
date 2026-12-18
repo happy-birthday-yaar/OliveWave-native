@@ -98,11 +98,12 @@ internal class ChromeCollapseState(thresholdPx: Float) {
 
 internal val LocalChromeCollapse = staticCompositionLocalOf<ChromeCollapseState?> { null }
 
-// Critically damped: interrupting mid-way keeps the current velocity with no overshoot.
-// The fine threshold stops the last frame snapping a visible fraction of a dp.
+// Apple-like glide: softer than the Material default so the bar settles instead
+// of snapping. Still critically damped so an interrupted scroll cannot overshoot
+// the 0..1 range the layout lambdas read.
 private val ChromeCollapseSpec = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessMediumLow,
+    stiffness = Spring.StiffnessLow,
     visibilityThreshold = 0.001f,
 )
 
@@ -111,13 +112,18 @@ private val ChromeCollapseSpec = spring<Float>(
 internal fun rememberChromeCollapseState(enabled: Boolean): ChromeCollapseState {
     val thresholdPx = with(LocalDensity.current) { 28.dp.toPx() }
     val state = remember { ChromeCollapseState(thresholdPx) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(state, enabled) {
         state.expand()
         if (!enabled) {
             state.animatable.snapTo(0f)
             return@LaunchedEffect
         }
+        var first = true
         snapshotFlow { state.collapsed }.collect { collapsed ->
+            // A light tick marks the bar docking, like iOS. Skip the initial value.
+            if (first) first = false
+            else haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
             // A new animateTo preempts the running one and starts from its velocity.
             launch { state.animatable.animateTo(if (collapsed) 1f else 0f, ChromeCollapseSpec) }
         }

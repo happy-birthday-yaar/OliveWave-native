@@ -250,6 +250,8 @@ fun MainShell(
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val feedTapEvents = remember { kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     val scope = rememberCoroutineScope()
+    // Tap-to-tab glide: fast with almost no bounce, so the dock's own spring leads.
+    val pagerNavSpec = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)
     val context = LocalContext.current
     // Drive the dock selection from an explicit tab index instead of
     // pagerState.currentPage. currentPage flips mid-scroll (halfway through
@@ -479,18 +481,18 @@ fun MainShell(
                 val wasOnDetail = onReturnToHome()
                 if (wasOnDetail) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.scrollToPage(feedIndex) }
+                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = pagerNavSpec) }
                     return@rememberUpdatedState
                 }
                 if (pagerState.currentPage != feedIndex) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.scrollToPage(feedIndex) }
+                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = pagerNavSpec) }
                     return@rememberUpdatedState
                 }
                 feedTapEvents.tryEmit(Unit)
             } else {
                 if (index != selectedTabIndex) selectedTabIndex = index
-                scope.launch { pagerState.scrollToPage(index) }
+                scope.launch { pagerState.animateScrollToPage(index, animationSpec = pagerNavSpec) }
             }
             Unit
         }
@@ -498,7 +500,7 @@ fun MainShell(
 
         // A scrub commits once on release. It must never use Feed's re-tap
         // refresh action, or enqueue a page animation at every crossed tab.
-        fun selectLiquidTab(index: Int, refreshIfSelected: Boolean) {
+        fun selectLiquidTab(index: Int, refreshIfSelected: Boolean, animate: Boolean = false) {
             navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
             val isFeed = tabs[index] == MainTab.FEED
             val returnedFromDetail = isFeed && onReturnToHome()
@@ -513,7 +515,9 @@ fun MainShell(
             selectedTabIndex = index
             liquidNavigationJob = scope.launch {
                 try {
-                    pagerState.scrollToPage(index)
+                    // A tap glides; a scrubbing finger crosses tabs and must stay instant.
+                    if (animate) pagerState.animateScrollToPage(index, animationSpec = pagerNavSpec)
+                    else pagerState.scrollToPage(index)
                 } finally {
                     // A previous canceled request must not reset a newer target.
                     // Also reconcile when a content swipe interrupts this request.
@@ -524,7 +528,7 @@ fun MainShell(
             }
         }
         val currentOnLiquidSelect by androidx.compose.runtime.rememberUpdatedState { index: Int ->
-            selectLiquidTab(index, refreshIfSelected = true)
+            selectLiquidTab(index, refreshIfSelected = true, animate = true)
         }
         val currentOnScrubSelect by androidx.compose.runtime.rememberUpdatedState { index: Int ->
             selectLiquidTab(index, refreshIfSelected = false)

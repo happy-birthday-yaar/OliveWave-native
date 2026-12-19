@@ -16,8 +16,9 @@ import javax.inject.Singleton
  * listening and simply be lost. Plain persisted state instead: whoever
  * taps a genre row sets [pendingGenre], NavGraph's top level notices it's
  * non-null and navigates to Genres, and GenresViewModel reads + consumes
- * it in its own init — correct regardless of exactly when each side
- * happens to start observing.
+ * it while its screen is resumed (so a request made while Genres is
+ * already open still opens that genre) — correct regardless of exactly
+ * when each side happens to start observing.
  */
 @Singleton
 class GenreExplorer @Inject constructor() {

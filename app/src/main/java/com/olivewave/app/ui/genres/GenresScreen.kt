@@ -53,7 +53,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.olivewave.app.R
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
@@ -80,6 +83,13 @@ fun GenresScreen(
     viewModel: GenresViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.collectPendingGenres()
+        }
+    }
 
     LaunchedEffect(state.navigateToPlaylist) {
         if (state.navigateToPlaylist) {

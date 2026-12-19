@@ -272,6 +272,7 @@ internal fun appVersionName(context: android.content.Context): String = try {
     "5.0.0"
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppIconSelectorCard(
     currentIcon: AppIcon,
@@ -344,10 +345,9 @@ internal fun AppIconSelectorCard(
             ) {
                 Column {
                     Spacer(Modifier.height(14.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AppIcon.entries.forEach { icon ->
                             val isSelected = (icon == currentIcon)

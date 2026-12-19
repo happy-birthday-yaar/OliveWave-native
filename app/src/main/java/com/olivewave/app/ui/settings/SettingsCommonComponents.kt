@@ -261,6 +261,10 @@ import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.OliveMotion
+import com.olivewave.app.ui.theme.OliveOpacities
+import com.olivewave.app.ui.theme.OliveRadii
+import com.olivewave.app.ui.theme.OliveSpacing
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.DarkMode
@@ -278,8 +282,8 @@ data class SettingDetailInfo(
 val LocalSettingDetailViewer = staticCompositionLocalOf<((SettingDetailInfo) -> Unit)?> { null }
 
 // -- Expressive shape scale used only within this screen --
-internal val CardOuterShape = RoundedCornerShape(16.dp)
-internal val IconBadgeShape = RoundedCornerShape(10.dp)
+internal val CardOuterShape = OliveRadii.Card
+internal val IconBadgeShape = OliveRadii.Small
 
 /** Where a row sits within a visually-connected group of settings rows —
  *  drives per-row corner radii so a multi-row group reads as one premium
@@ -335,7 +339,7 @@ internal fun rememberPressScale(interactionSource: MutableInteractionSource): an
     val pressed by interactionSource.collectIsPressedAsState()
     return animateFloatAsState(
         targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = OliveMotion.effectsFast(),
         label = "pressScale",
     )
 }
@@ -431,8 +435,8 @@ internal fun SettingsToggleCard(
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
+            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = OliveOpacities.Highlight) else MaterialTheme.colorScheme.surfaceContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = OliveOpacities.Disabled),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
@@ -456,7 +460,7 @@ internal fun SettingsToggleCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(
@@ -464,7 +468,7 @@ internal fun SettingsToggleCard(
                 container = if (enabled) iconContainer else iconContainer.copy(alpha = 0.5f),
                 tint = if (enabled) iconTint else iconTint.copy(alpha = 0.45f),
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(OliveSpacing.Lg))
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
@@ -520,8 +524,8 @@ internal fun SettingsToggleCard(
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
+            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = OliveOpacities.Highlight) else MaterialTheme.colorScheme.surfaceContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = OliveOpacities.Disabled),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
@@ -545,7 +549,7 @@ internal fun SettingsToggleCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(
@@ -553,7 +557,7 @@ internal fun SettingsToggleCard(
                 container = if (enabled) iconContainer else iconContainer.copy(alpha = 0.5f),
                 tint = if (enabled) iconTint else iconTint.copy(alpha = 0.45f),
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(OliveSpacing.Lg))
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
@@ -613,7 +617,7 @@ internal fun SettingsActionCard(
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainer
+            containerColor = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = OliveOpacities.Highlight) else MaterialTheme.colorScheme.surfaceContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
@@ -633,7 +637,7 @@ internal fun SettingsActionCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(
@@ -641,7 +645,7 @@ internal fun SettingsActionCard(
                 container = if (danger) MaterialTheme.colorScheme.errorContainer else iconContainer,
                 tint = if (danger) MaterialTheme.colorScheme.onErrorContainer else iconTint,
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(OliveSpacing.Lg))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

@@ -161,6 +161,7 @@ import com.olivewave.app.data.music.HomeShelf
 import com.olivewave.app.data.music.HomeShelfItem
 import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.common.EmptyStatePanel
 import com.olivewave.app.ui.common.ExpressiveAddToQueueButton
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.ExpressiveShuffleButton
@@ -415,32 +416,19 @@ internal fun PodcastGuestEmptyState(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Mic,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(40.dp),
-        )
-        Text(
-            text = "Discover personalized podcasts and shows",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-        Button(
-            onClick = onLoginClick,
-            shape = RoundedCornerShape(20.dp),
-        ) {
-            Text("Log in to YouTube Music")
-        }
-    }
+    EmptyStatePanel(
+        message = "Discover personalized podcasts and shows",
+        icon = Icons.Rounded.Mic,
+        modifier = modifier.fillMaxWidth().padding(24.dp),
+        actions = {
+            Button(
+                onClick = onLoginClick,
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Text("Log in to YouTube Music")
+            }
+        },
+    )
 }
 
 private const val SPOTLIGHT_AUTO_ADVANCE_MS = 5_000L

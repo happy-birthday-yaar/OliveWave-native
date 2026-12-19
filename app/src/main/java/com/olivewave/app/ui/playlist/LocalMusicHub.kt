@@ -135,6 +135,7 @@ import com.olivewave.app.data.playlist.SavedPlaylist
 import com.olivewave.app.playback.MusicPlayer
 import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.common.EmptyStatePanel
 import com.olivewave.app.ui.common.EdgeToEdgeDialogWindow
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.ExpressiveModalSheet
@@ -2373,28 +2374,22 @@ private fun LocalEmptyState(
     primaryActionLabel: String? = null,
     onPrimaryAction: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            Icons.Rounded.MusicNote,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-            modifier = Modifier.size(44.dp),
-        )
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (primaryActionLabel != null && onPrimaryAction != null) {
-            FilledTonalButton(onClick = onPrimaryAction, shape = ExpressivePillShape) {
-                Text(primaryActionLabel)
+    val actionLabel = primaryActionLabel
+    val action = onPrimaryAction
+    val actions: (@Composable () -> Unit)? = if (actionLabel != null && action != null) {
+        {
+            FilledTonalButton(onClick = action, shape = ExpressivePillShape) {
+                Text(actionLabel)
             }
         }
+    } else {
+        null
     }
+    EmptyStatePanel(
+        message = message,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
+        actions = actions,
+    )
 }
 
 @Composable

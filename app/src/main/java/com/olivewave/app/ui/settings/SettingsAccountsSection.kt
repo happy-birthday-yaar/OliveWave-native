@@ -256,6 +256,7 @@ import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.OliveRadii
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.DarkMode
@@ -577,7 +578,7 @@ internal fun LastFmIntegrationCard(
                         onValueChange = { keyInput = it.trim() },
                         label = { Text(stringResource(R.string.set_lfm_apikey)) },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = OliveRadii.Card,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     androidx.compose.material3.OutlinedTextField(
@@ -585,7 +586,7 @@ internal fun LastFmIntegrationCard(
                         onValueChange = { secretInput = it.trim() },
                         label = { Text(stringResource(R.string.set_lfm_secret)) },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = OliveRadii.Card,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

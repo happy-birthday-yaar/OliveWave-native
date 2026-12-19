@@ -76,6 +76,7 @@ import com.olivewave.app.ui.common.TrackMiniTrayData
 import com.olivewave.app.ui.common.TrackMiniTraySheet
 import com.olivewave.app.ui.theme.ArtworkShape
 import com.olivewave.app.ui.theme.BadgePillShape
+import com.olivewave.app.ui.theme.OliveSpacing
 import com.olivewave.app.ui.theme.ExpressiveHeroShape
 import com.olivewave.app.ui.theme.ExpressivePillShape
 import com.olivewave.app.ui.theme.HeroInnerShape
@@ -369,7 +370,8 @@ internal fun HomeNowPlayingBanner(
                         )
                     }
                 }
-                IconButton(onClick = onMenuClick, modifier = Modifier.size(28.dp)) {
+                // Full 48dp touch target; the glyph stays 18dp.
+                IconButton(onClick = onMenuClick) {
                     Icon(
                         Icons.Rounded.MoreVert,
                         contentDescription = stringResource(R.string.home_menu_cd),
@@ -399,7 +401,7 @@ internal fun HomeNowPlayingBanner(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(OliveSpacing.Md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = track.name,
@@ -423,11 +425,11 @@ internal fun HomeNowPlayingBanner(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(OliveSpacing.Sm),
             ) {
                 Button(
                     onClick = onPlay,
-                    modifier = Modifier.weight(1f).height(38.dp),
+                    modifier = Modifier.weight(1f).height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = BadgePillShape,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
@@ -438,7 +440,7 @@ internal fun HomeNowPlayingBanner(
                 }
                 androidx.compose.material3.OutlinedButton(
                     onClick = onStartMix,
-                    modifier = Modifier.weight(1f).height(38.dp),
+                    modifier = Modifier.weight(1f).height(48.dp),
                     shape = BadgePillShape,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                 ) {

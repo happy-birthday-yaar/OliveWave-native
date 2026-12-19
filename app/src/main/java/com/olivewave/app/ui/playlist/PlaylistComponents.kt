@@ -95,7 +95,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.olivewave.app.R
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -108,6 +107,9 @@ import com.olivewave.app.data.playlist.LIKED_SONGS_MODE
 import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.common.EmptyStatePanel
+import com.olivewave.app.ui.common.rememberSkeletonPulse
+import com.olivewave.app.ui.common.skeletonTone
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
@@ -115,7 +117,6 @@ import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.shell.FloatingNavDefaults
-import com.olivewave.app.ui.theme.ExpressivePillShape
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -152,29 +153,45 @@ internal fun CountPill(text: String) {
 
 @Composable
 internal fun LoadingState() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        com.olivewave.app.ui.common.ExpressiveLoadingIndicator()
+    val pulse = rememberSkeletonPulse()
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        repeat(5) { index ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(60.dp)
+                        .skeletonTone(pulse, RoundedCornerShape(14.dp)),
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth(if (index % 2 == 0) 0.62f else 0.48f)
+                            .height(15.dp)
+                            .skeletonTone(pulse, RoundedCornerShape(5.dp)),
+                    )
+                    Box(
+                        Modifier.fillMaxWidth(0.36f)
+                            .height(11.dp)
+                            .skeletonTone(pulse, RoundedCornerShape(5.dp)),
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
 internal fun EmptyState() {
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = ExpressivePillShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(96.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(40.dp))
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.pl_empty), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.pl_empty_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    EmptyStatePanel(
+        message = stringResource(R.string.pl_empty_hint),
+        title = stringResource(R.string.pl_empty),
+        icon = Icons.AutoMirrored.Rounded.QueueMusic,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().padding(32.dp),
+    )
 }

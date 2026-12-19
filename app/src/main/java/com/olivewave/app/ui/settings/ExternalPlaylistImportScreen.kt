@@ -84,6 +84,7 @@ import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.groupPositionFor
 import com.olivewave.app.ui.common.groupShape
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
+import com.olivewave.app.ui.theme.OliveRadii
 
 /** How many preview rows are listed before a "+N more tracks" footer. */
 private const val PREVIEW_ROW_LIMIT = 50
@@ -299,7 +300,7 @@ fun ExternalPlaylistImportScreen(
                                     if (loadingUserPlaylists) {
                                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                     } else {
-                                        IconButton(onClick = { viewModel.loadUserPlaylists() }, modifier = Modifier.size(28.dp)) {
+                                        IconButton(onClick = { viewModel.loadUserPlaylists() }) {
                                             Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", modifier = Modifier.size(18.dp))
                                         }
                                     }
@@ -313,7 +314,7 @@ fun ExternalPlaylistImportScreen(
                                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                         viewModel.selectLikedSongs()
                                     },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = OliveRadii.Card,
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
@@ -375,7 +376,7 @@ fun ExternalPlaylistImportScreen(
                                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                         viewModel.selectUserPlaylist(pl)
                                     },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = OliveRadii.Card,
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
@@ -393,7 +394,7 @@ fun ExternalPlaylistImportScreen(
                                         ) {
                                             Surface(
                                                 modifier = Modifier.size(44.dp),
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = OliveRadii.Small,
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
@@ -503,7 +504,7 @@ fun ExternalPlaylistImportScreen(
                                         keyboard?.hide()
                                         viewModel.loadPreview()
                                     }),
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = OliveRadii.Card,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -573,7 +574,7 @@ fun ExternalPlaylistImportScreen(
                 state.errorMessage?.let { error ->
                     item {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = OliveRadii.Card,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
                             ),
@@ -606,7 +607,7 @@ fun ExternalPlaylistImportScreen(
         ) {
           Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             matchProgress?.takeIf { state.isImporting }?.let { progress ->
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = OliveRadii.Card, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     ImportProgressBar(progress, Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
                 }
             }

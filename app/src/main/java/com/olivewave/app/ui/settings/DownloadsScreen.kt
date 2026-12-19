@@ -312,7 +312,7 @@ fun DownloadsScreen(
                             ),
                             shape = RoundedCornerShape(20.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            modifier = Modifier.height(34.dp),
+                            modifier = Modifier.height(48.dp),
                         ) {
                             Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
@@ -326,7 +326,6 @@ fun DownloadsScreen(
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 showOptionsMenu = true
                             },
-                            modifier = Modifier.size(40.dp),
                         ) {
                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.dl_options_cd))
                         }

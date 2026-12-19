@@ -73,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.spotify.SpotifyLoginUrls
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.adaptiveContentWidth
+import com.olivewave.app.ui.theme.OliveRadii
 
 @OptIn(ExperimentalLayoutApi::class)
 @SuppressLint("SetJavaScriptEnabled")
@@ -443,7 +444,7 @@ fun SpotifyLoginScreen(
 
                 if (webViewError != null) {
                     Card(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = OliveRadii.Group,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                         ),

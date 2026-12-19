@@ -46,6 +46,7 @@ import com.olivewave.app.data.scrobbler.ScrobblerAccount
 import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
 import com.olivewave.app.ui.common.ExpressiveMotion
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.OliveRadii
 
 @Composable
 internal fun ScrobblerIntegrationCard(
@@ -131,7 +132,7 @@ internal fun ScrobblerIntegrationCard(
                         onValueChange = { user = it },
                         label = { Text(stringResource(R.string.set_scrobbler_username)) },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = OliveRadii.Card,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -142,7 +143,7 @@ internal fun ScrobblerIntegrationCard(
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = OliveRadii.Card,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -151,7 +152,7 @@ internal fun ScrobblerIntegrationCard(
                     label = { Text(stringResource(R.string.set_scrobbler_server)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = OliveRadii.Card,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Button(

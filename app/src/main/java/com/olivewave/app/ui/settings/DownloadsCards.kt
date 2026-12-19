@@ -191,7 +191,7 @@ internal fun ActiveDownloadCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onCancel, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onCancel) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(com.olivewave.app.R.string.dl_cancel_dl_cd), tint = MaterialTheme.colorScheme.error)
                 }
             }
@@ -354,7 +354,7 @@ internal fun DownloadedTrackCard(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -371,7 +371,6 @@ internal fun DownloadedTrackCard(
             Box {
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
                         Icons.Rounded.MoreVert,

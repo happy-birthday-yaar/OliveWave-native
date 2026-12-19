@@ -173,6 +173,7 @@ import com.olivewave.app.ui.theme.GlassEdge
 import com.olivewave.app.ui.theme.hideGlassEdgeRim
 import com.olivewave.app.ui.theme.liquidGlassContainerColor
 import com.olivewave.app.ui.theme.LayerBackdrop
+import com.olivewave.app.ui.theme.OliveSpacing
 import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import com.olivewave.app.ui.theme.isLiquidGlassBackdropSupported
@@ -333,7 +334,7 @@ fun MainShell(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OliveSpacing.Lg)) {
                     Text(
                         text = textContext.getString(R.string.youtube_login_personalization_sub),
                         style = MaterialTheme.typography.bodyMedium,
@@ -620,7 +621,7 @@ fun MainShell(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(OliveSpacing.Lg),
             ) {
                 Row(
                     modifier = Modifier
@@ -642,7 +643,7 @@ fun MainShell(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(OliveSpacing.Md),
                 ) {
                     com.olivewave.app.ui.home.ProfileAvatar(
                         avatarUrl = ytConnection.photoUrl.takeIf { ytConnection.isConnected },
@@ -694,7 +695,7 @@ fun MainShell(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(

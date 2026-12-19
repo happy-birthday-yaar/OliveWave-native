@@ -116,6 +116,7 @@ import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ArtworkShape
+import com.olivewave.app.ui.theme.OliveRadii
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -389,7 +390,7 @@ internal fun DownloadedArtistsList(
                             },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(36.dp),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -541,7 +542,7 @@ internal fun DownloadedAlbumsList(
                             },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(36.dp),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -618,7 +619,7 @@ internal fun ArtistDetailView(
         // Artist Hero Card
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
+                shape = OliveRadii.Group,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -711,7 +712,7 @@ internal fun ArtistDetailView(
                 ) {
                     itemsIndexed(albums, key = { index, album -> "${album.artist}_${album.title}_$index" }) { _, album ->
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = OliveRadii.Card,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                             modifier = Modifier
                                 .width(130.dp)
@@ -823,7 +824,7 @@ internal fun AlbumDetailView(
         // Album Hero Card
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
+                shape = OliveRadii.Group,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
             ) {

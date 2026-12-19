@@ -55,10 +55,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.music.YouTubeMusicTrack
 import com.olivewave.app.data.music.YouTubePlaylistResult
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.common.DetailSkeleton
+import com.olivewave.app.ui.common.EmptyStatePanel
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.GlassHeaderLayout
-import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
 import com.olivewave.app.ui.common.GroupGap
 import com.olivewave.app.ui.common.groupPositionFor
 import com.olivewave.app.ui.common.safeDrawingBottomPadding
@@ -107,37 +108,26 @@ fun FeedPlaylistDetailScreen(
         Column(Modifier.fillMaxSize()) {
         when (val current = state) {
             FeedPlaylistDetailUiState.Loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ExpressiveLoadingIndicator(message = stringResource(R.string.fpd_opening))
-                }
+                DetailSkeleton(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = headerInset),
+                )
             }
 
             is FeedPlaylistDetailUiState.Error -> {
-                Column(
+                EmptyStatePanel(
+                    message = current.message,
+                    verticalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MusicNote,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(44.dp),
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = current.message,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    FilledTonalButton(onClick = { viewModel.load(playlistId) }) {
-                        Text(stringResource(R.string.fpd_retry))
-                    }
-                }
+                    actions = {
+                        FilledTonalButton(onClick = { viewModel.load(playlistId) }) {
+                            Text(stringResource(R.string.fpd_retry))
+                        }
+                    },
+                )
             }
 
             is FeedPlaylistDetailUiState.Success -> {

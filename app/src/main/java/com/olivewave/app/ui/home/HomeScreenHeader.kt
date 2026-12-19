@@ -82,6 +82,7 @@ import com.olivewave.app.ui.theme.ExpressivePillShape
 import com.olivewave.app.ui.theme.HeroInnerShape
 import com.olivewave.app.ui.theme.ListContainerShape
 import com.olivewave.app.ui.theme.NowPlayingCardShape
+import com.olivewave.app.ui.theme.OliveRadii
 import com.olivewave.app.ui.theme.StatPillShape
 import com.olivewave.app.ui.theme.TrackRowShape
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -338,7 +339,7 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 interactionSource = pillInteractionSource,
                 modifier = Modifier
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = 48.dp)
                     .graphicsLayer {
                         scaleX = pillScale.value
                         scaleY = pillScale.value
@@ -373,7 +374,7 @@ internal fun MixHeader(sortMode: HomeSortMode, onSortModeChange: (HomeSortMode) 
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(24.dp),
+                shape = OliveRadii.Group,
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 3.dp,
                 shadowElevation = 3.dp,

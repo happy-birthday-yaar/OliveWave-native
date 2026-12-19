@@ -467,8 +467,10 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
                     AnimatedContent(
                         targetState = state.isPlaying,
                         transitionSpec = {
-                            (fadeIn(tween(140)) + scaleIn(initialScale = 0.86f)) togetherWith
-                                (fadeOut(tween(110)) + scaleOut(targetScale = 0.86f))
+                            (fadeIn(ExpressiveMotion.effectsFast()) +
+                                scaleIn(ExpressiveMotion.spatialDefault(), initialScale = 0.86f)) togetherWith
+                                (fadeOut(ExpressiveMotion.effectsFast()) +
+                                    scaleOut(ExpressiveMotion.spatialDefault(), targetScale = 0.86f))
                         },
                         label = "classicPlayIcon",
                     ) { isPlaying ->

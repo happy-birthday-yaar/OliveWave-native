@@ -1,12 +1,11 @@
 package com.olivewave.app.ui.feed
 
-import com.olivewave.app.ui.common.rememberAmbientFloat
+import com.olivewave.app.ui.common.EmptyStatePanel
+import com.olivewave.app.ui.common.rememberSkeletonPulse
+import com.olivewave.app.ui.common.skeletonTone
 import androidx.activity.compose.BackHandler
 import com.olivewave.app.playback.toPlayableTrack
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,8 +106,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -212,14 +209,7 @@ internal fun openPlaylistOrAlbum(
 
 @Composable
 internal fun FeedLoadingSkeleton() {
-    // State read inside drawBehind: repaints each frame without recomposing the skeleton items.
-    val pulse = rememberAmbientFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(900), repeatMode = RepeatMode.Reverse),
-        label = "skeletonPulse",
-    )
-    val skeletonHigh = MaterialTheme.colorScheme.surfaceContainerHigh
+    val pulse = rememberSkeletonPulse()
     val skeletonBase = MaterialTheme.colorScheme.surfaceContainer
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -235,8 +225,7 @@ internal fun FeedLoadingSkeleton() {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .height(208.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .drawBehind { drawRect(skeletonHigh.copy(alpha = 0.7f * pulse.value + 0.3f)) },
+                    .skeletonTone(pulse, RoundedCornerShape(28.dp)),
             )
         }
         item {
@@ -251,8 +240,7 @@ internal fun FeedLoadingSkeleton() {
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(64.dp)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .drawBehind { drawRect(skeletonBase.copy(alpha = 0.7f * pulse.value + 0.3f)) },
+                                    .skeletonTone(pulse, RoundedCornerShape(18.dp), skeletonBase),
                             )
                         }
                     }
@@ -266,8 +254,7 @@ internal fun FeedLoadingSkeleton() {
                         .padding(horizontal = 18.dp)
                         .width((140 + row * 30).dp)
                         .height(20.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .drawBehind { drawRect(skeletonHigh.copy(alpha = 0.7f * pulse.value + 0.3f)) },
+                        .skeletonTone(pulse, RoundedCornerShape(8.dp)),
                 )
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -279,15 +266,13 @@ internal fun FeedLoadingSkeleton() {
                             Box(
                                 modifier = Modifier
                                     .size(148.dp)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .drawBehind { drawRect(skeletonHigh.copy(alpha = 0.7f * pulse.value + 0.3f)) },
+                                    .skeletonTone(pulse, RoundedCornerShape(18.dp)),
                             )
                             Box(
                                 modifier = Modifier
                                     .width(110.dp)
                                     .height(12.dp)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .drawBehind { drawRect(skeletonHigh.copy(alpha = 0.7f * pulse.value + 0.3f)) },
+                                    .skeletonTone(pulse, RoundedCornerShape(6.dp)),
                             )
                         }
                     }
@@ -332,87 +317,59 @@ internal fun FeedEmptyState(
     onRetry: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
-    Column(
+    EmptyStatePanel(
+        message = message,
+        title = "Find your next favorite",
+        verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .fillMaxSize()
             .safeHorizontalContentPadding()
             .verticalScroll(rememberScrollState())
             .padding(bottom = FloatingNavDefaults.contentBottomPadding())
             .padding(horizontal = 32.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-            modifier = Modifier.size(72.dp),
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = "Find your next favorite",
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(
-                onClick = onOpenSearch,
-                shapes = ButtonDefaults.shapes(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-            ) {
-                Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.feed_search_music), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            }
-            Surface(
-                onClick = onRetry,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-                modifier = Modifier,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+        actions = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = onOpenSearch,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 ) {
-                    Icon(
-                        Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(18.dp),
-                    )
+                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(
-                        "Try again",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Text(stringResource(R.string.feed_search_music), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                }
+                Surface(
+                    onClick = onRetry,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
+                    modifier = Modifier,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Rounded.Refresh,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Try again",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @dagger.hilt.android.lifecycle.HiltViewModel

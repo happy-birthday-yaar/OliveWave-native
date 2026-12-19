@@ -75,6 +75,7 @@ import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.theme.ArtworkShape
+import com.olivewave.app.ui.theme.OliveRadii
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,7 +145,7 @@ fun YouTubeImportSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = {
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = OliveRadii.Pill,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 modifier = Modifier
                     .padding(top = 12.dp, bottom = 8.dp)
@@ -201,7 +202,7 @@ fun YouTubeImportSheet(
                 },
                 placeholder = { Text("https://music.youtube.com/playlist?list=...") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = OliveRadii.Card,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

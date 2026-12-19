@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.R
 import com.olivewave.app.data.plugin.InstalledProviderModule
 import com.olivewave.app.ui.player.MiniPlayerAwareSnackbarHost
+import com.olivewave.app.ui.theme.OliveSpacing
 
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Edit
@@ -163,7 +164,7 @@ fun ModulesScreen(
                 title = { Text(stringResource(R.string.settings_modules_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.storage_back))
                     }
                 },
             )
@@ -198,7 +199,7 @@ fun ModulesScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                     ),
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(OliveSpacing.Lg)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -301,7 +302,7 @@ fun ModulesScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp).fillMaxWidth(),
+                        modifier = Modifier.padding(horizontal = OliveSpacing.Lg, vertical = OliveSpacing.Lg).fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -337,7 +338,7 @@ fun ModulesScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                         ),
                     ) {
-                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.padding(OliveSpacing.Lg), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     stringResource(if (addonRace) R.string.mod_addon_race else R.string.mod_addon_order),
@@ -498,7 +499,7 @@ private fun ModuleRow(
             }
             Switch(checked = module.enabled, onCheckedChange = onToggle)
             IconButton(onClick = onRemove) {
-                Icon(Icons.Rounded.Delete, contentDescription = null)
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.mod_remove_cd))
             }
         }
     }

@@ -80,6 +80,8 @@ import com.olivewave.app.ui.theme.ExpressivePillShape
 import com.olivewave.app.ui.theme.HeroInnerShape
 import com.olivewave.app.ui.theme.ListContainerShape
 import com.olivewave.app.ui.theme.NowPlayingCardShape
+import com.olivewave.app.ui.theme.OliveRadii
+import com.olivewave.app.ui.theme.OliveSpacing
 import com.olivewave.app.ui.theme.StatPillShape
 import com.olivewave.app.ui.theme.TrackRowShape
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -336,7 +338,7 @@ internal fun StatsCard(
                         Surface(
                             shape = ExpressivePillShape,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(46.dp).align(Alignment.CenterEnd),
+                            modifier = Modifier.size(48.dp).align(Alignment.CenterEnd),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 IconButton(onClick = onOpenGenres) {
@@ -353,7 +355,7 @@ internal fun StatsCard(
 
                 Spacer(Modifier.height(12.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OliveSpacing.Sm)) {
                     StatPill("Tracks", trackCount, Modifier.weight(1f))
                     StatPill("Artists", artistCount, Modifier.weight(1f))
                     StatPill("Albums", albumCount, Modifier.weight(1f))
@@ -425,11 +427,11 @@ internal fun StatsCompactRow(
         modifier = modifier.fillMaxWidth().height(StatsCompactHeight),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = OliveSpacing.Sm, vertical = OliveSpacing.Sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = OliveRadii.Group,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxHeight(),
             ) {
@@ -458,7 +460,7 @@ internal fun StatsCompactRow(
             Surface(
                 shape = ExpressivePillShape,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 IconButton(onClick = onOpenGenres) {
                     Icon(

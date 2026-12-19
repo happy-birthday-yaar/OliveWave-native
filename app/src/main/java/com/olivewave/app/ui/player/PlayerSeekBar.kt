@@ -896,12 +896,14 @@ internal fun SeekBar(
         ) {
             Text(
                 text = formattedElapsed,
-                style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium,
+                style = (if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium)
+                    .copy(fontFeatureSettings = "tnum"),
                 color = textColor,
             )
             Text(
                 text = formattedRemaining,
-                style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium,
+                style = (if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium)
+                    .copy(fontFeatureSettings = "tnum"),
                 color = textColor,
             )
         }

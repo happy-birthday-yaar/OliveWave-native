@@ -53,6 +53,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.adaptiveContentWidth
+import com.olivewave.app.ui.theme.OliveRadii
 
 /**
  * Native-feeling YouTube Music sign-in: a WebView loads Google's own sign-in
@@ -232,7 +233,7 @@ fun YouTubeLoginScreen(
 
             if (webViewError != null) {
                 Card(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = OliveRadii.Group,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 ) {
@@ -252,7 +253,7 @@ fun YouTubeLoginScreen(
                 modifier = Modifier.align(Alignment.Center).padding(24.dp),
             ) {
                 Card(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = OliveRadii.Group,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
                 ) {

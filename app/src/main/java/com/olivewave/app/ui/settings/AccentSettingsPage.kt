@@ -1,6 +1,7 @@
 package com.olivewave.app.ui.settings
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
@@ -38,6 +40,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,8 +53,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -59,6 +65,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.olivewave.app.data.local.AccentMode
 import com.olivewave.app.data.local.SavedAccentPreset
+import com.olivewave.app.ui.player.LocalUiHapticsEnabled
+import com.olivewave.app.ui.theme.OliveMotion
+import com.olivewave.app.ui.theme.OliveRadii
+import com.olivewave.app.ui.theme.OliveSpacing
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -81,6 +92,9 @@ internal fun AccentSettingsPage(
     var draftHex by rememberSaveable(currentHex) { mutableStateOf(normalizeAccentHex(currentHex)) }
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
     var presetName by rememberSaveable { mutableStateOf("") }
+    var presetSaved by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val hapticsEnabled = LocalUiHapticsEnabled.current
     val draftColor = remember(draftHex) { parseAccentColor(draftHex) }
     val hsl = remember(draftHex) { FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(draftColor.toArgb(), it) } }
     var hue by remember(draftHex) { mutableStateOf(hsl[0]) }
@@ -88,12 +102,17 @@ internal fun AccentSettingsPage(
     var lightness by remember(draftHex) { mutableStateOf(hsl[2].coerceIn(0.15f, 0.85f)) }
     val selectedColor = Color.hsl(hue, saturation, lightness)
     val selectedHex = selectedColor.toAccentHex()
+    val savedCheckScale by animateFloatAsState(
+        targetValue = if (presetSaved) 1f else 0f,
+        animationSpec = OliveMotion.spatialFast(),
+        label = "accentPresetSaved",
+    )
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = OliveSpacing.Xxl),
+        verticalArrangement = Arrangement.spacedBy(OliveSpacing.Xl),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OliveSpacing.Xs)) {
             Text("Choose your accent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
                 "Shape the color used across buttons, highlights, and selections.",
@@ -164,7 +183,7 @@ internal fun AccentSettingsPage(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(OliveSpacing.Md),
             ) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(selectedColor))
                 Column(Modifier.weight(1f)) {
@@ -174,14 +193,14 @@ internal fun AccentSettingsPage(
                 Text("HSL", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(OliveSpacing.Md)) {
                 OutlinedButton(
                     onClick = { showSaveDialog = true },
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(18.dp),
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(OliveSpacing.Sm))
                     Text("Save preset")
                 }
                 Button(
@@ -209,8 +228,19 @@ internal fun AccentSettingsPage(
     }
 
     if (showSaveDialog) {
+        LaunchedEffect(presetSaved) {
+            if (!presetSaved) return@LaunchedEffect
+            // Brief check-morph confirmation before the dialog closes; the
+            // pending save runs after the animation so it cannot be dismissed early.
+            if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            delay(650)
+            onSavePreset(presetName.trim(), selectedHex)
+            presetName = ""
+            presetSaved = false
+            showSaveDialog = false
+        }
         AlertDialog(
-            onDismissRequest = { showSaveDialog = false },
+            onDismissRequest = { if (!presetSaved) showSaveDialog = false },
             title = { Text("Save color preset") },
             text = {
                 OutlinedTextField(
@@ -220,20 +250,33 @@ internal fun AccentSettingsPage(
                     singleLine = true,
                     label = { Text("Preset name") },
                     placeholder = { Text("e.g. Sunset gold") },
+                    enabled = !presetSaved,
                 )
             },
             confirmButton = {
                 TextButton(
-                    enabled = presetName.isNotBlank(),
-                    onClick = {
-                        onSavePreset(presetName.trim(), selectedHex)
-                        presetName = ""
-                        showSaveDialog = false
-                    },
-                ) { Text("Save") }
+                    enabled = presetName.isNotBlank() || presetSaved,
+                    onClick = { if (!presetSaved) presetSaved = true },
+                ) {
+                    if (presetSaved) {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = "Preset saved",
+                            modifier = Modifier
+                                .size(20.dp)
+                                .graphicsLayer {
+                                    scaleX = savedCheckScale
+                                    scaleY = savedCheckScale
+                                    alpha = savedCheckScale.coerceIn(0f, 1f)
+                                },
+                        )
+                    } else {
+                        Text("Save")
+                    }
+                }
             },
             dismissButton = {
-                TextButton(onClick = { showSaveDialog = false }) { Text("Cancel") }
+                TextButton(enabled = !presetSaved, onClick = { showSaveDialog = false }) { Text("Cancel") }
             },
         )
     }
@@ -243,21 +286,21 @@ internal fun AccentSettingsPage(
 private fun AccentShowcasePreview(color: Color) {
     val animatedColor by animateColorAsState(color, animationSpec = tween(180), label = "accentPreview")
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = OliveRadii.Group,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(OliveSpacing.Lg),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(animatedColor))
+            Box(Modifier.size(48.dp).clip(OliveRadii.Card).background(animatedColor))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Preview only", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Buttons & highlights", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
             Box(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(animatedColor).padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier.clip(OliveRadii.Card).background(animatedColor).padding(horizontal = OliveSpacing.Lg, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("Accent", color = contrastingText(animatedColor), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)

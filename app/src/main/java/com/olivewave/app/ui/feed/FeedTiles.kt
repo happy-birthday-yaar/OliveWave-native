@@ -158,6 +158,8 @@ import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.ExpressiveShuffleButton
 import com.olivewave.app.ui.common.HeaderActionIcon
+import com.olivewave.app.ui.common.rememberSkeletonPulse
+import com.olivewave.app.ui.common.skeletonTone
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMiniTrayData
 import com.olivewave.app.ui.common.TrackMiniTraySheet
@@ -230,6 +232,7 @@ internal fun ExpressiveGreetingHeader(
 
 @Composable
 internal fun InfiniteRadioLoadingSkeleton() {
+    val pulse = rememberSkeletonPulse()
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
@@ -240,16 +243,17 @@ internal fun InfiniteRadioLoadingSkeleton() {
             modifier = Modifier.fillMaxWidth().height(212.dp).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(Modifier.size(96.dp, 24.dp).background(placeholderColor, CircleShape))
-            Box(Modifier.size(160.dp, 24.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
-            Box(Modifier.size(224.dp, 14.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
-            Box(Modifier.size(96.dp, 48.dp).background(placeholderColor, CircleShape))
+            Box(Modifier.size(96.dp, 24.dp).skeletonTone(pulse, CircleShape, placeholderColor))
+            Box(Modifier.size(160.dp, 24.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+            Box(Modifier.size(224.dp, 14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+            Box(Modifier.size(96.dp, 48.dp).skeletonTone(pulse, CircleShape, placeholderColor))
         }
     }
 }
 
 @Composable
 internal fun QuickTilesLoadingSkeleton() {
+    val pulse = rememberSkeletonPulse()
     val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -263,13 +267,13 @@ internal fun QuickTilesLoadingSkeleton() {
                 modifier = Modifier.width(136.dp),
             ) {
                 Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(placeholderColor))
+                    Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(14.dp), placeholderColor))
                     Column(
                         Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Text(" ", Modifier.width(80.dp).background(placeholderColor), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold))
-                        Text(" ", Modifier.width(56.dp).background(placeholderColor), style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp))
+                        Box(Modifier.width(80.dp).height(16.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+                        Box(Modifier.width(56.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
                     }
                 }
             }

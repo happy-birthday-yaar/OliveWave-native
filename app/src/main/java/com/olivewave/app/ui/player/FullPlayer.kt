@@ -317,6 +317,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import com.olivewave.app.ui.common.ExpressiveInlineLoadingIndicator
 import com.olivewave.app.ui.common.ExpressiveMotion
+import com.olivewave.app.ui.common.rememberAmbientFloat
 import com.olivewave.app.ui.support.LocalSupportPrompt
 import com.olivewave.app.ui.support.SupportPromptArtwork
 import com.olivewave.app.ui.common.PlaylistCover
@@ -1177,6 +1178,8 @@ internal fun FullPlayer(
                             bottomFade = 0.38f,
                             alpha = heroAlpha,
                             modifier = Modifier.fillMaxSize().then(lyricsArtBlurModifier),
+                            glowColor = ambientColor,
+                            glowPlaying = state.isPlaying,
                         )
                     }
                     Box(
@@ -1231,6 +1234,8 @@ internal fun FullPlayer(
                             bottomFade = 0.38f,
                             alpha = heroAlpha * heroCover,
                             modifier = Modifier.fillMaxSize().then(lyricsArtBlurModifier),
+                            glowColor = ambientColor,
+                            glowPlaying = state.isPlaying,
                         )
                     }
                 }
@@ -1581,6 +1586,7 @@ internal fun FullPlayer(
                                         },
                                         onEnterFullscreen = { isVideoFullscreen = true },
                                         fullBleed = canvasFullBleedEnabled,
+                                        ambientColor = ambientColor,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
@@ -1939,6 +1945,19 @@ internal fun FullPlayer(
                                                     )
                                                 }
                                             } else {
+                                            val glowBreathe = if (state.isPlaying && windowActive) {
+                                                rememberAmbientFloat(
+                                                    initialValue = 0.62f,
+                                                    targetValue = 1f,
+                                                    animationSpec = infiniteRepeatable(
+                                                        animation = tween(1800, easing = FastOutSlowInEasing),
+                                                        repeatMode = RepeatMode.Reverse,
+                                                    ),
+                                                    label = "artworkGlowBreathe",
+                                                )
+                                            } else {
+                                                remember { mutableFloatStateOf(1f) }
+                                            }
                                             val glowAlpha by animateFloatAsState(
                                                 targetValue = if (state.isPlaying) 0.65f else 0.35f,
                                                 animationSpec = tween(600),
@@ -1950,6 +1969,9 @@ internal fun FullPlayer(
                                                     .graphicsLayer {
                                                         translationX = shownArtworkX * 0.7f
                                                         alpha = glowAlpha * sleeveAlpha
+                                                        val breathe = glowBreathe.value
+                                                        scaleX = 0.94f + 0.06f * breathe
+                                                        scaleY = 0.94f + 0.06f * breathe
                                                     }
                                                     .background(
                                                         Brush.radialGradient(

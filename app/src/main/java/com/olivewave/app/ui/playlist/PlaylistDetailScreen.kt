@@ -132,7 +132,9 @@ import com.olivewave.app.data.playlist.SavedPlaylist
 import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
-import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
+import com.olivewave.app.ui.common.DetailSkeleton
+import com.olivewave.app.ui.common.EmptyStatePanel
+import com.olivewave.app.ui.common.TrackRowsSkeleton
 import com.olivewave.app.ui.common.GroupGap
 import com.olivewave.app.ui.common.GroupPosition
 import com.olivewave.app.ui.common.groupPositionFor
@@ -226,33 +228,35 @@ fun PlaylistDetailScreen(
 
     if (playlist == null) {
         if (state.isDetailLoading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                ExpressiveLoadingIndicator(message = stringResource(R.string.pd_loading))
-            }
+            DetailSkeleton(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+            )
         } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.pd_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    androidx.compose.material3.Button(onClick = onBack) {
+            EmptyStatePanel(
+                message = stringResource(R.string.pd_empty),
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(32.dp),
+                actions = {
+                    Button(onClick = onBack) {
                         Text(stringResource(R.string.pd_back_cd))
                     }
-                }
-            }
+                },
+            )
         }
         return
     }
 
     if (state.isDetailLoading && playlist.tracks.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ExpressiveLoadingIndicator(message = stringResource(R.string.pd_loading))
-        }
+        DetailSkeleton(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        )
         return
     }
 
@@ -746,12 +750,11 @@ fun PlaylistDetailScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (state.isDetailLoading) {
-                            ExpressiveLoadingIndicator(message = stringResource(R.string.pd_loading))
+                            TrackRowsSkeleton(count = 4, modifier = Modifier.fillMaxWidth())
                         } else {
-                            Text(
-                                stringResource(R.string.pd_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            EmptyStatePanel(
+                                message = stringResource(R.string.pd_empty),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }

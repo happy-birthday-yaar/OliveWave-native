@@ -154,7 +154,9 @@ import com.olivewave.app.data.music.HomeShelf
 import com.olivewave.app.data.music.HomeShelfItem
 import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.common.EmptyStatePanel
 import com.olivewave.app.ui.common.ExpressiveHeader
+import com.olivewave.app.ui.common.TrackRowsSkeleton
 import com.olivewave.app.ui.common.OliveWaveBrand
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.groupPositionFor
@@ -754,12 +756,10 @@ fun FeedScreen(
                                 if (state.isMusicChipActive && state.isRefreshIndicatorVisible) {
                                     Spacer(Modifier.height(128.dp))
                                 } else if (state.isMusicChipActive) {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().height(128.dp).padding(16.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ExpressiveInlineLoadingIndicator(size = 52.dp)
-                                    }
+                                    TrackRowsSkeleton(
+                                        count = 3,
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                    )
                                 } else HomeContainerSection {
                                     Column(verticalArrangement = Arrangement.spacedBy(CardTokens.sectionGap)) {
                                         com.olivewave.app.ui.feed.cards.ShelfSquareSkeletonRow(
@@ -774,19 +774,17 @@ fun FeedScreen(
                         } else if (state.isMusicChipActive) {
                             if (musicRecommendations.isEmpty() && state.chipContinuationToken != null) {
                                 item(key = "music_discovery_loading", contentType = "loading") {
-                                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                        ExpressiveInlineLoadingIndicator(size = 36.dp)
-                                    }
+                                    TrackRowsSkeleton(
+                                        count = 4,
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                    )
                                 }
                             }
                             if (musicRecommendations.isEmpty() && state.chipContinuationToken == null) {
                                 item(key = "music_empty_state", contentType = "empty_state") {
-                                    Text(
-                                        text = stringResource(R.string.feed_music_no_songs),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    EmptyStatePanel(
+                                        message = stringResource(R.string.feed_music_no_songs),
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
-                                        textAlign = TextAlign.Center,
                                     )
                                 }
                             }
@@ -1488,44 +1486,14 @@ fun FeedScreen(
 
                         if (!hasAnyFeedSections && !state.isChipActive) {
                             item(key = "all_sections_hidden", contentType = "all_sections_hidden") {
-                                Box(
+                                EmptyStatePanel(
+                                    message = "Customize and re-enable sections in Settings → Library & Content → Home sections.",
+                                    title = "All home sections are hidden",
+                                    icon = Icons.Rounded.VisibilityOff,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 24.dp, vertical = 60.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                                    ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            modifier = Modifier.size(64.dp),
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    Icons.Rounded.VisibilityOff,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(32.dp),
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = "All home sections are hidden",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                        Text(
-                                            text = "Customize and re-enable sections in Settings → Library & Content → Home sections.",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                        )
-                                    }
-                                }
+                                )
                             }
                         }
                     }

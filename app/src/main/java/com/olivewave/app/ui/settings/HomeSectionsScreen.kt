@@ -586,7 +586,6 @@ fun HomeSectionsScreen(
                                 onClick = {
                                     viewModel.togglePin(item.id)
                                 },
-                                modifier = Modifier.size(32.dp),
                             ) {
                                 Icon(
                                     imageVector = if (isItemPinned) Icons.Rounded.PushPin else Icons.Rounded.PushPin,

@@ -28,6 +28,7 @@ import com.olivewave.app.data.scrobbler.LastFmTransferViewModel
 import com.olivewave.app.data.scrobbler.ScrobblerAccount
 import com.olivewave.app.ui.common.ExpressiveMotion
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.OliveRadii
 
 @Composable
 internal fun LastFmTransferCard(
@@ -59,7 +60,7 @@ internal fun LastFmTransferCard(
                 label = { Text("Last.fm username") },
                 singleLine = true,
                 enabled = !state.running,
-                shape = RoundedCornerShape(16.dp),
+                shape = OliveRadii.Card,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (listenBrainz.connected) {

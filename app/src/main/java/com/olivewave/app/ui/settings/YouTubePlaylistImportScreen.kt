@@ -111,6 +111,7 @@ import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ArtworkShape
+import com.olivewave.app.ui.theme.OliveRadii
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,7 +218,7 @@ fun YouTubePlaylistImportScreen(
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 viewModel.selectTab(tab)
                             },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = OliveRadii.Card,
                             color = if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
                             contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f).height(44.dp),
@@ -504,7 +505,7 @@ fun YouTubePlaylistImportScreen(
                                         }
                                     },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = OliveRadii.Card,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
 
@@ -612,7 +613,7 @@ fun YouTubePlaylistImportScreen(
                 state.errorMessage?.let { error ->
                     item {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = OliveRadii.Card,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -758,7 +759,7 @@ private fun YouTubePlaylistCard(
                 )
             }
 
-            IconButton(onClick = onPreview, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onPreview) {
                 Icon(
                     Icons.Rounded.Visibility,
                     contentDescription = stringResource(R.string.ytimp_preview_cd),

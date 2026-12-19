@@ -81,6 +81,7 @@ import com.olivewave.app.ui.theme.ExpressivePillShape
 import com.olivewave.app.ui.theme.HeroInnerShape
 import com.olivewave.app.ui.theme.ListContainerShape
 import com.olivewave.app.ui.theme.NowPlayingCardShape
+import com.olivewave.app.ui.theme.OliveRadii
 import com.olivewave.app.ui.theme.StatPillShape
 import com.olivewave.app.ui.theme.TrackRowShape
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -115,6 +116,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -144,9 +147,9 @@ internal val ListContainerShape = RoundedCornerShape(topStart = 28.dp, topEnd = 
 internal val TrackRowShape = RoundedCornerShape(18.dp)
 internal val NowPlayingCardShape = RoundedCornerShape(22.dp)
 internal val ArtworkShape = RoundedCornerShape(14.dp)
-internal val BadgePillShape = RoundedCornerShape(50)
+internal val BadgePillShape = OliveRadii.Pill
 internal val StatPillShape = RoundedCornerShape(20.dp)
-internal val HeroInnerShape = RoundedCornerShape(24.dp)
+internal val HeroInnerShape = OliveRadii.Group
 
 /**
  * Faithful port of home.html/home.js's layout, top to bottom:
@@ -192,8 +195,12 @@ fun HomeScreen(
             ExpressiveHeader(
                 title = stringResource(R.string.nav_stats),
                 actions = {
+                    val settingsLabel = stringResource(R.string.settings)
                     HeaderActionIcon(Icons.Rounded.Search, "Search", onOpenSearch)
-                    IconButton(onClick = onOpenSettings) {
+                    IconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.semantics { contentDescription = settingsLabel },
+                    ) {
                         ProfileAvatar(avatarUrl = avatarUrl, modifier = Modifier.size(38.dp))
                     }
                 },

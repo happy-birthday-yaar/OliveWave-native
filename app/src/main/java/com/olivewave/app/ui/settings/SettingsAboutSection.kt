@@ -258,6 +258,7 @@ import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.OliveRadii
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.DarkMode
@@ -492,7 +493,7 @@ internal fun MoreFromUsCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(OliveRadii.Card)
                     .clickable { onOpenUrl("https://play.google.com/store/apps/details?id=com.sernheise.app") }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -525,7 +526,7 @@ internal fun MoreFromUsCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(OliveRadii.Card)
                     .clickable { onOpenUrl("https://play.google.com/store/apps/details?id=aman.lyricify") }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -557,7 +558,7 @@ internal fun MoreFromUsCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(OliveRadii.Card)
                     .clickable { onOpenUrl("https://github.com/duxtami/SleepTracker") }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

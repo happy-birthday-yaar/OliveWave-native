@@ -402,6 +402,7 @@ internal fun FullPlayerLandscape(
             isVideoActive = isVideoActive,
             onCloseVideo = onCloseVideo,
             onEnterFullscreen = onEnterFullscreen,
+            ambientColor = ambientColor,
             modifier = Modifier.fillMaxSize(),
         )
         }
@@ -607,6 +608,7 @@ internal fun LandscapeArtworkPane(
     onEnterFullscreen: () -> Unit,
     /** On = edge-to-edge art behind the controls; off = framed sleeve card. */
     fullBleed: Boolean,
+    ambientColor: Color = Color.Transparent,
     modifier: Modifier = Modifier,
 ) {
     val textContext = LocalContext.current
@@ -764,6 +766,7 @@ internal fun LandscapeArtworkPane(
                         pausedForTransition = dismissPaused,
                         onCloseVideo = onCloseVideo,
                         onEnterFullscreen = onEnterFullscreen,
+                        glowColor = ambientColor.takeIf { it.alpha > 0f },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -794,6 +797,7 @@ internal fun LandscapeArtworkPane(
                             pausedForTransition = dismissPaused,
                             onCloseVideo = onCloseVideo,
                             onEnterFullscreen = onEnterFullscreen,
+                            glowColor = ambientColor.takeIf { it.alpha > 0f },
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -908,6 +912,7 @@ private fun LandscapeArtworkContent(
     pausedForTransition: Boolean,
     onCloseVideo: () -> Unit,
     onEnterFullscreen: () -> Unit,
+    glowColor: Color?,
     modifier: Modifier = Modifier,
 ) {
     if (isVideoActive) {
@@ -930,6 +935,8 @@ private fun LandscapeArtworkContent(
         bottomFade = 0f,
         alpha = if (canvasCover >= 0.95f) 0f else (1f - canvasCover).coerceIn(0f, 1f),
         modifier = modifier,
+        glowColor = glowColor,
+        glowPlaying = state.isPlaying,
     )
     if (canvas != null) {
         CanvasArtworkPlayer(

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -121,6 +124,21 @@ private fun moodsPagePadding(topInset: androidx.compose.ui.unit.Dp) = PaddingVal
     top = 16.dp + topInset,
     bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
 )
+
+/** Moved here from the deleted HomeMoodsSection.kt. */
+@Composable
+internal fun MoodsLoadMessage(failed: Boolean, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(if (failed) R.string.moods_load_failed else R.string.moods_empty),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.moods_retry)) }
+    }
+}
 
 @Composable
 private fun MoodsPageLoading() {

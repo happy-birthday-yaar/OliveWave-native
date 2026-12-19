@@ -49,7 +49,6 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -322,8 +321,7 @@ internal fun PlaylistCard(
                         leadingIcon = { Icon(Icons.Rounded.PushPin, contentDescription = null) },
                         onClick = { onTogglePin(); menuExpanded = false },
                     )
-                    val isLocalSongs = playlist.mode == com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
-                    if (!isLocalSongs) DropdownMenuItem(
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.pl_download_all)) },
                         leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null) },
                         onClick = { onDownload(); menuExpanded = false },
@@ -335,7 +333,7 @@ internal fun PlaylistCard(
                             onClick = { onMakeLocal(); menuExpanded = false },
                         )
                     } else {
-                        if (playlist.mode != LIKED_SONGS_MODE && !isLocalSongs) {
+                        if (playlist.mode != LIKED_SONGS_MODE) {
                             DropdownMenuItem(
                                 text = { Text(if (isRegenerating) stringResource(R.string.pl_regenerating) else stringResource(R.string.pl_regenerate)) },
                                 leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
@@ -363,7 +361,7 @@ internal fun PlaylistCard(
                             onClick = { onExport(); menuExpanded = false },
                         )
                     }
-                    if (!isLocalSongs) DropdownMenuItem(
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { onDelete(); menuExpanded = false },
@@ -473,38 +471,6 @@ internal fun DownloadsHeroCard(
         shape = shape,
         onClick = onClick,
         modifier = modifier,
-    )
-}
-
-@Composable
-internal fun LocalSongsHeroCard(
-    playlist: SavedPlaylist,
-    isPlaying: Boolean,
-    playbackSource: String,
-    onClick: () -> Unit,
-    @Suppress("UNUSED_PARAMETER") onPlay: () -> Unit = {},
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(GroupOuterRadius),
-    modifier: Modifier = Modifier,
-) {
-    val isThisPlaylistPlaying = isPlaying && playbackSource == playlist.title
-    LibraryHeroCard(
-        title = "Local songs",
-        subtitle = if (playlist.tracks.isNotEmpty()) {
-            stringResource(R.string.pd_track_count, playlist.tracks.size)
-        } else {
-            stringResource(R.string.local_choose_folder)
-        },
-        icon = Icons.Rounded.FolderOpen,
-        shape = shape,
-        onClick = onClick,
-        modifier = modifier,
-        badgeOverlay = if (isThisPlaylistPlaying) {
-            {
-                com.olivewave.app.ui.player.PlayingWaveBars(
-                    Modifier.align(Alignment.BottomEnd).padding(3.dp).size(20.dp, 16.dp),
-                )
-            }
-        } else null,
     )
 }
 

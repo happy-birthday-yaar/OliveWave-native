@@ -260,7 +260,7 @@ android {
         minSdk = (project.findProperty("minSdk") as? String)?.toIntOrNull() ?: 29
         targetSdk = 35
         versionCode = 42
-        versionName = "5.4.1"
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         (project.findProperty("targetAbis") as? String)?.let { prop ->
@@ -455,8 +455,6 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation(libs.play.services.wearable)
-    implementation(libs.kotlinx.coroutines.play.services)
     implementation("com.google.android.gms:play-services-cast-framework:22.3.1")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation(libs.androidx.core.ktx)

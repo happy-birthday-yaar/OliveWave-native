@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024" role="img" aria-label="OliveWave mono app icon">
+  <rect width="512" height="512" rx="128" fill="#0E120E"/>
+  <g fill="#C9FB00">
+    <rect x="146" y="230" width="26" height="80" rx="13"/>
+    <rect x="188" y="196" width="26" height="148" rx="13"/>
+    <rect x="230" y="158" width="26" height="224" rx="13"/>
+    <rect x="272" y="196" width="26" height="148" rx="13"/>
+    <ellipse cx="356" cy="250" rx="30" ry="42" transform="rotate(24 356 250)"/>
+    <path d="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z"/>
+  </g>
+</svg>

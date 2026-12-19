@@ -138,7 +138,6 @@ import coil.compose.AsyncImage
 import com.olivewave.app.data.feed.FeedAlbum
 import com.olivewave.app.data.feed.FeedArtist
 import com.olivewave.app.data.feed.FeedQuickTile
-import com.olivewave.app.data.feed.FeedSpotlight
 import com.olivewave.app.util.ArtistHelper
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.local.HomeSection
@@ -430,7 +429,7 @@ internal fun FeedMediaCard(
             )
             if (badgeText != null) {
                 Surface(
-                    shape = RoundedCornerShape(7.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.Black.copy(alpha = 0.55f),
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -498,7 +497,7 @@ internal fun RecentTrackCard(
             )
             if (ago != null) {
                 Surface(
-                    shape = RoundedCornerShape(7.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.Black.copy(alpha = 0.55f),
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -529,7 +528,7 @@ internal fun ChartTrackCard(
 ) {
     val isTop3 = rank <= 3
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (isTop3) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f)
         else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f),
         border = BorderStroke(

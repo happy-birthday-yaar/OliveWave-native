@@ -3,7 +3,6 @@ package com.olivewave.app.data.lyrics
 import android.content.Context
 import android.net.Uri
 import com.olivewave.app.data.local.db.DownloadedTrackEntity
-import com.olivewave.app.data.localmusic.LocalContainerLyricsReader
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -295,18 +294,13 @@ class LyricsRepository @Inject constructor(
         title: String,
         artist: String,
         videoId: String?,
-        localLrcPath: String?,
-        localAudioUrl: String?,
     ): List<LyricLine> = withContext(Dispatchers.IO) {
-        val sidecar = readStoredLrc(localLrcPath)?.let { parseLrc(it) }
-        if (!sidecar.isNullOrEmpty()) return@withContext sidecar
         val prefix = songCachePrefix(title, artist, videoId)
         cache.entries.firstNotNullOfOrNull { (key, result) ->
             (result as? LyricsResult.Success)?.takeIf { key.startsWith(prefix) && it.isSynced && it.lines.isNotEmpty() }?.lines
         }?.let { return@withContext it }
         val download = lyricDownload(title, artist)
         val lrc = download?.syncedLyrics?.takeIf(String::isNotBlank) ?: readStoredLrc(download?.lrcFilePath)
-            ?: LocalContainerLyricsReader.extract(appContext, localAudioUrl)?.takeIf { it.isLrcFormatted }?.text
         lrc?.let { parseLrc(it) }.orEmpty()
     }
 
@@ -374,37 +368,6 @@ class LyricsRepository @Inject constructor(
             }
         }
         var localLyrics: LyricsResult.Success? = null
-        if (!skipLocal && !localAudioUrl.isNullOrBlank()) {
-            val embedded = withContext(Dispatchers.IO) {
-                LocalContainerLyricsReader.extract(appContext, localAudioUrl)
-            }
-            if (embedded != null && embedded.text.isNotBlank()) {
-                val lines = if (embedded.isLrcFormatted) parseLrc(embedded.text) else emptyList()
-                val embeddedResult = if (lines.isNotEmpty()) {
-                    LyricsResult.Success(
-                        lines = lines,
-                        isSynced = true,
-                        isWordSynced = lines.any { it.hasSyllables },
-                        source = embedded.sourceLabel,
-                    )
-                } else {
-                    LyricsResult.Success(
-                        lines = emptyList(),
-                        isSynced = false,
-                        plainLyrics = embedded.text,
-                        source = embedded.sourceLabel,
-                    )
-                }
-                // If synced lines exist (or no word-by-word upgrade requested), return immediately.
-                if (embeddedResult.isSynced || !wordByWord) {
-                    return@withContext embeddedResult
-                }
-                // Plain embedded text is the floor while online looks for timing;
-                // it was dropped before, so offline it never showed.
-                localLyrics = embeddedResult
-                onPartialResult(embeddedResult)
-            }
-        }
 
         // User-chosen provider order: tried first, automatic fallback to the
         // rest when it returns nothing. Part of the cache key so switching

@@ -174,44 +174,6 @@ class SearchViewModel @Inject constructor(
                 // Start immediately. Similar song radio queue loads and extends infinitely.
                 musicPlayer.play(selected, sourceLabel = "Search", startRadio = true)
             }
-            SearchTab.LOCAL -> {
-                val id = item.entityId
-                if (id != null && id.startsWith("offline_playlist:")) {
-                    val plId = id.removePrefix("offline_playlist:")
-                    viewModelScope.launch {
-                        val tracks = repository.localTracksForOfflinePlaylist(plId)
-                        if (tracks.isNotEmpty()) {
-                            musicPlayer.playQueue(
-                                tracks = tracks.map { t ->
-                                    PlayableTrack(
-                                        title = t.name,
-                                        artist = t.artist,
-                                        album = t.album,
-                                        artworkUrl = t.artworkUrl,
-                                        playbackUrl = t.url,
-                                        playbackMimeType = LocalAudioFormats.mimeFor(t.url),
-                                        durationMs = t.durationMs,
-                                        trackNumber = t.trackNumber,
-                                    )
-                                },
-                                startIndex = 0,
-                                sourceLabel = item.name,
-                                enableRadioContinuation = false,
-                            )
-                        }
-                    }
-                } else {
-                    val localItems = _uiState.value.results.filter { isLocalAudioPath(it.url) }
-                    val targetIdx = localItems.indexOfFirst { it.url == item.url }.coerceAtLeast(0)
-                    val queue = if (localItems.isNotEmpty()) localItems else listOf(item)
-                    musicPlayer.playQueue(
-                        tracks = queue.map { it.toPlayableTrack() },
-                        startIndex = targetIdx,
-                        sourceLabel = "Local Search",
-                        enableRadioContinuation = false,
-                    )
-                }
-            }
             SearchTab.ARTISTS, SearchTab.ALBUMS -> viewModelScope.launch {
                 val tracks = runCatching { repository.songsFor(item) }.getOrDefault(emptyList())
                 if (tracks.isNotEmpty()) {

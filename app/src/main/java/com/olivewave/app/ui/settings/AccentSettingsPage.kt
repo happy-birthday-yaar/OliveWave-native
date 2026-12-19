@@ -65,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.olivewave.app.data.local.AccentMode
 import com.olivewave.app.data.local.SavedAccentPreset
-import com.olivewave.app.ui.player.LocalUiHapticsEnabled
 import com.olivewave.app.ui.theme.OliveMotion
 import com.olivewave.app.ui.theme.OliveRadii
 import com.olivewave.app.ui.theme.OliveSpacing
@@ -94,7 +93,6 @@ internal fun AccentSettingsPage(
     var presetName by rememberSaveable { mutableStateOf("") }
     var presetSaved by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val hapticsEnabled = LocalUiHapticsEnabled.current
     val draftColor = remember(draftHex) { parseAccentColor(draftHex) }
     val hsl = remember(draftHex) { FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(draftColor.toArgb(), it) } }
     var hue by remember(draftHex) { mutableStateOf(hsl[0]) }
@@ -232,7 +230,7 @@ internal fun AccentSettingsPage(
             if (!presetSaved) return@LaunchedEffect
             // Brief check-morph confirmation before the dialog closes; the
             // pending save runs after the animation so it cannot be dismissed early.
-            if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
             delay(650)
             onSavePreset(presetName.trim(), selectedHex)
             presetName = ""

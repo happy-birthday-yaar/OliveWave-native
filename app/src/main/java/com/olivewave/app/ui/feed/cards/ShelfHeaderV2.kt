@@ -106,9 +106,9 @@ fun ShelfHeaderV2(
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 23.sp,
-                    lineHeight = 28.sp,
-                    letterSpacing = (-0.5).sp,
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
+                    letterSpacing = (-0.6).sp,
                 ),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,

@@ -224,8 +224,6 @@ data class MiscSettings(
     val useBoldFont: Boolean = false,
     /** Scrolling a tab shrinks the nav bar to an icon pill with the mini player docked beside it. Off keeps the classic bar. */
     val collapsingNavBar: Boolean = true,
-    /** Haptic ticks on UI actions (tabs, nav dock, player open/close). Off silences them. */
-    val uiHapticsEnabled: Boolean = true,
     /** When true, the player attempts to resolve and stream lossless / Hi-Res audio
      *  directly from lossless CDN when a high-confidence match exists. Falls back to YouTube Music. */
     val preferLosslessStreaming: Boolean = true,
@@ -432,13 +430,11 @@ val DEFAULT_SECTION_ORDER: List<String> = listOf(
     "yt:Forgotten favorites",
     "yt:Listen together",
     "yt:Mixes to explore",
-    "spotlight_hero",
     "top_artists",
     "yt:Favourite to revisit",
     "heavy_rotation",
     "albums_in_rotation",
     "yt:Album for you",
-    "new_releases",
     "yt:Cover and remixes",
     "yt:Recaps",
     "yt:Albums for you",
@@ -451,7 +447,6 @@ val DEFAULT_SECTION_ORDER: List<String> = listOf(
     "yt:Featured playlist for you",
     "yt:Live performances",
     "podcast_shelf",
-    "moods_and_genres",
     "yt:Similar to",
     "yt:Music video for you",
     "yt:Trending songs for you",
@@ -472,7 +467,6 @@ val DEFAULT_SECTION_ORDER: List<String> = listOf(
 enum class HomeSection(val id: String, val titleRes: Int, val subtitleRes: Int) {
     HERO("hero", com.olivewave.app.R.string.home_section_hero_title, com.olivewave.app.R.string.home_section_hero_sub),
     HERO_GREETING("hero_greeting", com.olivewave.app.R.string.home_section_greeting_title, com.olivewave.app.R.string.home_section_greeting_sub),
-    INFINITE_RADIO("infinite_radio", com.olivewave.app.R.string.home_section_infinite_radio_title, com.olivewave.app.R.string.home_section_infinite_radio_sub),
     QUICK_TILES("quick_tiles", com.olivewave.app.R.string.home_section_quick_tiles_title, com.olivewave.app.R.string.home_section_quick_tiles_sub),
     TASTE_STRIP("taste_strip", com.olivewave.app.R.string.home_section_taste_strip_title, com.olivewave.app.R.string.home_section_taste_strip_sub),
     DISCOVER_NEW_MUSIC("discover_new_music", com.olivewave.app.R.string.home_section_discover_title, com.olivewave.app.R.string.home_section_discover_sub),
@@ -481,12 +475,10 @@ enum class HomeSection(val id: String, val titleRes: Int, val subtitleRes: Int) 
     FRESH_FINDS("fresh_finds", com.olivewave.app.R.string.home_section_fresh_title, com.olivewave.app.R.string.home_section_fresh_sub),
     JUMP_BACK_IN("jump_back_in", com.olivewave.app.R.string.home_section_jump_title, com.olivewave.app.R.string.home_section_jump_sub),
     MIXES("mixed_for_you", com.olivewave.app.R.string.home_section_mixes_title, com.olivewave.app.R.string.home_section_mixes_sub),
-    SPOTLIGHT("spotlight_hero", com.olivewave.app.R.string.home_section_spotlight_title, com.olivewave.app.R.string.home_section_spotlight_sub),
     TOP_ARTISTS("top_artists", com.olivewave.app.R.string.home_section_artists_title, com.olivewave.app.R.string.home_section_artists_sub),
     HEAVY_ROTATION("heavy_rotation", com.olivewave.app.R.string.home_section_heavy_title, com.olivewave.app.R.string.home_section_heavy_sub),
     ALBUMS("albums_in_rotation", com.olivewave.app.R.string.home_section_albums_title, com.olivewave.app.R.string.home_section_albums_sub),
     CHARTS("trending_charts", com.olivewave.app.R.string.home_section_charts_title, com.olivewave.app.R.string.home_section_charts_sub),
-    NEW_RELEASES("new_releases", com.olivewave.app.R.string.home_section_releases_title, com.olivewave.app.R.string.home_section_releases_sub),
     PODCASTS("podcast_shelf", com.olivewave.app.R.string.home_section_podcasts_title, com.olivewave.app.R.string.home_section_podcasts_sub);
 
     companion object {
@@ -547,7 +539,6 @@ class SettingsPreferences @Inject constructor(
         val USE_CUSTOM_FONT = booleanPreferencesKey("lw_use_custom_font")
         val USE_BOLD_FONT = booleanPreferencesKey("lw_use_bold_font")
         val COLLAPSING_NAV_BAR = booleanPreferencesKey("lw_collapsing_nav_bar")
-        val UI_HAPTICS_ENABLED = booleanPreferencesKey("lw_ui_haptics_enabled")
         val PREFER_LOSSLESS_STREAMING = booleanPreferencesKey("lw_prefer_lossless_streaming")
         /** Legacy on/off toggle; read once to seed [HI_RES_START]. */
         val AUTO_UPGRADE_HI_RES = booleanPreferencesKey("lw_auto_upgrade_hi_res")
@@ -683,7 +674,6 @@ class SettingsPreferences @Inject constructor(
                 useCustomFont = p.readSafely(Keys.USE_CUSTOM_FONT) ?: true,
                 useBoldFont = p.readSafely(Keys.USE_BOLD_FONT) ?: false,
                 collapsingNavBar = p.readSafely(Keys.COLLAPSING_NAV_BAR) ?: true,
-                uiHapticsEnabled = p.readSafely(Keys.UI_HAPTICS_ENABLED) ?: true,
                 preferLosslessStreaming = p.readSafely(Keys.PREFER_LOSSLESS_STREAMING) ?: true,
                 hiResStart = HiResStart.fromId(p.readSafely(Keys.HI_RES_START), p.readSafely(Keys.AUTO_UPGRADE_HI_RES)),
                 preferProviderModules = p.readSafely(Keys.PREFER_PROVIDER_MODULES) ?: true,
@@ -1019,10 +1009,6 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setCollapsingNavBar(enabled: Boolean) {
         dataStore.edit { it[Keys.COLLAPSING_NAV_BAR] = enabled }
-    }
-
-    suspend fun setUiHapticsEnabled(enabled: Boolean) {
-        dataStore.edit { it[Keys.UI_HAPTICS_ENABLED] = enabled }
     }
 
     suspend fun setPodcastsEnabled(enabled: Boolean) {

@@ -26,7 +26,7 @@ Everyone and everything LastWave builds on, in one place.
 ## Libraries
 
 - **[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)**: playback, HLS & DASH
-- **[Jetpack Compose & Material 3](https://developer.android.com/jetpack/compose)**, Navigation, Room, DataStore, Glance, Car App, Wear
+- **[Jetpack Compose & Material 3](https://developer.android.com/jetpack/compose)**, Navigation, Room, DataStore, Glance, Car App
 - **[Kyant Backdrop & Shapes](https://github.com/Kyant0/AndroidLiquidGlass)**: Liquid Glass effects
 - **[Liquid](https://github.com/FletchMcKee/liquid)** by FletchMcKee: Liquid Glass shaders
 - **[Hilt / Dagger](https://github.com/google/dagger)**: dependency injection

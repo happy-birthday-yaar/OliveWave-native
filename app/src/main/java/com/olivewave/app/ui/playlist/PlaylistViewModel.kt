@@ -95,7 +95,6 @@ class PlaylistViewModel @Inject constructor(
     private val ytMusicLibraryManager: com.olivewave.app.data.ytmusic.YtMusicLibraryManager,
     private val trackDownloadManager: com.olivewave.app.data.download.TrackDownloadManager,
     private val routeNavigator: com.olivewave.app.ui.navigation.AppRouteNavigator,
-    private val localMusicLibrary: com.olivewave.app.data.localmusic.LocalMusicLibrary,
     private val spotifyPlaylistImporter: SpotifyPlaylistImporter,
     private val spotifyPreferences: SpotifyPreferences,
     private val settingsPreferences: SettingsPreferences,
@@ -273,13 +272,7 @@ class PlaylistViewModel @Inject constructor(
             if (_uiState.value.playlists.isEmpty()) _uiState.update { it.copy(isLoading = true) }
             val readVersions = trackMoveVersions.toMap()
             val local = try {
-                // The built-in "Local songs" playlist is always present.
-                playlistRepository.getAll().let { all ->
-                    if (all.any { it.mode == com.olivewave.app.data.playlist.LOCAL_SONGS_MODE }) all
-                    else runCatching { playlistRepository.ensureLocalSongs() }
-                        .map { playlistRepository.getAll() }
-                        .getOrDefault(all)
-                }
+                playlistRepository.getAll()
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (e: Exception) {
@@ -565,7 +558,6 @@ class PlaylistViewModel @Inject constructor(
             }
             if (playlistId >= 0L) {
                 load()
-                localMusicLibrary.cleanupOrphansAsync()
             }
         }
     }
@@ -693,7 +685,6 @@ class PlaylistViewModel @Inject constructor(
         val id = _uiState.value.deleteConfirmForPlaylistId ?: return
         viewModelScope.launch {
             val deleted = withContext(NonCancellable) { deletePlaylist(id) }
-            if (id >= 0L) localMusicLibrary.cleanupOrphansAsync()
 
             if (deleted) {
                 _uiState.update { state ->
@@ -738,7 +729,6 @@ class PlaylistViewModel @Inject constructor(
         viewModelScope.launch {
             val deletedIds = withContext(NonCancellable) { ids.filterTo(mutableSetOf()) { deletePlaylist(it) } }
             val failed = ids.size - deletedIds.size
-            localMusicLibrary.cleanupOrphansAsync()
             _uiState.update { state ->
                 state.copy(
                     playlists = state.playlists.filterNot { it.id in deletedIds },

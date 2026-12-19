@@ -163,7 +163,6 @@ class SettingsClearAllDataTest {
             playlistImportManager = playlistImportManager,
             innerTube = innerTube,
             appUpdateManager = appUpdateManager,
-            phoneWearableBridge = mockk(relaxed = true),
             spotifyPreferences = spotifyPreferences,
             autoMixPreferences = autoMixPreferences,
             context = RuntimeEnvironment.getApplication(),

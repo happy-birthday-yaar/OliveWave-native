@@ -38,10 +38,10 @@ jobs:
       matrix:
         include:
           - variant: universal
-            tasks: ':app:assembleRelease :app:assembleRawRelease :wear:assembleRelease'
+            tasks: ':app:assembleRelease :app:assembleRawRelease'
             arguments: ''
           - variant: vivo-origin
-            tasks: ':app:assembleRelease :wear:assembleRelease'
+            tasks: ':app:assembleRelease'
             arguments: '-PvivoOrigin=true'
           - variant: android7
             tasks: ':app:assembleRelease'
@@ -169,11 +169,9 @@ jobs:
               else
                 cp app/build/outputs/apk/rawRelease/app-rawRelease.apk "final_apk/OliveWave-v${TAG}-universal-uncompressed.apk"
               fi
-              cp wear/build/outputs/apk/release/wear-release.apk "final_apk/OliveWave-wear-v${TAG}.apk"
               ;;
             vivo-origin)
               cp "$(PICK_RELEASE_APK)" "final_apk/OliveWave-v${TAG}-vivo-origin.apk"
-              cp wear/build/outputs/apk/release/wear-release.apk "final_apk/OliveWave-wear-v${TAG}-vivo-origin.apk"
               ;;
             android7)
               cp "$(PICK_RELEASE_APK)" "final_apk/OliveWave-v${TAG}-android7.apk"
@@ -252,8 +250,6 @@ jobs:
           | **`OliveWave-v__TAG__-universal.apk`** (~22 MB) | **Android 10+ (Android 10 – 16+)** | **Standard Recommended Release.** R8-optimized with uncompressed page-aligned native libraries for instant memory mapping. |
           | **`OliveWave-v__TAG__-universal-uncompressed.apk`** (~89 MB) | **Android 10+ (Android 10 – 16+)** | **Raw Release.** Unminified debuggable variant with uncompressed native libraries. |
           | **`OliveWave-v__TAG__-android7.apk`** (~17 MB) | **Android 7.0 – 9.0 (Legacy)** | **Legacy Android 7.0+ Variant.** Built with compressed native libraries for older package managers. |
-          | **`OliveWave-wear-v__TAG__.apk`** | **Wear OS 3+** | **Watch companion.** Controls playback on the standard phone app; install it on the paired watch. |
-          | **`OliveWave-wear-v__TAG__-vivo-origin.apk`** | **Wear OS 3+ with vivo phone variant** | **Watch companion for the vivo Origin build.** Matches its application ID and signing certificate. |
           | **`OliveWave-tv-v__TAG__.apk`** | **Android TV / Google TV (Android 10+)** | **TV release.** Landscape layouts, remote navigation and the same native audio engine. |
           | **`OliveWave-v__TAG__-vivo-origin.apk`** (~22 MB) | **vivo phones (OriginOS)** | **vivo Origin Island & music widget build.** Separate APK so vivo's Origin Island and music widget show OliveWave. |
 

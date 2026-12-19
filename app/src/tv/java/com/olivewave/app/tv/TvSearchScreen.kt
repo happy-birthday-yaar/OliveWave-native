@@ -107,8 +107,7 @@ fun TvSearchScreen(onNavigate: (String) -> Unit, viewModel: SearchViewModel = hi
                         else -> { viewModel.playResult(result); onNavigate("tv_player") }
                     }
                 }, trailing = {
-                    if ((state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL || state.tab == SearchTab.PODCASTS) &&
-                        result.entityId?.startsWith("offline_playlist:") != true) {
+                    if (state.tab == SearchTab.TRACKS || state.tab == SearchTab.PODCASTS) {
                         TvTrackActionsButton(result.toPlayableTrack(podcast = state.tab == SearchTab.PODCASTS))
                     }
                 })

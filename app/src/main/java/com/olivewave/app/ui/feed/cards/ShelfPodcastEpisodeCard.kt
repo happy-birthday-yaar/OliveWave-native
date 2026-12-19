@@ -79,7 +79,7 @@ fun ShelfPodcastEpisodeCard(
             if (!durationText.isNullOrBlank()) {
                 val hasProgress = progressPercentage != null && progressPercentage > 0f
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.Black.copy(alpha = 0.72f),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)

@@ -87,6 +87,7 @@ import com.olivewave.app.data.jam.JamProtocolConstants
 import com.olivewave.app.data.jam.JamRepository
 import com.olivewave.app.data.jam.ParticipantPayload
 import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.theme.SquircleShape
 
 private fun formatMs(ms: Long): String {
     if (ms <= 0L) return "00:00"
@@ -169,7 +170,7 @@ fun OliveWaveJamSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_olivewave_logo_mono),
+                            painter = painterResource(id = R.drawable.ic_olivewave_jam_mark),
                             contentDescription = null,
                             tint = DarkTeal,
                             modifier = Modifier.size(18.dp),
@@ -635,7 +636,7 @@ fun OliveWaveJamSheet(
                             Box(
                                 modifier = Modifier
                                     .size(46.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
+                                    .clip(SquircleShape(12.dp)),
                             ) {
                                 ArtworkImage(
                                     name = uiState.currentTrackTitle,

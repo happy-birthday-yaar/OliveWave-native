@@ -83,10 +83,6 @@ const val LIKED_YT_SONGS_TITLE = "Liked Yt Song"
 /** What this app's liked list was called before it was renamed. */
 const val LEGACY_LIKED_SONGS_TITLE = "Liked Local Song"
 
-/** Built-in playlist holding audio files imported from the device. */
-const val LOCAL_SONGS_MODE = "local"
-const val LOCAL_SONGS_TITLE = "Local songs"
-
 @Singleton
 class PlaylistRepository @Inject constructor(
     private val dao: SavedPlaylistDao,
@@ -455,60 +451,9 @@ class PlaylistRepository @Inject constructor(
         }
     }
 
-    suspend fun getLocalSongs(): SavedPlaylist? = newestOfMode(LOCAL_SONGS_MODE)
-
-    /** Creates the built-in "Local songs" playlist (pinned) when absent. */
-    suspend fun ensureLocalSongs(): SavedPlaylist = likedSongsMutex.withLock {
-        getLocalSongs()?.let { return@withLock it }
-        val created = save(
-            title = LOCAL_SONGS_TITLE,
-            subtitle = "Audio files imported from this device",
-            mode = LOCAL_SONGS_MODE,
-            tracks = emptyList(),
-        )
-        setPinned(created.id, true) ?: created.copy(isPinned = true)
-    }
-
-    /**
-     * Merges an import pass into "Local songs" under [saveMutex], so a
-     * removal made in the UI while a scan runs is never overwritten. Rows
-     * whose file path is in [updates] get the fresh metadata; [additions]
-     * not already present (by path) are appended in order.
-     * Automatically deduplicates rows so songs are never present twice.
-     */
-    suspend fun mergeLocalSongs(
-        updates: Map<String, GeneratedTrack>,
-        additions: List<GeneratedTrack>,
-        removals: Set<String> = emptySet(),
-    ): SavedPlaylist? {
-        val target = ensureLocalSongs()
-        return saveMutex.withLock {
-            val entity = dao.getById(target.id) ?: return@withLock null
-            val current = entity.toDomain().tracks
-            val keptExisting = if (removals.isEmpty()) current else current.filterNot { it.url in removals }
-            val rawMerged = keptExisting.map { updates[it.url] ?: it } + additions
-
-            val seenUrls = mutableSetOf<String>()
-            val seenKeys = mutableSetOf<String>()
-            val merged = mutableListOf<GeneratedTrack>()
-            for (track in rawMerged) {
-                val url = track.url.trim()
-                val key = "${track.name.trim().lowercase()}|${track.artist.trim().lowercase()}"
-                val isNewByUrl = url.isNotBlank() && seenUrls.add(url)
-                val isNewByKey = (url.isBlank() || isNewByUrl) && seenKeys.add(key)
-                if (isNewByUrl || (url.isBlank() && isNewByKey)) {
-                    merged.add(track)
-                }
-            }
-
-            if (merged == current) return@withLock entity.toDomain()
-            persist(entity.withTracks(merged))
-        }
-    }
-
     suspend fun getLikedSongs(): SavedPlaylist? = newestOfMode(LIKED_SONGS_MODE)
 
-    /** Every like and local import looks this up: read the one row instead of
+    /** Every like looks this up: read the one row instead of
      *  decoding the whole library. A failed read takes the full path, which retries. */
     private suspend fun newestOfMode(mode: String): SavedPlaylist? = try {
         dao.getNewestByMode(mode)?.toDomain()
@@ -678,11 +623,6 @@ class PlaylistRepository @Inject constructor(
 
     private fun syncPublicMirrorInBackground() {
         mirrorRequests.trySend(Unit)
-    }
-
-    internal fun notifyCompanionLibraryChanged() {
-        syncPublicMirrorInBackground()
-        _changes.tryEmit(Unit)
     }
 
     // Room resumes on the caller's dispatcher, Main for screens: decoding a large

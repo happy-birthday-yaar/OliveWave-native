@@ -109,6 +109,7 @@ import com.olivewave.app.ui.common.HeaderActionIcon
 import com.olivewave.app.ui.common.PredictiveBackScreen
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.theme.LocalIsDarkTheme
+import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.liquidGlassChrome
 
 private fun formatMs(ms: Long): String {
@@ -583,7 +584,7 @@ fun JamScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(190.dp)
-                                        .clip(RoundedCornerShape(22.dp)),
+                                        .clip(SquircleShape(20.dp)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     ArtworkImage(

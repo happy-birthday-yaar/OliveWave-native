@@ -10,18 +10,38 @@
     <path
         android:fillColor="@color/splash_background"
         android:pathData="M54,23 A31,31 0 1 1 54,85 A31,31 0 1 1 54,23 Z" />
+    <!-- The full OliveWave mark (bars + olive), centred in the middle half of
+         the viewport so LaunchBrandHost's measured handoff bounds match it.
+         Paths and inner group are identical to ic_olivewave_jam_mark.xml. -->
     <group android:scaleX="0.5" android:scaleY="0.5" android:translateX="27" android:translateY="27">
-        <path
-            android:fillColor="@color/splash_logo_foreground"
-            android:pathData="M12.92,36.47 A5.99,5.99 0 0 1 24.89,36.47 L24.89,78.39 A5.99,5.99 0 0 1 12.92,78.39 Z" />
-        <path
-            android:fillColor="@color/splash_logo_foreground"
-            android:pathData="M36.86,16.58 A6.14,6.14 0 0 1 49.15,16.58 L49.15,92.58 A6.14,6.14 0 0 1 36.86,92.58 Z" />
-        <path
-            android:fillColor="@color/splash_logo_foreground"
-            android:pathData="M60.54,23.12 A6.25,6.25 0 0 1 73.04,23.12 L73.04,84.82 A6.25,6.25 0 0 1 60.54,84.82 Z" />
-        <path
-            android:fillColor="@color/splash_logo_foreground"
-            android:pathData="M81.21,33.72 A6.25,6.25 0 0 1 93.71,33.72 L93.71,74.17 A6.25,6.25 0 0 1 81.21,74.17 Z" />
+        <group
+            android:scaleX="0.45"
+            android:scaleY="0.45"
+            android:translateX="-65.7"
+            android:translateY="-67.5">
+            <path
+                android:fillColor="@color/splash_logo_foreground"
+                android:pathData="M159,230 A13,13 0 0 1 172,243 L172,297 A13,13 0 0 1 159,310 A13,13 0 0 1 146,297 L146,243 A13,13 0 0 1 159,230 Z" />
+            <path
+                android:fillColor="@color/splash_logo_foreground"
+                android:pathData="M201,196 A13,13 0 0 1 214,209 L214,331 A13,13 0 0 1 201,344 A13,13 0 0 1 188,331 L188,209 A13,13 0 0 1 201,196 Z" />
+            <path
+                android:fillColor="@color/splash_logo_foreground"
+                android:pathData="M243,158 A13,13 0 0 1 256,171 L256,369 A13,13 0 0 1 243,382 A13,13 0 0 1 230,369 L230,171 A13,13 0 0 1 243,158 Z" />
+            <path
+                android:fillColor="@color/splash_logo_foreground"
+                android:pathData="M285,196 A13,13 0 0 1 298,209 L298,331 A13,13 0 0 1 285,344 A13,13 0 0 1 272,331 L272,209 A13,13 0 0 1 285,196 Z" />
+            <group
+                android:pivotX="356"
+                android:pivotY="250"
+                android:rotation="24">
+                <path
+                    android:fillColor="@color/splash_logo_foreground"
+                    android:pathData="M326,250 a30,42 0 1 0 60,0 a30,42 0 1 0 -60,0 Z" />
+            </group>
+            <path
+                android:fillColor="@color/splash_logo_foreground"
+                android:pathData="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" />
+        </group>
     </group>
 </vector>

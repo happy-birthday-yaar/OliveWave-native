@@ -6,7 +6,6 @@ import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.generate.GenerationStatus
 import com.olivewave.app.data.local.MiscSettings
 import com.olivewave.app.data.local.SettingsPreferences
-import com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
 import com.olivewave.app.data.playlist.PlaylistExportEvents
 import com.olivewave.app.data.playlist.PlaylistRepository
 import com.olivewave.app.data.playlist.SavedPlaylist
@@ -53,7 +52,7 @@ class PlaylistReorderRequestsTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        coEvery { repository.getAll() } returns listOf(playlist, playlist.copy(id = 2, mode = LOCAL_SONGS_MODE))
+        coEvery { repository.getAll() } returns listOf(playlist, playlist.copy(id = 2, mode = "local"))
         coEvery { repository.getById(playlist.id) } returns playlist
         coEvery { repository.moveTrack(playlist.id, 0, 1) } coAnswers { firstWrite.await() }
         coEvery { repository.moveTrack(playlist.id, 1, 2) } coAnswers { secondWrite.await() }
@@ -68,7 +67,7 @@ class PlaylistReorderRequestsTest {
             repository, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true), GenerationStatus(), exportEvents, ytPreferences,
             mockk(relaxed = true), library, mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), mockk(relaxed = true), spotify, settings, mockk(relaxed = true),
+            mockk(relaxed = true), spotify, settings, mockk(relaxed = true),
         )
     }
 

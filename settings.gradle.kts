@@ -28,5 +28,4 @@ dependencyResolutionManagement {
 rootProject.name = "OliveWave"
 include(":app")
 include(":core")
-include(":wear")
 include(":audio:decent-usb-audio-driver")

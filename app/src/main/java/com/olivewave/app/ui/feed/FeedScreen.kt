@@ -54,7 +54,6 @@ import androidx.compose.material.icons.rounded.Mic
 import com.olivewave.app.data.music.toYouTubeMusicTrack
 import com.olivewave.app.data.generate.youtubeVideoIdOrNull
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -144,7 +143,6 @@ import coil.compose.AsyncImage
 import com.olivewave.app.data.feed.FeedAlbum
 import com.olivewave.app.data.feed.FeedArtist
 import com.olivewave.app.data.feed.FeedQuickTile
-import com.olivewave.app.data.feed.FeedSpotlight
 import com.olivewave.app.util.ArtistHelper
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.local.HomeSection
@@ -223,12 +221,10 @@ fun FeedScreen(
     onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenDiscover: () -> Unit,
-    onOpenGenres: () -> Unit = {},
     onOpenFeedPlaylist: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit = {},
     onOpenGenerator: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
-    onOpenNewReleases: () -> Unit = {},
     onOpenPodcasts: () -> Unit = {},
     onOpenPodcastShow: (String) -> Unit = {},
     onOpenYouTubeLogin: () -> Unit = {},
@@ -557,9 +553,6 @@ fun FeedScreen(
                         it.title.contains("new release", ignoreCase = true)
                     }
                 }
-                val combinedNewReleases = remember(state.feedData.newReleases, ytNewReleasesShelf) {
-                    feedNewReleases(state.feedData)
-                }
 
                 val ytQuickPicksShelf = remember(state.feedData.nativeShelves) {
                     state.feedData.nativeShelves.firstOrNull {
@@ -572,9 +565,6 @@ fun FeedScreen(
                 val completedFeed = if (state.isFeedUpdating) null else state.lastCompletedFeed
                 val currentQuickPicks = remember(completedFeed, combinedQuickPicks) {
                     completedFeed?.let(::feedQuickPicks) ?: combinedQuickPicks
-                }
-                val currentNewReleases = remember(completedFeed, combinedNewReleases) {
-                    completedFeed?.let(::feedNewReleases) ?: combinedNewReleases
                 }
 
                 val remainingNativeShelves = remember(state.feedData.nativeShelves, ytNewReleasesShelf, ytQuickPicksShelf, allHiddenIds, ytHidden) {
@@ -611,10 +601,12 @@ fun FeedScreen(
                 }
 
                 val quickTiles = remember(state.feedData.quickTiles, state.feedData.isYtConnected) {
+                    // New Releases tiles were removed from the Feed; the shelf is gone too.
+                    val tiles = state.feedData.quickTiles.filter { it.collection != "new_releases" }
                     if (state.feedData.isYtConnected) {
-                        state.feedData.quickTiles
+                        tiles
                     } else {
-                        state.feedData.quickTiles.filter {
+                        tiles.filter {
                             it.collection != "yt_liked" && it.collection != "yt_recent" &&
                                 it.playlistId != "yt_liked" && it.playlistId != "yt_recent"
                         }
@@ -646,14 +638,11 @@ fun FeedScreen(
                         key == "fresh_finds" -> showSynthetic && state.feedData.freshFinds.isNotEmpty()
                         key == "jump_back_in" -> showSynthetic && state.feedData.jumpBackIn.isNotEmpty()
                         key == "mixed_for_you" || key == "mixes" -> showSynthetic && state.feedData.mixes.isNotEmpty()
-                        key == "spotlight_hero" || key == "spotlight" -> showSynthetic && state.feedData.spotlight != null
                         key == "top_artists" -> showSynthetic && individualTopArtists.isNotEmpty()
                         key == "heavy_rotation" -> showSynthetic && state.feedData.heavyRotation.isNotEmpty()
                         key == "albums_in_rotation" || key == "albums" -> showSynthetic && state.feedData.recentAlbums.isNotEmpty()
                         key == "trending_charts" || key == "charts" -> showSynthetic && state.feedData.charts.isNotEmpty()
-                        key == "new_releases" -> showSynthetic && combinedNewReleases.isNotEmpty()
                         key == "podcast_shelf" || key == "podcasts" -> showSynthetic && podcastsEnabled && state.feedData.podcastShows.isNotEmpty()
-                        key == "moods_and_genres" -> true
                         key.startsWith("yt:") -> resolveNativeShelf(key) != null
                         else -> false
                     }
@@ -668,8 +657,8 @@ fun FeedScreen(
                     combinedQuickPicks, discoveryTracks, hasShownDiscovery, state.feedData.becauseYouListenTo,
                     state.feedData.freshFinds, state.feedData.jumpBackIn, state.feedData.mixes,
                     individualTopArtists, state.feedData.heavyRotation, state.feedData.recentAlbums,
-                    state.feedData.charts, combinedNewReleases,
-                    remainingNativeShelves, resolveNativeShelf, state.feedData.spotlight,
+                    state.feedData.charts,
+                    remainingNativeShelves, resolveNativeShelf,
                 ) {
                     if (state.isChipActive) return@remember emptyList<String>() to emptyMap<String, HomeShelf>()
 
@@ -741,7 +730,6 @@ fun FeedScreen(
                 }
 
                 val showInitialPlaceholders = showSynthetic && state.isFeedUpdating && state.feedData.lastUpdatedMillis == 0L
-                val isInfiniteRadioVisible = showSynthetic && (combinedQuickPicks.isNotEmpty() || showInitialPlaceholders)
                 val isQuickTilesVisible = showSynthetic && isSectionVisible(HomeSection.QUICK_TILES) &&
                     (quickTiles.isNotEmpty() || showInitialPlaceholders)
 
@@ -815,7 +803,7 @@ fun FeedScreen(
                                             artist = track.artist,
                                             embeddedUrl = track.artworkUrl,
                                             fallbackIcon = Icons.Rounded.MusicNote,
-                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)),
+                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)),
                                         )
                                     },
                                 )
@@ -862,19 +850,6 @@ fun FeedScreen(
                             }
                         }
 
-                        if (isInfiniteRadioVisible) {
-                            feedSectionItem(key = "infinite_radio", contentType = "infinite_radio") {
-                                if (combinedQuickPicks.isEmpty()) {
-                                    InfiniteRadioLoadingSkeleton()
-                                } else {
-                                    InfiniteRadioHero(
-                                        quickPicks = currentQuickPicks,
-                                        onPlay = viewModel::playInfiniteRadio,
-                                    )
-                                }
-                            }
-                        }
-
                         if (isQuickTilesVisible) {
                             feedSectionItem(key = "quick_tiles", contentType = "quick_tiles") {
                                 HomeContainerSection {
@@ -908,7 +883,6 @@ fun FeedScreen(
                                                 }
                                                 tile.collection == "yt_liked" || tile.playlistId == "yt_liked" -> onOpenFeedPlaylist("yt_liked")
                                                 tile.collection == "yt_recent" || tile.playlistId == "yt_recent" -> onOpenFeedPlaylist("yt_recent")
-                                                tile.collection == "new_releases" -> onOpenNewReleases()
                                                 tile.localPlaylistId != null -> onOpenPlaylist(tile.localPlaylistId)
                                                 tile.playlistId != null -> onOpenFeedPlaylist(tile.playlistId)
                                                 else -> viewModel.handleQuickTileClick(tile)
@@ -950,8 +924,7 @@ fun FeedScreen(
                                                 tags = displayTags,
                                                 launching = state.launchingRadio,
                                                 onTagClick = { tag -> viewModel.playDiscoveryQuery(tag.displayName(), tag) },
-                                                onActionClick = onOpenGenres,
-                                                onLongClick = { sectionMenuTarget = "taste_strip" to "My genres" },
+                                                onLongClick = { sectionMenuTarget = "taste_strip" to "Your sound" },
                                             )
                                         }
                                     }
@@ -1222,30 +1195,6 @@ fun FeedScreen(
                                         }
                                     }
                                 }
-                                sectionKey == "spotlight_hero" || sectionKey == "spotlight" -> {
-                                    state.feedData.spotlight?.let { spotlight ->
-                                        feedSectionItem(key = "spotlight_hero", contentType = "spotlight_hero") {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(top = 24.dp, bottom = 8.dp),
-                                            ) {
-                                                SpotlightPager(listOf(spotlight) + spotlight.more) { item ->
-                                                    SpotlightHeroCard(
-                                                        spotlight = item,
-                                                        onPlayRadio = {
-                                                            viewModel.playArtistRadio(FeedArtist(ArtistHelper.primaryArtist(item.artistName), item.browseId, item.artworkUrl))
-                                                        },
-                                                        onOpenArtist = {
-                                                            artistAlbumNavigator.openArtist(ArtistHelper.primaryArtist(item.artistName), item.browseId ?: "")
-                                                        },
-                                                        onLongClick = { sectionMenuTarget = "spotlight_hero" to "Artist Spotlight" },
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
                                 sectionKey == "top_artists" -> {
                                     feedSectionItem(key = "top_artists", contentType = "top_artists") {
                                         HomeContainerSection {
@@ -1392,43 +1341,6 @@ fun FeedScreen(
                                         }
                                     }
                                 }
-                                sectionKey == "new_releases" -> {
-                                    feedSectionItem(key = "new_releases", contentType = "new_releases") {
-                                        val sectionReleases = currentNewReleases
-                                        HomeContainerSection {
-                                            FeedSectionHeader(
-                                                title = stringResource(R.string.feed_releases),
-                                                subtitle = stringResource(R.string.feed_releases_sub),
-                                                onActionClick = onOpenNewReleases,
-                                                onLongClick = { sectionMenuTarget = "new_releases" to "New Releases" },
-                                            )
-                                            FeedMediaRow(
-                                                content = {
-                                                    items(
-                                                        sectionReleases,
-                                                        key = { "release_${it.id}" },
-                                                        contentType = { "new_release" },
-                                                    ) { summary ->
-                                                        FeedMediaCard(
-                                                            title = summary.title,
-                                                            subtitle = summary.author?.let(ArtistHelper::primaryArtist) ?: "Album",
-                                                            artworkUrl = summary.artworkUrl,
-                                                            fallbackIcon = Icons.Rounded.NewReleases,
-                                                            badgeText = "NEW",
-                                                            onClick = {
-                                                                artistAlbumNavigator.openAlbum(
-                                                                    title = summary.title,
-                                                                    artist = summary.author?.let(ArtistHelper::primaryArtist) ?: "",
-                                                                    browseId = summary.id,
-                                                                )
-                                                            },
-                                                        )
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
                                 sectionKey == "podcast_shelf" || sectionKey == "podcasts" -> {
                                     feedSectionItem(key = "podcast_shelf", contentType = "podcast_shelf") {
                                         HomeContainerSection {
@@ -1462,16 +1374,6 @@ fun FeedScreen(
                                                         }
                                                     }
                                                 },
-                                            )
-                                        }
-                                    }
-                                }
-                                sectionKey == "moods_and_genres" -> {
-                                    feedSectionItem(key = "moods_and_genres", contentType = "moods_and_genres") {
-                                        HomeContainerSection {
-                                            val moodsTitle = stringResource(R.string.moods_title)
-                                            com.olivewave.app.ui.moods.HomeMoodsSection(
-                                                onLongClick = { sectionMenuTarget = "moods_and_genres" to moodsTitle },
                                             )
                                         }
                                     }
@@ -1631,7 +1533,7 @@ fun FeedScreen(
                             viewModel.togglePinHomeSection(key)
                             sectionMenuTarget = null
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -1657,7 +1559,7 @@ fun FeedScreen(
                             viewModel.hideHomeSection(key)
                             sectionMenuTarget = null
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.fillMaxWidth(),
                     ) {

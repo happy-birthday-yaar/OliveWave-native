@@ -73,7 +73,8 @@ internal fun launchBrandVisible(): Boolean = LocalLaunchBrand.current?.visible?.
 @Composable
 private fun OliveWaveLogo(modifier: Modifier = Modifier) {
     Icon(
-        painter = painterResource(R.drawable.ic_launcher_logo),
+        // Same mark as the splash handoff, so the flight lands on an identical glyph.
+        painter = painterResource(R.drawable.ic_olivewave_jam_mark),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
@@ -140,7 +141,11 @@ internal fun LaunchBrandHost(
     )
     val iconForeground = colorResource(appIcon.foregroundRes)
     val headerForeground = MaterialTheme.colorScheme.onSurface
-    val glyph = painterResource(appIcon.logoRes)
+    // The default splash (ic_splash_logo) draws the full OliveWave mark; the
+    // alternate icon styles keep their own bars-only glyph.
+    val glyph = painterResource(
+        if (appIcon == AppIcon.DEFAULT) R.drawable.ic_olivewave_jam_mark else appIcon.logoRes
+    )
     val glyphLayer = rememberGraphicsLayer()
     val viewportScale = if (Build.VERSION.SDK_INT >= 31) 1.5f else 1f
     val splashIconSize = dimensionResource(androidx.core.splashscreen.R.dimen.splashscreen_icon_size_no_background)

@@ -172,7 +172,6 @@ fun TvAddToPlaylistDialog(
     viewModel: PlayerViewModel = LocalTvPlayerViewModel.current ?: hiltViewModel(),
 ) {
     val playlists by viewModel.customPlaylists.collectAsStateWithLifecycle()
-    val offline by viewModel.offlinePlaylists.collectAsStateWithLifecycle()
     var title by remember { mutableStateOf("") }
     LaunchedEffect(viewModel) { viewModel.prepareCustomPlaylists() }
     TvPlayerDialog("Add to playlist", onDismiss) {
@@ -181,28 +180,18 @@ fun TvAddToPlaylistDialog(
         }
         if (title.isNotBlank()) item {
             TvButton("Create playlist and add", {
-                if (track.isLocalTrack()) viewModel.createOfflinePlaylistAndAdd(title, track)
-                else viewModel.createPlaylistAndAdd(title, track)
+                viewModel.createPlaylistAndAdd(title, track)
                 onDismiss()
             }, Modifier.fillMaxWidth())
         }
-        if (track.isLocalTrack()) {
-            items(offline, key = { it.id }) { playlist ->
-                TvButton(playlist.name, {
-                    viewModel.addToOfflinePlaylists(setOf(playlist.id), track)
-                    onDismiss()
-                }, Modifier.fillMaxWidth())
-            }
-        } else {
-            items(playlists, key = { it.id }) { playlist ->
-                TvButton(playlist.title, {
-                    // Native repository keeps its duplicate policy; selecting a playlist never silently permits duplicates.
-                    viewModel.addToPlaylists(setOf(playlist.id), emptySet(), track)
-                    onDismiss()
-                }, Modifier.fillMaxWidth())
-            }
+        items(playlists, key = { it.id }) { playlist ->
+            TvButton(playlist.title, {
+                // Native repository keeps its duplicate policy; selecting a playlist never silently permits duplicates.
+                viewModel.addToPlaylists(setOf(playlist.id), emptySet(), track)
+                onDismiss()
+            }, Modifier.fillMaxWidth())
         }
-        if (playlists.isEmpty() && (!track.isLocalTrack() || offline.isEmpty())) {
+        if (playlists.isEmpty()) {
             item { Text("Create a playlist above to save this track.", style = MaterialTheme.typography.bodyLarge) }
         }
     }

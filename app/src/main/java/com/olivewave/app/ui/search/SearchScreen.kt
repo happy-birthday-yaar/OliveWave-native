@@ -287,10 +287,7 @@ fun SearchScreen(
                                 ) {
                                     if (state.query.isEmpty()) {
                                         Text(
-                                            text = when (state.tab) {
-                                                SearchTab.LOCAL -> stringResource(R.string.search_hint_local)
-                                                else -> stringResource(R.string.search_hint_yt)
-                                            },
+                                            text = stringResource(R.string.search_hint_yt),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
                                             maxLines = 1,
@@ -595,7 +592,7 @@ fun SearchScreen(
                                     ),
                                 ) {
                                     if (topResult != null) {
-                                        val isTopPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL || state.tab == SearchTab.PODCASTS) && playbackState.isPlaying &&
+                                        val isTopPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.PODCASTS) && playbackState.isPlaying &&
                                             playbackState.current?.title.equals(topResult.name, ignoreCase = true) &&
                                             (topResult.artist.isNullOrBlank() || playbackState.current?.artist.equals(topResult.artist, ignoreCase = true))
 
@@ -613,9 +610,7 @@ fun SearchScreen(
                                                     }
                                                 },
                                                 onLongClick = {
-                                                    if (state.tab == SearchTab.TRACKS ||
-                                                        (state.tab == SearchTab.LOCAL && topResult.entityId?.startsWith("offline_playlist:") != true)
-                                                    ) {
+                                                    if (state.tab == SearchTab.TRACKS) {
                                                         miniTrayItem = topResult
                                                     }
                                                 },
@@ -630,7 +625,7 @@ fun SearchScreen(
                                         key = { index, item -> "${item.entityId ?: item.url.ifBlank { "${item.name}_${item.artist.orEmpty()}" }}_$index" },
                                         contentType = { _, _ -> "search_result" },
                                     ) { index, item ->
-                                        val isItemPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL || state.tab == SearchTab.PODCASTS) && playbackState.isPlaying &&
+                                        val isItemPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.PODCASTS) && playbackState.isPlaying &&
                                             playbackState.current?.title.equals(item.name, ignoreCase = true) &&
                                             (item.artist.isNullOrBlank() || playbackState.current?.artist.equals(item.artist, ignoreCase = true))
 
@@ -648,18 +643,16 @@ fun SearchScreen(
                                                 }
                                             },
                                             onLongClick = {
-                                                if (state.tab == SearchTab.TRACKS ||
-                                                    (state.tab == SearchTab.LOCAL && item.entityId?.startsWith("offline_playlist:") != true)
-                                                ) {
+                                                if (state.tab == SearchTab.TRACKS) {
                                                     miniTrayItem = item
                                                 }
                                             },
                                             onMenu = {
-                                                menuPlayableTrack = if (state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL || state.tab == SearchTab.PODCASTS) {
+                                                menuPlayableTrack = if (state.tab == SearchTab.TRACKS || state.tab == SearchTab.PODCASTS) {
                                                     item.toPlayableTrack(podcast = state.tab == SearchTab.PODCASTS)
                                                 } else null
                                                 menuTarget = when (state.tab) {
-                                                    SearchTab.TRACKS, SearchTab.LOCAL, SearchTab.PODCASTS -> TrackMenuTarget.Track(item.name, item.artist.orEmpty(), item.url)
+                                                    SearchTab.TRACKS, SearchTab.PODCASTS -> TrackMenuTarget.Track(item.name, item.artist.orEmpty(), item.url)
                                                     SearchTab.ARTISTS -> TrackMenuTarget.Artist(item.name, item.url)
                                                     SearchTab.ALBUMS -> TrackMenuTarget.Album(item.name, item.artist.orEmpty(), item.url)
                                                     SearchTab.PLAYLISTS -> null
@@ -757,11 +750,6 @@ private fun TopResultCard(
         ) {
             val fallback = when (tab) {
                 SearchTab.TRACKS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote
-                SearchTab.LOCAL -> when {
-                    isPlaying -> Icons.Rounded.GraphicEq
-                    item.entityId?.startsWith("offline_playlist:") == true -> Icons.AutoMirrored.Rounded.QueueMusic
-                    else -> Icons.Rounded.MusicNote
-                }
                 SearchTab.PODCASTS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.Mic
                 SearchTab.ARTISTS -> Icons.Rounded.Person
                 SearchTab.ALBUMS -> Icons.Rounded.Album
@@ -795,7 +783,6 @@ private fun TopResultCard(
                     Text(
                         when (tab) {
                             SearchTab.TRACKS -> textContext.getString(R.string.search_top_song)
-                            SearchTab.LOCAL -> textContext.getString(R.string.search_local_match)
                             SearchTab.PODCASTS -> textContext.getString(R.string.search_top_podcast)
                             SearchTab.ARTISTS -> textContext.getString(R.string.search_top_artist)
                             SearchTab.ALBUMS -> textContext.getString(R.string.search_top_album)
@@ -816,7 +803,6 @@ private fun TopResultCard(
                 )
                 val subtitle = when (tab) {
                     SearchTab.TRACKS -> item.artist.orEmpty()
-                    SearchTab.LOCAL -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" • ")
                     SearchTab.PODCASTS -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" • ")
                     SearchTab.ALBUMS -> item.artist.orEmpty()
                     SearchTab.PLAYLISTS -> item.subtitle.orEmpty()
@@ -1038,18 +1024,13 @@ private fun SearchResultRow(
             )
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = if (tab == SearchTab.TRACKS || tab == SearchTab.LOCAL) onLongClick else onMenu,
+                onLongClick = if (tab == SearchTab.TRACKS) onLongClick else onMenu,
             )
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val fallback = when (tab) {
             SearchTab.TRACKS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote
-            SearchTab.LOCAL -> when {
-                isPlaying -> Icons.Rounded.GraphicEq
-                item.entityId?.startsWith("offline_playlist:") == true -> Icons.AutoMirrored.Rounded.QueueMusic
-                else -> Icons.Rounded.MusicNote
-            }
             SearchTab.PODCASTS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.Mic
             SearchTab.ARTISTS -> Icons.Rounded.Person
             SearchTab.ALBUMS -> Icons.Rounded.Album
@@ -1080,7 +1061,6 @@ private fun SearchResultRow(
             )
             val subtitle = when (tab) {
                 SearchTab.TRACKS -> listOfNotNull(item.artist, item.subtitle).joinToString(" \u2022 ")
-                SearchTab.LOCAL -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" \u2022 ")
                 SearchTab.PODCASTS -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" \u2022 ")
                 SearchTab.ALBUMS -> item.subtitle ?: item.artist.orEmpty()
                 SearchTab.PLAYLISTS -> item.subtitle.orEmpty()
@@ -1090,7 +1070,7 @@ private fun SearchResultRow(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (tab != SearchTab.PLAYLISTS && item.entityId?.startsWith("offline_playlist:") != true) {
+        if (tab != SearchTab.PLAYLISTS) {
             com.olivewave.app.ui.common.OverflowMenuButton(onClick = onMenu)
         }
     }
@@ -1104,7 +1084,6 @@ private fun SearchFilterPills(
 ) {
     val tabs = listOf(
         SearchTab.TRACKS to R.string.search_tab_tracks,
-        SearchTab.LOCAL to R.string.search_tab_local,
         SearchTab.PODCASTS to R.string.search_tab_podcasts,
         SearchTab.ARTISTS to R.string.search_tab_artists,
         SearchTab.ALBUMS to R.string.search_tab_albums,

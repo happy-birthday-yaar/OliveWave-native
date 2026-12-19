@@ -353,8 +353,6 @@ val LocalPlayerViewModel = staticCompositionLocalOf<PlayerViewModel?> { null }
 // Dynamic, not static: these follow the route and the player sheet, and a static change
 // recomposed every screen under PlayerHost on each push, pop and player open.
 val LocalMiniPlayerScrollClearance = compositionLocalOf { 0.dp }
-/** UI haptic ticks on/off, from the Haptic Feedback setting. */
-val LocalUiHapticsEnabled = compositionLocalOf { true }
 val LocalMiniPlayerSnackbarClearance = compositionLocalOf { 0.dp }
 
 
@@ -511,7 +509,7 @@ fun PlayerHost(
     LaunchedEffect(expansionTarget) {
         // A tick marks the sheet presenting/dismissing, like iOS impact feedback.
         // Skip the first run so the screen does not buzz on load.
-        if (hapticPrimed && settings.uiHapticsEnabled) {
+        if (hapticPrimed) {
             haptic.performHapticFeedback(
                 if (expansionTarget == 1f) HapticFeedbackType.ContextClick else HapticFeedbackType.TextHandleMove,
             )
@@ -552,7 +550,6 @@ fun PlayerHost(
     // Off: progress stays at 0, which is the classic full bar + full mini player layout.
     val chromeCollapse = rememberChromeCollapseState(
         enabled = hasBottomNavigation && settings.collapsingNavBar,
-        hapticsEnabled = settings.uiHapticsEnabled,
     )
     // While docking, the card slides down over the fading bar, not under it.
     val chromeDocking by remember { derivedStateOf { chromeCollapse.progress() > 0f } }
@@ -585,7 +582,6 @@ fun PlayerHost(
         LocalAddToPlaylist provides requestAddToPlaylist,
         LocalPlayerViewModel provides viewModel,
         LocalMiniPlayerScrollClearance provides if (miniPlayerInUse) 98.dp else 0.dp,
-        LocalUiHapticsEnabled provides settings.uiHapticsEnabled,
         LocalMiniPlayerSnackbarClearance provides if (miniPlayerVisible) {
             // Keep snackbars clear of the tray: its bottom lift plus its ~80dp card.
             miniBottomPadding + 80.dp
@@ -742,6 +738,7 @@ fun PlayerHost(
                         ) {
                             ExpandedPlayer(
                                 viewModel = viewModel,
+                                settings = settings,
                                 currentTab = currentTab,
                                 onTabChange = { currentTab = it },
                                 playerLyrics = playerLyrics,
@@ -825,6 +822,7 @@ fun PlayerHost(
 @Composable
 internal fun ExpandedPlayer(
     viewModel: PlayerViewModel,
+    settings: com.olivewave.app.data.local.MiscSettings,
     currentTab: FullPlayerTab,
     onTabChange: (FullPlayerTab) -> Unit,
     playerLyrics: Boolean,
@@ -839,7 +837,6 @@ internal fun ExpandedPlayer(
     val lyricsState by viewModel.lyricsState.collectAsStateWithLifecycle()
     val lyricsProviderStatuses by viewModel.lyricsProviderStatuses.collectAsStateWithLifecycle()
     val canvas by viewModel.canvasState.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val likedTrackKeys by viewModel.likedTrackKeys.collectAsStateWithLifecycle()
     val currentTrack = state.current
     // Same test Liked Songs storage uses: normalized title|artist OR YouTube id.

@@ -23,7 +23,6 @@ env:
 jobs:
   regression-tests:
     name: Patch Regression Tests
-    if: ${{ !startsWith(github.ref_name, 'feature/wear-os') && !startsWith(github.head_ref, 'feature/wear-os') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout release preparation
@@ -150,18 +149,6 @@ jobs:
             output: app/build/outputs/apk/release/app-release.apk
             package: com.tencent.qqmusic
             min_sdk: '29'
-          - variant: wear
-            task: :wear:assembleRelease
-            arguments: ''
-            output: wear/build/outputs/apk/release/wear-release.apk
-            package: com.olivewave.app
-            min_sdk: '30'
-          - variant: wear-vivo-origin
-            task: :wear:assembleRelease
-            arguments: '-PvivoOrigin=true'
-            output: wear/build/outputs/apk/release/wear-release.apk
-            package: com.tencent.qqmusic
-            min_sdk: '30'
     env:
       SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -264,10 +251,6 @@ jobs:
           mkdir -p final_apk
           if [ "$VARIANT" = tv ]; then
             APK="final_apk/OliveWave-tv-v${VERSION}.apk"
-          elif [ "$VARIANT" = wear ]; then
-            APK="final_apk/OliveWave-wear-v${VERSION}.apk"
-          elif [ "$VARIANT" = wear-vivo-origin ]; then
-            APK="final_apk/OliveWave-wear-v${VERSION}-vivo-origin.apk"
           else
             APK="final_apk/OliveWave-v${VERSION}-${VARIANT}.apk"
           fi
@@ -304,7 +287,7 @@ jobs:
     if: ${{ !cancelled() && (needs.regression-tests.result == 'success' || needs.regression-tests.result == 'skipped') && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download seven verified APKs
+      - name: Download five verified APKs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: OliveWave-*-verified
@@ -315,7 +298,7 @@ jobs:
         working-directory: final_apk
         run: |
           set -euo pipefail
-          test "$(find . -maxdepth 1 -name '*.apk' | wc -l)" -eq 7
+          test "$(find . -maxdepth 1 -name '*.apk' | wc -l)" -eq 5
           sha256sum *.apk > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           ls -lh

@@ -125,7 +125,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.playlist.LIKED_SONGS_MODE
-import com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
 import com.olivewave.app.data.generate.isLocalFile
 import com.olivewave.app.data.generate.youtubeVideoIdOrNull
 import com.olivewave.app.data.playlist.SavedPlaylist
@@ -260,14 +259,6 @@ fun PlaylistDetailScreen(
         return
     }
 
-    if (playlist.mode == LOCAL_SONGS_MODE) {
-        LocalMusicHub(
-            playlist = playlist,
-            onBack = onBack,
-        )
-        return
-    }
-
     val currentSourceLabel = playlist.title
 
     val isThisPlaylistPlaying = playbackState.isPlaying &&
@@ -299,7 +290,7 @@ fun PlaylistDetailScreen(
     // Display keys of the rows picked for a move; null when not selecting.
     var selectedKeys by remember(playlistId) { mutableStateOf<Set<String>?>(null) }
     var moveDialogOpen by remember { mutableStateOf(false) }
-    val canMoveTracks = !playlist.isYouTubeOnly && playlist.mode != LOCAL_SONGS_MODE
+    val canMoveTracks = !playlist.isYouTubeOnly
     androidx.activity.compose.BackHandler(enabled = selectedKeys != null) { selectedKeys = null }
 
     val isLikedPlaylist = playlist.mode == LIKED_SONGS_MODE ||

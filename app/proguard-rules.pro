@@ -97,6 +97,3 @@
 # matched: the unobfuscated rawRelease build of the same code scans clean.
 -dontobfuscate
 
-# Keep Wear OS Data Layer listener and shared protocol models
--keep class com.olivewave.core.sync.** { *; }
--keep class * extends com.google.android.gms.wearable.WearableListenerService { <init>(...); }

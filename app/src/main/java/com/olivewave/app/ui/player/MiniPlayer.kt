@@ -462,8 +462,7 @@ internal fun MiniPlayer(
     @Suppress("NAME_SHADOWING")
     val onPrevious: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onPrevious() }
     @Suppress("NAME_SHADOWING")
-    val uiHapticsEnabled = LocalUiHapticsEnabled.current
-    val onExpand: () -> Unit = { if (uiHapticsEnabled) miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onExpand() }
+    val onExpand: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.ContextClick); onExpand() }
     @Suppress("NAME_SHADOWING")
     val onClose: () -> Unit = { miniHaptic.performHapticFeedback(HapticFeedbackType.GestureEnd); onClose() }
     val latestOnExpand by rememberUpdatedState(onExpand)

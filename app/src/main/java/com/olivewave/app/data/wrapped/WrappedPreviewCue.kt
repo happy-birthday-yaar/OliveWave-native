@@ -1,14 +1,11 @@
 package com.olivewave.app.data.wrapped
 
-import com.olivewave.app.data.generate.LocalAudioFormats
-import com.olivewave.app.data.localmusic.LocalMusicLibrary
 import com.olivewave.app.data.lyrics.LyricLine
 import com.olivewave.app.data.lyrics.LyricsRepository
 import com.olivewave.app.data.lyrics.LyricsSanitizer
 import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.playback.automix.analysis.AcousticSignature
 import com.olivewave.app.playback.automix.analysis.AcousticSignatureExtractor
-import dagger.Lazy
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -18,7 +15,6 @@ import kotlinx.coroutines.withContext
 class WrappedPreviewCue @Inject constructor(
     private val analyzer: AcousticSignatureExtractor,
     private val lyrics: LyricsRepository,
-    private val localLibrary: Lazy<LocalMusicLibrary>,
 ) {
     suspend fun startMs(
         track: PlayableTrack,
@@ -26,14 +22,11 @@ class WrappedPreviewCue @Inject constructor(
         analysisKeys: Sequence<String>,
     ): Long = withContext(Dispatchers.IO) {
         val signature = analysisKeys.firstNotNullOfOrNull(analyzer::signature)
-        val localUrl = LocalAudioFormats.importedPathOrNull(track.playbackUrl)
         val lines = try {
             lyrics.storedSyncedLines(
                 title = track.title,
                 artist = track.artist,
                 videoId = track.videoId,
-                localLrcPath = localUrl?.let { localLibrary.get().lrcUriFor(it) },
-                localAudioUrl = localUrl,
             )
         } catch (_: Exception) {
             currentCoroutineContext().ensureActive()

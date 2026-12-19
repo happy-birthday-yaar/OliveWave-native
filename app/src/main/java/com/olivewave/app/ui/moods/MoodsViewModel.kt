@@ -47,7 +47,5 @@ internal class MoodsViewModel @Inject constructor(
         }
     }
 
-    fun openAll() = navigator.navigateTo(MoodsRoutes.GROUPS)
-
     fun openTile(tile: MoodTile) = navigator.navigateTo(MoodsRoutes.category(tile))
 }

@@ -253,7 +253,7 @@ private fun PlaylistContent(
                     fallbackIcon = if (playlist.id == "yt_liked") Icons.Rounded.Favorite else Icons.Rounded.MusicNote,
                     modifier = Modifier
                         .size(196.dp)
-                        .clip(RoundedCornerShape(26.dp)),
+                        .clip(RoundedCornerShape(24.dp)),
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -405,7 +405,7 @@ private fun PlaylistContent(
                         fallbackIcon = Icons.Rounded.MusicNote,
                         modifier = Modifier
                             .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp)),
+                            .clip(RoundedCornerShape(10.dp)),
                     )
                 },
                 trailing = {

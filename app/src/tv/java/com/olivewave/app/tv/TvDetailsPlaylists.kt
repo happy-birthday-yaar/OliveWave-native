@@ -2,8 +2,6 @@
 
 package com.olivewave.app.tv
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,13 +22,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.generate.GeneratedTrack
-import com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
 import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.feed.FeedPlaylistDetailUiState
 import com.olivewave.app.ui.feed.FeedPlaylistDetailViewModel
 import com.olivewave.app.ui.player.LocalMusicPlayer
-import com.olivewave.app.ui.playlist.LocalSongsViewModel
 import com.olivewave.app.ui.playlist.PlaylistViewModel
 
 @Composable
@@ -43,10 +39,6 @@ fun TvPlaylistDetailScreen(playlistId: Long, onNavigate: (String) -> Unit, viewM
     val playlist = state.detailPlaylist?.takeIf { it.id == playlistId } ?: state.playlists.firstOrNull { it.id == playlistId }
     if (playlist == null) {
         TvMessage(if (state.isDetailLoading) "Loading playlist…" else "Playlist unavailable.") { viewModel.loadDetail(playlistId) }
-        return
-    }
-    if (playlist.mode == LOCAL_SONGS_MODE) {
-        TvLocalMusicScreen(onNavigate, library = viewModel)
         return
     }
     fun play(index: Int, shuffled: Boolean = false) {
@@ -99,35 +91,6 @@ fun TvPlaylistDetailScreen(playlistId: Long, onNavigate: (String) -> Unit, viewM
             },
             confirmButton = { TvButton("Close", dismiss) },
         )
-    }
-}
-
-@Composable
-internal fun TvLocalFoldersPanel(viewModel: LocalSongsViewModel = hiltViewModel()) {
-    val folders by viewModel.folders.collectAsStateWithLifecycle()
-    val importState by viewModel.importState.collectAsStateWithLifecycle()
-    var error by remember { mutableStateOf<String?>(null) }
-    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) viewModel.addFolder(uri)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TvHeading("Device music")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { TvButton("Add folder", {
-                try { folderPicker.launch(null) } catch (_: android.content.ActivityNotFoundException) {
-                    error = "This TV has no file picker. Install a compatible document provider to select USB or device music."
-                }
-            }) }
-            item { TvButton("Rescan folders", viewModel::rescan) }
-        }
-        folders.forEach { folder ->
-            TvTrackRow(viewModel.label(folder), "Imported folder", null, { viewModel.rescan() }, trailing = {
-                TvButton("Forget", { viewModel.forget(folder) })
-            })
-        }
-        if (importState is com.olivewave.app.data.localmusic.LocalMusicLibrary.ImportState.Scanning ||
-            importState is com.olivewave.app.data.localmusic.LocalMusicLibrary.ImportState.Copying) TvMessage("Importing device music…")
-        error?.let { TvMessage(it) }
     }
 }
 

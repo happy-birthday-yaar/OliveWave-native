@@ -83,17 +83,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.ui.layout.onSizeChanged
 import com.olivewave.app.ui.theme.liquidGlassSource
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import kotlinx.coroutines.delay
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -148,7 +137,6 @@ import coil.compose.AsyncImage
 import com.olivewave.app.data.feed.FeedAlbum
 import com.olivewave.app.data.feed.FeedArtist
 import com.olivewave.app.data.feed.FeedQuickTile
-import com.olivewave.app.data.feed.FeedSpotlight
 import com.olivewave.app.util.ArtistHelper
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.local.HomeSection
@@ -166,7 +154,6 @@ import com.olivewave.app.ui.common.ExpressiveAddToQueueButton
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.ExpressiveShuffleButton
 import com.olivewave.app.ui.common.HeaderActionIcon
-import com.olivewave.app.ui.common.LocalAmbientAnimationsActive
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMiniTrayData
 import com.olivewave.app.ui.common.TrackMiniTraySheet
@@ -425,243 +412,12 @@ internal fun PodcastGuestEmptyState(
         actions = {
             Button(
                 onClick = onLoginClick,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(100.dp),
             ) {
                 Text("Log in to YouTube Music")
             }
         },
     )
-}
-
-private const val SPOTLIGHT_AUTO_ADVANCE_MS = 5_000L
-
-/** Pages through [items]; auto-slides every 5s unless touched, hidden, backgrounded or animations are off. */
-@Composable
-internal fun SpotlightPager(items: List<FeedSpotlight>, card: @Composable (FeedSpotlight) -> Unit) {
-    if (items.size < 2) {
-        items.firstOrNull()?.let {
-            Box(Modifier.padding(horizontal = 16.dp)) { card(it) }
-        }
-        return
-    }
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    // Endless pager so the last card slides forward into the first one.
-    val start = Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2) % items.size
-    val pagerState = rememberPagerState(initialPage = start) { Int.MAX_VALUE }
-    val dragged by pagerState.interactionSource.collectIsDraggedAsState()
-    var touching by remember { mutableStateOf(false) }
-    var resumed by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, _ ->
-            resumed = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    val reduceMotion = remember {
-        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-    val active = resumed && LocalAmbientAnimationsActive.current && !dragged && !touching && !reduceMotion
-    // Off-screen cards leave the lazy list, which cancels this effect. Keyed on the settled page
-    // so a manual swipe restarts the 5s timer.
-    LaunchedEffect(active, pagerState.settledPage) {
-        if (!active) return@LaunchedEffect
-        delay(SPOTLIGHT_AUTO_ADVANCE_MS)
-        pagerState.animateScrollToPage(pagerState.settledPage + 1, animationSpec = tween(600))
-    }
-    HorizontalPager(
-        state = pagerState,
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        pageSpacing = 8.dp,
-        modifier = Modifier.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    touching = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
-                }
-            }
-        },
-    ) { page -> card(items[page % items.size]) }
-}
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-internal fun SpotlightHeroCard(
-    spotlight: FeedSpotlight,
-    onPlayRadio: () -> Unit,
-    onOpenArtist: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
-) {
-    val primaryArtistName = remember(spotlight.artistName) { ArtistHelper.primaryArtist(spotlight.artistName) }
-    val container = MaterialTheme.colorScheme.surfaceContainer
-    val scrim = Brush.verticalGradient(
-        0f to container.copy(alpha = 0.25f),
-        0.5f to container.copy(alpha = 0.82f),
-        1f to container,
-    )
-    Surface(
-        shape = RoundedCornerShape(CardTokens.heroCornerRadius),
-        color = container,
-        modifier = Modifier
-            .fillMaxWidth()
-            .cardPressable(
-                onClick = onOpenArtist,
-                onLongClick = onLongClick,
-            ),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            if (!spotlight.artworkUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = spotlight.artworkUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    // Paint alpha, not Modifier.alpha: a layer alpha re-rendered the
-                    // full-width card offscreen on every frame Home was drawn.
-                    alpha = 0.30f,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
-            Box(Modifier.matchParentSize().background(scrim))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            "ARTIST SPOTLIGHT",
-                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                        ),
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(92.dp),
-                    ) {
-                        if (!spotlight.artworkUrl.isNullOrBlank()) {
-                            AsyncImage(
-                                model = spotlight.artworkUrl,
-                                contentDescription = stringResource(R.string.feed_open_artist_cd, primaryArtistName),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(
-                                    primaryArtistName.take(1).uppercase(),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                    }
-
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(
-                            primaryArtistName,
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontSize = 26.sp,
-                                lineHeight = 30.sp,
-                                letterSpacing = (-0.5).sp,
-                            ),
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(start = 2.dp),
-                        )
-                        spotlight.topTrackTitle?.takeIf(String::isNotBlank)?.let { title ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.MusicNote,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Text(
-                                    title,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(start = 2.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
-                        onClick = onPlayRadio,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f).height(44.dp),
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.feed_artist_radio), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    }
-                    Surface(
-                        onClick = onOpenArtist,
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8f),
-                        modifier = Modifier.weight(1f).height(44.dp),
-                    ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                "View artist",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

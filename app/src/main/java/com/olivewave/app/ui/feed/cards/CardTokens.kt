@@ -37,13 +37,13 @@ object CardTokens {
     val MAX_COVER_HEIGHT: Dp = 200.dp
 
     /** Soft corner radius for covers (Apple Music-like). */
-    val coverCornerRadius: Dp = 14.dp
+    val coverCornerRadius: Dp = 16.dp
 
-    /** Corner radius for editorial containers: heroes, spotlight, big feature cards. */
-    val heroCornerRadius: Dp = 28.dp
+    /** Corner radius for editorial containers: heroes and big feature cards. */
+    val heroCornerRadius: Dp = 24.dp
 
     /** Corner radius for grouped surfaces: community cards, shelf cards, menus. */
-    val groupCornerRadius: Dp = 20.dp
+    val groupCornerRadius: Dp = 16.dp
 
     /** Consistent horizontal gap between cards in a feed row (10-12dp). */
     val cardGap: Dp = 12.dp

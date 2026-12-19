@@ -354,8 +354,6 @@ class PlayerViewModel @Inject constructor(
     private val trackLikeController: com.olivewave.app.data.playlist.TrackLikeController,
     private val downloadManager: com.olivewave.app.data.download.TrackDownloadManager,
     private val routeNavigator: com.olivewave.app.ui.navigation.AppRouteNavigator,
-    private val localMusicLibrary: com.olivewave.app.data.localmusic.LocalMusicLibrary,
-    private val localOfflineRepository: com.olivewave.app.data.localmusic.LocalOfflineRepository,
 ) : ViewModel() {
     val navEvents = navigator.events
     val state = player.state
@@ -386,7 +384,6 @@ class PlayerViewModel @Inject constructor(
     }
     private val _customPlaylists = MutableStateFlow<List<SavedPlaylist>>(emptyList())
     val customPlaylists = _customPlaylists.asStateFlow()
-    val offlinePlaylists = localOfflineRepository.playlists
     private var customPlaylistsLoaded = false
     val likedTrackKeys = trackLikeController.likedTrackKeys
 
@@ -704,8 +701,7 @@ class PlayerViewModel @Inject constructor(
                     val resolvedLrc = withContext(Dispatchers.IO) {
                         val resolvedLocalUrl = com.olivewave.app.data.generate.LocalAudioFormats
                             .importedPathOrNull(track.playbackUrl)
-                        resolvedLocalUrl?.let { localMusicLibrary.lrcUriFor(it) }
-                            ?: resolvedLocalUrl?.let(com.olivewave.app.data.generate.LocalAudioFormats::lrcPathFor)
+                        resolvedLocalUrl?.let(com.olivewave.app.data.generate.LocalAudioFormats::lrcPathFor)
                     }
                     lyricsRepository.getLyrics(
                         title = track.title,
@@ -1010,34 +1006,6 @@ class PlayerViewModel @Inject constructor(
         }.onFailure { android.util.Log.w("PlayerViewModel", "Couldn't remove moved song from ${move.playlistId}", it) }
             .getOrDefault(false)
         if (!removed) _toastMessage.emit("Couldn't remove it from ${move.title}")
-    }
-
-    fun addToOfflinePlaylists(playlistIds: Set<String>, track: PlayableTrack) {
-        val url = track.playbackUrl?.takeIf { it.isNotBlank() } ?: return
-        if (playlistIds.isEmpty()) return
-        viewModelScope.launch {
-            runCatching {
-                var added = false
-                playlistIds.forEach { playlistId ->
-                    if (localOfflineRepository.addTracksToPlaylist(playlistId, listOf(url)) > 0) {
-                        added = true
-                    }
-                }
-                _toastMessage.emit(if (added) "Added to offline playlist" else "Already in offline playlist")
-            }
-        }
-    }
-
-    fun createOfflinePlaylistAndAdd(title: String, track: PlayableTrack) {
-        val clean = title.trim()
-        val url = track.playbackUrl?.takeIf { it.isNotBlank() } ?: return
-        if (clean.isBlank()) return
-        viewModelScope.launch {
-            runCatching {
-                localOfflineRepository.createPlaylist(clean, listOf(url))
-                _toastMessage.emit("Added to offline playlist")
-            }
-        }
     }
 
     fun toggleLiked(track: PlayableTrack) {

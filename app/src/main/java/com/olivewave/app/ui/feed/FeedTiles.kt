@@ -3,7 +3,6 @@ package com.olivewave.app.ui.feed
 import androidx.activity.compose.BackHandler
 import com.olivewave.app.playback.toPlayableTrack
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,10 +53,8 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Mic
 import com.olivewave.app.data.music.toYouTubeMusicTrack
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -67,8 +64,6 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,13 +111,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import com.olivewave.app.R
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -138,11 +131,9 @@ import com.olivewave.app.ui.feed.cards.rememberSquareCardWidth
 import com.olivewave.app.ui.feed.cards.rememberWideCardWidth
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.olivewave.app.data.feed.FeedAlbum
 import com.olivewave.app.data.feed.FeedArtist
 import com.olivewave.app.data.feed.FeedQuickTile
-import com.olivewave.app.data.feed.FeedSpotlight
 import com.olivewave.app.util.ArtistHelper
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.local.HomeSection
@@ -203,231 +194,44 @@ internal fun ExpressiveGreetingHeader(
     formattedDate: String,
     modifier: Modifier = Modifier,
 ) {
+    val glow = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .drawBehind {
+                // A single soft lime wash from the top edge: depth without a card.
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(glow.copy(alpha = 0.16f), Color.Transparent),
+                        center = Offset(size.width * 0.88f, 0f),
+                        radius = size.width.coerceAtLeast(size.height) * 0.95f,
+                    ),
+                )
+            }
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (formattedDate.isNotBlank()) {
             Text(
                 text = formattedDate.uppercase(),
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontSize = 11.sp,
-                    letterSpacing = 1.6.sp,
+                    letterSpacing = 2.sp,
                 ),
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
             )
         }
         Text(
             text = greeting,
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 34.sp,
-                lineHeight = 40.sp,
-                letterSpacing = (-1.0).sp,
+            style = MaterialTheme.typography.displaySmall.copy(
+                fontSize = 40.sp,
+                lineHeight = 44.sp,
+                letterSpacing = (-1.6).sp,
             ),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Black,
             color = MaterialTheme.colorScheme.onSurface,
         )
-    }
-}
-
-@Composable
-internal fun InfiniteRadioLoadingSkeleton() {
-    val pulse = rememberSkeletonPulse()
-    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            .height(264.dp)
-            .skeletonTone(pulse, RoundedCornerShape(CardTokens.heroCornerRadius)),
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box(Modifier.size(96.dp, 24.dp).skeletonTone(pulse, CircleShape, placeholderColor))
-            Box(Modifier.size(180.dp, 26.dp).skeletonTone(pulse, RoundedCornerShape(6.dp), placeholderColor))
-            Box(Modifier.size(224.dp, 14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
-            Box(Modifier.size(112.dp, 44.dp).skeletonTone(pulse, CircleShape, placeholderColor))
-        }
-    }
-}
-
-@Composable
-internal fun QuickTilesLoadingSkeleton() {
-    val pulse = rememberSkeletonPulse()
-    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        userScrollEnabled = false,
-    ) {
-        items(4) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
-                modifier = Modifier.width(148.dp),
-            ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), placeholderColor))
-                    Column(
-                        Modifier.fillMaxWidth().padding(top = 10.dp, start = 2.dp, end = 2.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Box(Modifier.width(88.dp).height(16.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
-                        Box(Modifier.width(60.dp).height(13.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun InfiniteRadioHero(
-    quickPicks: List<YouTubeMusicTrack>,
-    onPlay: () -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    val heroArt = quickPicks.firstOrNull { !it.artworkUrl.isNullOrBlank() }?.artworkUrl
-    val shape = RoundedCornerShape(CardTokens.heroCornerRadius)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            .height(264.dp)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                ),
-            ),
-    ) {
-        if (!heroArt.isNullOrBlank()) {
-            AsyncImage(
-                model = heroArt,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Icon(
-                Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 12.dp)
-                    .size(150.dp),
-            )
-        }
-        // Two scrims: a short top one keeps the eyebrow pill readable, a long
-        // bottom one carries the overlaid title over any artwork.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.28f),
-                        0.35f to Color.Transparent,
-                    ),
-                ),
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.42f to Color.Transparent,
-                        0.72f to Color.Black.copy(alpha = 0.45f),
-                        1f to Color.Black.copy(alpha = 0.84f),
-                    ),
-                ),
-        )
-
-        Surface(
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.16f),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(18.dp),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Icon(
-                    Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(12.dp),
-                )
-                Text(
-                    "MADE FOR YOU",
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = "Infinite Radio",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = 30.sp,
-                    lineHeight = 34.sp,
-                    letterSpacing = (-0.6).sp,
-                ),
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = "An endless station shaped by your listening",
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                color = Color.White.copy(alpha = 0.78f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(6.dp))
-            Button(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    onPlay()
-                },
-                enabled = quickPicks.isNotEmpty(),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
-                modifier = Modifier.height(46.dp),
-            ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.feed_play_cd), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            }
-        }
     }
 }
 
@@ -460,11 +264,7 @@ internal fun TasteStrip(
                         onTagClick(tag)
                     },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
-                    border = androidx.compose.foundation.BorderStroke(
-                        0.5.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                    ),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
                     modifier = Modifier,
                 ) {
                     Row(
@@ -509,43 +309,36 @@ internal fun PinnedChipsBar(
     if (chips.isEmpty()) return
     val haptics = LocalHapticFeedback.current
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = androidx.compose.ui.graphics.Color.Transparent,
+    LazyRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // 1. (All) button chip at index 0
-            item(key = "chip_all") {
-                FeedChip(
-                    label = "All",
-                    selected = selectedChip == null,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onChipClick(null)
-                    },
-                )
-            }
+        // 1. (All) button chip at index 0
+        item(key = "chip_all") {
+            FeedChip(
+                label = "All",
+                selected = selectedChip == null,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onChipClick(null)
+                },
+            )
+        }
 
-            // 2. The mood / activity chips
-            items(chips, key = { it.title }, contentType = { "filter_chip" }) { chip ->
-                FeedChip(
-                    label = chip.title,
-                    selected = selectedChip == chip || selectedChip?.title.equals(chip.title, ignoreCase = true),
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onChipClick(chip)
-                    },
-                )
-            }
+        // 2. The mood / activity chips
+        items(chips, key = { it.title }, contentType = { "filter_chip" }) { chip ->
+            FeedChip(
+                label = chip.title,
+                selected = selectedChip == chip || selectedChip?.title.equals(chip.title, ignoreCase = true),
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onChipClick(chip)
+                },
+            )
         }
     }
 }
@@ -558,7 +351,7 @@ private fun FeedChip(
 ) {
     val background by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.45f),
         label = "chipBg",
     )
     val textColor by androidx.compose.animation.animateColorAsState(
@@ -570,10 +363,6 @@ private fun FeedChip(
         onClick = onClick,
         shape = CircleShape,
         color = background,
-        border = if (selected) null else androidx.compose.foundation.BorderStroke(
-            0.5.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
         modifier = Modifier.height(40.dp),
     ) {
         Box(
@@ -609,13 +398,14 @@ internal fun QuickTilesGrid(
             snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
         ),
     ) {
-        items(
+        itemsIndexed(
             items = tiles,
-            key = { "tile_${it.title}_${it.collection}" },
-            contentType = { "quick_tile" },
-        ) { tile ->
+            key = { _, tile -> "tile_${tile.title}_${tile.collection}" },
+            contentType = { _, _ -> "quick_tile" },
+        ) { index, tile ->
             QuickTileCard(
                 tile = tile,
+                modifier = Modifier.staggeredEntrance(index),
                 onClick = { onTileClick(tile) },
             )
         }
@@ -623,162 +413,129 @@ internal fun QuickTilesGrid(
 }
 
 @Composable
+internal fun QuickTilesLoadingSkeleton() {
+    val pulse = rememberSkeletonPulse()
+    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        userScrollEnabled = false,
+    ) {
+        items(3) {
+            Column(Modifier.width(152.dp)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), placeholderColor))
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.width(96.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.width(64.dp).height(11.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+            }
+        }
+    }
+}
+
+/**
+ * Artwork-first quick tile (Apple Music shelf feel): no container box, the
+ * artwork is the tile and the two text lines sit quietly under it.
+ */
+@Composable
 internal fun QuickTileCard(
     tile: FeedQuickTile,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val tileShape = RoundedCornerShape(20.dp)
-
-    // Per-type vibrant gradient pairs for the artwork/icon box matching modern expressive designs
     val isYtLikedTile = tile.collection == "yt_liked" || tile.playlistId == "yt_liked"
     val isLocalLikedTile = tile.isLiked && !isYtLikedTile
     val isLikedTile = isYtLikedTile || isLocalLikedTile
     val isMixTile = tile.collection == "mix" || tile.collection == "discover_mix" || tile.title.contains("Discover Mix", ignoreCase = true)
     val isMyMixTile = tile.collection == "my_mix" || tile.title.equals("My Mix", ignoreCase = true)
     val isDiscoverTile = tile.collection == "radio" || tile.title.equals("Discover", ignoreCase = true)
-    val isNewReleasesTile = tile.collection == "new_releases"
 
-    val iconGradient = when {
-        isLikedTile -> Brush.linearGradient(
-            colors = listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary),
-        )
-        isMixTile -> Brush.linearGradient(
-            colors = listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary),
-        )
-        isMyMixTile -> Brush.linearGradient(
-            colors = listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-        )
-        isDiscoverTile -> Brush.linearGradient(
-            colors = listOf(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary),
-        )
-        isNewReleasesTile -> Brush.linearGradient(
-            colors = listOf(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error),
-        )
-        else -> Brush.linearGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.primaryContainer,
-                MaterialTheme.colorScheme.surfaceContainerHighest,
-            ),
-        )
+    val accent = when {
+        isLikedTile -> MaterialTheme.colorScheme.primary
+        isMixTile -> MaterialTheme.colorScheme.secondary
+        isDiscoverTile -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val tileShape = RoundedCornerShape(16.dp)
 
-    Surface(
-        shape = tileShape,
-        color = when {
-            isLikedTile -> MaterialTheme.colorScheme.primaryContainer
-            isMixTile -> MaterialTheme.colorScheme.secondaryContainer
-            isMyMixTile -> MaterialTheme.colorScheme.surfaceVariant
-            isDiscoverTile -> MaterialTheme.colorScheme.tertiaryContainer
-            isNewReleasesTile -> MaterialTheme.colorScheme.errorContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)
-        },
-        border = androidx.compose.foundation.BorderStroke(
-            0.5.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        ),
+    Column(
         modifier = modifier
-            .width(148.dp)
+            .width(152.dp)
             .cardPressable(onClick = onClick),
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(iconGradient),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isYtLikedTile) {
-                    Icon(
-                        Icons.Rounded.ThumbUp,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else if (isLocalLikedTile) {
-                    Icon(
-                        Icons.Rounded.Favorite,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else if (isMixTile) {
-                    Icon(
-                        Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else if (isMyMixTile) {
-                    Icon(
-                        Icons.Rounded.AllInclusive,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else if (isDiscoverTile) {
-                    Icon(
-                        Icons.Rounded.Explore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else if (isNewReleasesTile) {
-                    Icon(
-                        Icons.Rounded.NewReleases,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(40.dp),
-                    )
-                } else {
-                    ArtworkImage(
-                        name = tile.title,
-                        artist = tile.subtitle ?: "",
-                        embeddedUrl = tile.artworkUrl,
-                        fallbackIcon = Icons.Rounded.Album,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp, start = 2.dp, end = 2.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = tile.title,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 14.sp,
-                        lineHeight = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                val finalSubtitle = if (isNewReleasesTile) "Fresh drops" else tile.subtitle ?: if (tile.actionVideoId != null) "Track" else "Playlist"
-                if (finalSubtitle.isNotEmpty()) {
-                    Text(
-                        text = finalSubtitle,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.5.sp,
-                            lineHeight = 14.sp,
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(tileShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                            MaterialTheme.colorScheme.surfaceContainer,
                         ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                    ),
+                )
+                .drawBehind {
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(accent.copy(alpha = 0.22f), Color.Transparent),
+                            center = Offset(size.width * 0.8f, size.height * 0.15f),
+                            radius = size.minDimension,
+                        ),
                     )
-                }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                isYtLikedTile -> Icon(Icons.Rounded.ThumbUp, null, tint = accent, modifier = Modifier.size(38.dp))
+                isLocalLikedTile -> Icon(Icons.Rounded.Favorite, null, tint = accent, modifier = Modifier.size(38.dp))
+                isMixTile -> Icon(Icons.Rounded.AutoAwesome, null, tint = accent, modifier = Modifier.size(38.dp))
+                isMyMixTile -> Icon(Icons.Rounded.AllInclusive, null, tint = accent, modifier = Modifier.size(38.dp))
+                isDiscoverTile -> Icon(Icons.Rounded.Explore, null, tint = accent, modifier = Modifier.size(38.dp))
+                else -> ArtworkImage(
+                    name = tile.title,
+                    artist = tile.subtitle ?: "",
+                    embeddedUrl = tile.artworkUrl,
+                    fallbackIcon = Icons.Rounded.Album,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
+            Box(
+                Modifier.matchParentSize().border(
+                    0.5.dp,
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                    tileShape,
+                ),
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = tile.title,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.1).sp,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        val finalSubtitle = tile.subtitle ?: if (tile.actionVideoId != null) "Track" else "Playlist"
+        if (finalSubtitle.isNotEmpty()) {
+            Text(
+                text = finalSubtitle,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                modifier = Modifier.padding(top = 1.dp),
+            )
         }
     }
 }

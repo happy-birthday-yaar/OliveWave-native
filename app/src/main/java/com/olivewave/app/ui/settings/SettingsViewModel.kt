@@ -134,43 +134,12 @@ class SettingsViewModel @Inject constructor(
     val playlistImportManager: com.olivewave.app.data.playlist.PlaylistImportManager,
     val innerTube: com.olivewave.app.data.music.InnerTubeMusicApi,
     val appUpdateManager: com.olivewave.app.data.update.AppUpdateManager,
-    private val phoneWearableBridge: dagger.Lazy<com.olivewave.app.sync.PhoneWearableBridge>,
     private val spotifyPreferences: com.olivewave.app.data.spotify.SpotifyPreferences,
     private val autoMixPreferences: com.olivewave.app.playback.automix.api.AutoMixPreferences,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     private val appContext: android.content.Context get() = context
-
-    val connectedWatches get() = phoneWearableBridge.get().connectedWatches
-    val watchSyncedPlaylistIds by lazy {
-        settingsPreferences.watchSyncedPlaylistIds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
-    }
-    val watchSyncedPlaylistIdsSelection by lazy {
-        settingsPreferences.watchSyncedPlaylistIdsSelection.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    }
-    private val _availableWatchPlaylists = MutableStateFlow<List<com.olivewave.core.sync.WearPlaylistItem>>(emptyList())
-    val availableWatchPlaylists = _availableWatchPlaylists.asStateFlow()
-
-    fun setAllWatchPlaylistsSynced(ids: Set<String>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
-            settingsPreferences.setWatchSyncedPlaylistIds(ids)
-            phoneWearableBridge.get().pushSyncedPlaylistsToWatch()
-            showToast("Watch playlist selection saved")
-        }
-    }
-
-    fun refreshWatches() {
-        viewModelScope.launch {
-            try {
-                phoneWearableBridge.get().refreshConnectedWatches()
-                _availableWatchPlaylists.value = phoneWearableBridge.get().getAvailableWatchPlaylists()
-            } catch (error: Exception) {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                showToast("Could not refresh watch playlists")
-            }
-        }
-    }
 
     val authState: StateFlow<com.olivewave.app.data.model.AuthState> = authRepository.authState
     val updateInfo = appUpdateManager.updateInfo
@@ -683,7 +652,6 @@ class SettingsViewModel @Inject constructor(
     fun setAmoled(enabled: Boolean) = launchSettingsAction("update AMOLED mode") { themeRepository.setAmoled(enabled) }
     fun setLegacyColors(enabled: Boolean) = launchSettingsAction("update legacy colors") { themeRepository.setLegacyColors(enabled) }
     fun setLiquidGlass(enabled: Boolean) = launchSettingsAction("update Liquid Glass") { themeRepository.setLiquidGlass(enabled) }
-    fun setMd3NavBar(enabled: Boolean) = launchSettingsAction("update MD3 Navigation Bar") { themeRepository.setMd3NavBar(enabled) }
     fun setHideNavTabs(enabled: Boolean) = launchSettingsAction("update Hide Navigation Tabs") { themeRepository.setHideNavTabs(enabled) }
     fun setUiHaptics(enabled: Boolean) = launchSettingsAction("update Haptic Feedback") { themeRepository.setUiHaptics(enabled) }
     fun setAccentMode(mode: AccentMode) = launchSettingsAction("update accent mode") { themeRepository.setMode(mode) }
@@ -699,7 +667,6 @@ class SettingsViewModel @Inject constructor(
     fun setUseBoldFont(enabled: Boolean) = launchSettingsAction("update font weight") { settingsPreferences.setUseBoldFont(enabled) }
     fun setCollapsingNavBar(enabled: Boolean) = launchSettingsAction("update nav bar collapse") { settingsPreferences.setCollapsingNavBar(enabled) }
 
-    fun setUiHapticsEnabled(enabled: Boolean) = launchSettingsAction("update ui haptics") { settingsPreferences.setUiHapticsEnabled(enabled) }
     fun setLegacyTrackMenu(enabled: Boolean) = launchSettingsAction("update classic song menu") { settingsPreferences.setLegacyTrackMenu(enabled) }
     fun setMenuBlur(enabled: Boolean) = launchSettingsAction("update menu blur") { settingsPreferences.setMenuBlur(enabled) }
     fun setPreferLosslessStreaming(enabled: Boolean) = launchSettingsAction("update streaming preference") { settingsPreferences.setPreferLosslessStreaming(enabled) }

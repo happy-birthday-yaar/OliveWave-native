@@ -16,15 +16,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.generate.LocalAudioFormats
 import com.olivewave.app.data.generate.youtubeVideoIdOrNull
-import com.olivewave.app.data.playlist.PlaylistRepository
 import com.olivewave.app.data.wrapped.WrappedPreviewCue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -40,7 +37,6 @@ import kotlin.math.sqrt
 class WrappedSoundtrack @Inject constructor(
     private val music: MusicPlayer,
     private val cue: WrappedPreviewCue,
-    playlists: PlaylistRepository,
 ) {
     private class Deck(track: PlayableTrack) {
         val key = track.mediaIdKey()
@@ -59,14 +55,6 @@ class WrappedSoundtrack @Inject constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val audio = music.appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    private val localSongs = scope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
-        try {
-            playlists.getLocalSongs()?.tracks.orEmpty().associateBy { it.key }
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            emptyMap()
-        }
-    }
     private val decks = mutableMapOf<String, Deck>()
     private var current: PlayableTrack? = null
     private var next: PlayableTrack? = null
@@ -200,7 +188,7 @@ class WrappedSoundtrack @Inject constructor(
         }
         val videoId = saved.youtubeVideoIdOrNull()
         if (videoId != null) return track.copy(videoId = videoId)
-        return localSongs.await()[saved.key]?.toPlayableTrack() ?: track.copy(videoId = null)
+        return track.copy(videoId = null)
     }
 
     private fun fade(deck: Deck, play: Boolean) {

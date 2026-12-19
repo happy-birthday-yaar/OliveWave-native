@@ -55,6 +55,49 @@ enum class AppIcon(
         backgroundRes = R.color.ic_launcher_background_black,
         foregroundRes = R.color.splash_logo_foreground_black,
         splashThemeRes = R.style.Theme_OliveWave_Splash_Black,
+    ),
+
+    // Labels reuse the closest existing colorway strings until dedicated
+    // app_icon_olive_mono / _outline / _lime_dark / _cream_olive strings exist.
+    OLIVE_MONO(
+        id = "olive_mono",
+        titleRes = R.string.app_icon_black,
+        subtitleRes = R.string.app_icon_black_sub,
+        componentName = "com.olivewave.app.MainActivityOliveMono",
+        logoRes = R.drawable.ic_app_icon_olive_mono,
+        backgroundRes = R.color.ic_launcher_background_olivewave,
+        foregroundRes = R.color.splash_logo_foreground,
+        splashThemeRes = R.style.Theme_OliveWave_Splash,
+    ),
+    OLIVE_OUTLINE(
+        id = "olive_outline",
+        titleRes = R.string.app_icon_default,
+        subtitleRes = R.string.app_icon_default_sub,
+        componentName = "com.olivewave.app.MainActivityOliveOutline",
+        logoRes = R.drawable.ic_app_icon_olive_outline,
+        backgroundRes = R.color.ic_launcher_background,
+        foregroundRes = R.color.ic_launcher_background_olivewave,
+        splashThemeRes = R.style.Theme_OliveWave_Splash,
+    ),
+    LIME_DARK(
+        id = "lime_dark",
+        titleRes = R.string.app_icon_black,
+        subtitleRes = R.string.app_icon_black_sub,
+        componentName = "com.olivewave.app.MainActivityLimeDark",
+        logoRes = R.drawable.ic_app_icon_lime_dark,
+        backgroundRes = R.color.ic_launcher_background_olivewave,
+        foregroundRes = R.color.splash_logo_foreground,
+        splashThemeRes = R.style.Theme_OliveWave_Splash,
+    ),
+    CREAM_OLIVE(
+        id = "cream_olive",
+        titleRes = R.string.app_icon_desktop,
+        subtitleRes = R.string.app_icon_desktop_sub,
+        componentName = "com.olivewave.app.MainActivityCreamOlive",
+        logoRes = R.drawable.ic_app_icon_cream_olive,
+        backgroundRes = R.color.splash_logo_foreground_desktop,
+        foregroundRes = R.color.ic_launcher_background_white,
+        splashThemeRes = R.style.Theme_OliveWave_Splash,
     );
 
     companion object {

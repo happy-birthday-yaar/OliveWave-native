@@ -2,18 +2,31 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- OliveWave mark for widget art placeholders, from
+         assets/olivewave_logo.svg. -->
     <path
         android:fillColor="@color/wave_widget_muted"
-        android:pathData="M12.92,36.47 A5.99,5.99 0 0 1 24.89,36.47 L24.89,78.39 A5.99,5.99 0 0 1 12.92,78.39 Z" />
+        android:pathData="M159,230 A13,13 0 0 1 172,243 L172,297 A13,13 0 0 1 159,310 A13,13 0 0 1 146,297 L146,243 A13,13 0 0 1 159,230 Z" />
     <path
         android:fillColor="@color/wave_widget_muted"
-        android:pathData="M36.86,16.58 A6.14,6.14 0 0 1 49.15,16.58 L49.15,92.58 A6.14,6.14 0 0 1 36.86,92.58 Z" />
+        android:pathData="M201,196 A13,13 0 0 1 214,209 L214,331 A13,13 0 0 1 201,344 A13,13 0 0 1 188,331 L188,209 A13,13 0 0 1 201,196 Z" />
     <path
         android:fillColor="@color/wave_widget_muted"
-        android:pathData="M60.54,23.12 A6.25,6.25 0 0 1 73.04,23.12 L73.04,84.82 A6.25,6.25 0 0 1 60.54,84.82 Z" />
+        android:pathData="M243,158 A13,13 0 0 1 256,171 L256,369 A13,13 0 0 1 243,382 A13,13 0 0 1 230,369 L230,171 A13,13 0 0 1 243,158 Z" />
     <path
         android:fillColor="@color/wave_widget_muted"
-        android:pathData="M80.74,33.72 A6.72,6.72 0 0 1 94.18,33.72 L94.18,74.17 A6.72,6.72 0 0 1 80.74,74.17 Z" />
+        android:pathData="M285,196 A13,13 0 0 1 298,209 L298,331 A13,13 0 0 1 285,344 A13,13 0 0 1 272,331 L272,209 A13,13 0 0 1 285,196 Z" />
+    <group
+        android:pivotX="356"
+        android:pivotY="250"
+        android:rotation="24">
+        <path
+            android:fillColor="@color/wave_widget_muted"
+            android:pathData="M326,250 a30,42 0 1 0 60,0 a30,42 0 1 0 -60,0 Z" />
+    </group>
+    <path
+        android:fillColor="@color/wave_widget_muted"
+        android:pathData="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" />
 </vector>

@@ -144,7 +144,6 @@ import coil.compose.AsyncImage
 import com.olivewave.app.data.feed.FeedAlbum
 import com.olivewave.app.data.feed.FeedArtist
 import com.olivewave.app.data.feed.FeedQuickTile
-import com.olivewave.app.data.feed.FeedSpotlight
 import com.olivewave.app.util.ArtistHelper
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.local.HomeSection
@@ -220,29 +219,26 @@ internal fun FeedLoadingSkeleton() {
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .height(264.dp)
-                    .skeletonTone(pulse, RoundedCornerShape(CardTokens.heroCornerRadius)),
-            )
-        }
-        item {
+            // Greeting masthead: eyebrow line then the oversized greeting.
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                repeat(2) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        repeat(2) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(72.dp)
-                                    .skeletonTone(pulse, RoundedCornerShape(20.dp), skeletonBase),
-                            )
-                        }
+                Box(Modifier.width(104.dp).height(12.dp).skeletonTone(pulse, RoundedCornerShape(4.dp)))
+                Box(Modifier.width(220.dp).height(38.dp).skeletonTone(pulse, RoundedCornerShape(10.dp)))
+            }
+        }
+        item {
+            // Quick tiles: artwork square with one quiet text line.
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                userScrollEnabled = false,
+            ) {
+                items(3) {
+                    Column(Modifier.width(152.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), skeletonBase))
+                        Box(Modifier.width(96.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp)))
                     }
                 }
             }
@@ -254,7 +250,7 @@ internal fun FeedLoadingSkeleton() {
                         .padding(horizontal = 18.dp)
                         .width((150 + row * 30).dp)
                         .height(22.dp)
-                        .skeletonTone(pulse, RoundedCornerShape(8.dp)),
+                        .skeletonTone(pulse, RoundedCornerShape(6.dp)),
                 )
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),

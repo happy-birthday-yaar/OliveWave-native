@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" width="1440" height="480" role="img" aria-label="OliveWave">
+  <rect width="1440" height="480" rx="32" fill="#0E120E"/>
+  <g transform="translate(112 96) scale(0.5625)">
+    <g fill="#C9FB00">
+      <rect x="146" y="230" width="26" height="80" rx="13"/>
+      <rect x="188" y="196" width="26" height="148" rx="13"/>
+      <rect x="230" y="158" width="26" height="224" rx="13"/>
+      <rect x="272" y="196" width="26" height="148" rx="13"/>
+    </g>
+    <ellipse cx="356" cy="250" rx="30" ry="42" fill="#F5F2EA" transform="rotate(24 356 250)"/>
+    <path d="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" fill="#9FD400"/>
+  </g>
+  <text x="440" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="112" font-weight="700" fill="#F5F2EA">Olive<tspan fill="#C9FB00">Wave</tspan></text>
+  <text x="444" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" letter-spacing="8" fill="#9FD400">ANDROID MUSIC PLAYER</text>
+</svg>

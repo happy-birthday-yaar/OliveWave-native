@@ -58,7 +58,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.Send
 import com.olivewave.app.R
-import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -119,7 +118,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
-import android.view.HapticFeedbackConstants
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.platform.LocalView
 import android.graphics.Bitmap
@@ -209,12 +207,6 @@ class MainShellViewModel @Inject constructor(
             settingsPreferences.setSuppressYouTubeLoginPrompt(suppress)
         }
     }
-
-    fun setDismissedJoinSupportPrompt(dismissed: Boolean = true) {
-        viewModelScope.launch {
-            settingsPreferences.setDismissedJoinSupportPrompt(dismissed)
-        }
-    }
 }
 
 internal enum class MainTab(val labelRes: Int) {
@@ -235,7 +227,6 @@ fun MainShell(
     onOpenFeedPlaylist: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit = {},
     onOpenGenerator: () -> Unit = {},
-    onOpenNewReleases: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
     onOpenPodcasts: () -> Unit = {},
     onOpenPodcastShow: (String) -> Unit = {},
@@ -287,7 +278,6 @@ fun MainShell(
     val ytConnection by mainShellViewModel.ytConnection.collectAsStateWithLifecycle()
     val settings by mainShellViewModel.settings.collectAsStateWithLifecycle(initialValue = null)
     var promptDismissedThisSession by rememberSaveable { mutableStateOf(false) }
-    var joinSupportDismissedThisSession by rememberSaveable { mutableStateOf(false) }
 
     val profileImageViewModel: com.olivewave.app.ui.home.ProfileImageViewModel = hiltViewModel()
     val customProfileImage by profileImageViewModel.image.collectAsStateWithLifecycle()
@@ -304,10 +294,8 @@ fun MainShell(
 
     val launching = launchBrandVisible()
     val currentSettings = settings
-    val shouldShowJoinSupport = false
 
     val shouldShowLoginPrompt = currentSettings != null &&
-        !shouldShowJoinSupport &&
         !ytConnection.isConnected &&
         currentSettings.enabledHttpAddons.isEmpty() &&
         !currentSettings.suppressYouTubeLoginPrompt &&
@@ -446,11 +434,9 @@ fun MainShell(
                             onOpenSettings = { showAccountMenu = true },
                             onOpenSearch = onOpenSearch,
                             onOpenDiscover = onOpenDiscover,
-                            onOpenGenres = onOpenGenres,
                             onOpenPlaylist = onOpenPlaylist,
                             onOpenFeedPlaylist = onOpenFeedPlaylist,
                             onOpenGenerator = onOpenGenerator,
-                            onOpenNewReleases = onOpenNewReleases,
                             onOpenDownloads = onOpenDownloads,
                             onOpenPodcasts = onOpenPodcasts,
                             onOpenPodcastShow = onOpenPodcastShow,
@@ -487,7 +473,7 @@ fun MainShell(
         val currentSelectedIndex by androidx.compose.runtime.rememberUpdatedState(selectedTabIndex)
         val navHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
         val currentOnSelect by androidx.compose.runtime.rememberUpdatedState { index: Int ->
-            if (settings?.uiHapticsEnabled != false) navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+            navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
             if (tabs[index] == MainTab.FEED) {
                 val wasOnDetail = onReturnToHome()
                 if (wasOnDetail) {
@@ -512,7 +498,7 @@ fun MainShell(
         // A scrub commits once on release. It must never use Feed's re-tap
         // refresh action, or enqueue a page animation at every crossed tab.
         fun selectLiquidTab(index: Int, refreshIfSelected: Boolean, animate: Boolean = false) {
-            if (settings?.uiHapticsEnabled != false) navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+            navHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
             val isFeed = tabs[index] == MainTab.FEED
             val returnedFromDetail = isFeed && onReturnToHome()
             val alreadySettled = selectedTabIndex == index &&
@@ -736,11 +722,6 @@ fun MainShell(
                     }
                 }
 
-                var castAvailable by remember(musicPlayer) { mutableStateOf(musicPlayer.isCastInitialized) }
-                LaunchedEffect(musicPlayer) {
-                    if (!castAvailable) castAvailable = musicPlayer.initializeCastAsync()
-                }
-                var routeButton by remember { mutableStateOf<androidx.mediarouter.app.MediaRouteButton?>(null) }
                 Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) {
                     ExpressiveGroupRow(
                         icon = Icons.Rounded.Settings,
@@ -766,37 +747,11 @@ fun MainShell(
                         icon = Icons.Rounded.Leaderboard,
                         title = textContext.getString(R.string.common_listening_stats),
                         subtitle = textContext.getString(R.string.profile_top_artists_tracks_recaps),
-                        position = GroupPosition.MIDDLE,
+                        position = GroupPosition.BOTTOM,
                         onClick = {
                             showAccountMenu = false
                             onOpenListeningStats()
                         },
-                    )
-                    ExpressiveGroupRow(
-                        icon = Icons.Rounded.Cast,
-                        title = textContext.getString(R.string.menu_cast_short),
-                        subtitle = textContext.getString(R.string.profile_stream_to_tv_or_speaker),
-                        position = GroupPosition.BOTTOM,
-                        onClick = {
-                            showAccountMenu = false
-                            if (castAvailable) routeButton?.performClick()
-                            else android.widget.Toast.makeText(context, context.getString(R.string.cast_unavailable), android.widget.Toast.LENGTH_SHORT).show()
-                        },
-                        // The real MediaRouteButton doubles as the glyph and as the click target above.
-                        leading = if (castAvailable) {
-                            {
-                                androidx.compose.ui.viewinterop.AndroidView(
-                                    modifier = Modifier.size(24.dp),
-                                    factory = { viewContext ->
-                                        androidx.mediarouter.app.MediaRouteButton(viewContext).apply {
-                                            background = null
-                                            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(viewContext, this)
-                                            routeButton = this
-                                        }
-                                    },
-                                )
-                            }
-                        } else null,
                     )
                 }
 

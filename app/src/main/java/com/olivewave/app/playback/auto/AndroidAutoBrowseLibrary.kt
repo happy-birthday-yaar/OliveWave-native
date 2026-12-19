@@ -10,7 +10,6 @@ import com.olivewave.app.R
 import com.olivewave.app.data.local.db.DownloadedTrackDao
 import com.olivewave.app.data.local.db.DownloadedTrackEntity
 import com.olivewave.app.data.music.InnerTubeMusicApi
-import com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
 import com.olivewave.app.data.playlist.PlaylistRepository
 import com.olivewave.app.data.playlist.SavedPlaylist
 import com.olivewave.app.data.podcast.PodcastRepository
@@ -82,13 +81,6 @@ class AndroidAutoBrowseLibrary @Inject constructor(
     suspend fun search(query: String, extras: Bundle? = null): List<MediaBrowserCompat.MediaItem> = withContext(Dispatchers.IO) {
         val clean = AutoVoiceRequest.from(query, extras).query
         if (clean.isEmpty()) return@withContext emptyList()
-        val local = tryOrNull { searchRepository.get().search(SearchTab.LOCAL, clean) }.orEmpty()
-            .mapNotNull { item ->
-                item.url.takeIf(String::isNotBlank)?.let { url ->
-                    PlayableTrack(item.name, item.artist.orEmpty(), item.subtitle, item.artworkUrl,
-                        playbackUrl = url, durationMs = item.durationMs, trackNumber = item.trackNumber)
-                }
-            }
         val playlists = tryOrNull { mergedPlaylists().filter { it.title.contains(clean, true) } }
             .orEmpty().map(::playlistItem)
         val remote = tryOrNull {
@@ -100,7 +92,7 @@ class AndroidAutoBrowseLibrary @Inject constructor(
             }
         }.orEmpty()
         val episodes = tryOrNull { podcasts.get().searchEpisodes(clean).map { it.episodeTrack() } }.orEmpty()
-        val tracks = (local + remote + episodes).distinctBy(AutoBrowseContract::identity).take(40)
+        val tracks = (remote + episodes).distinctBy(AutoBrowseContract::identity).take(40)
         if (tracks.isEmpty()) return@withContext playlists.take(40)
         val token = "${nextSearch.incrementAndGet().toString(36)}-${AutoBrowseContract.key(clean.lowercase())}"
         searches.put(token, tracks)
@@ -134,17 +126,12 @@ class AndroidAutoBrowseLibrary @Inject constructor(
                     playlist?.let { innerTube.get().fetchPlaylist(it.id, maxTracks = 100)?.tracks?.map { t -> t.toPlayableTrack() } }.orEmpty()
                 }
                 else -> {
-                    val local = tryOrNull { searchRepository.get().search(SearchTab.LOCAL, request.query) }.orEmpty()
-                        .mapNotNull { item -> item.url.takeIf(String::isNotBlank)?.let { url ->
-                            PlayableTrack(item.name, item.artist.orEmpty(), item.subtitle, item.artworkUrl,
-                                playbackUrl = url, durationMs = item.durationMs)
-                        } }
                     val cloud = tryOrNull { searchRepository.get().search(SearchTab.TRACKS, request.query) }
                         .orEmpty().mapNotNull { item -> item.videoId?.takeIf(String::isNotBlank)?.let { id ->
                             PlayableTrack(item.name, item.artist.orEmpty().ifBlank { "Unknown artist" }, item.subtitle,
                                 item.artworkUrl, videoId = id, durationMs = item.durationMs)
                         } }
-                    (local + cloud).distinctBy(AutoBrowseContract::identity)
+                    cloud.distinctBy(AutoBrowseContract::identity)
                 }
             }
         }
@@ -168,7 +155,7 @@ class AndroidAutoBrowseLibrary @Inject constructor(
             tracks.distinctBy { it.artist.lowercase() }.forEach { track ->
                 add(folder("auto:artist:${AutoBrowseContract.key(track.artist.lowercase())}", track.artist, "Saved songs", track.artworkUrl, "Artists"))
             }
-            all.filterNot { it.mode == LOCAL_SONGS_MODE }.forEach { add(playlistItem(it)) }
+            all.forEach { add(playlistItem(it)) }
         }
     }
 

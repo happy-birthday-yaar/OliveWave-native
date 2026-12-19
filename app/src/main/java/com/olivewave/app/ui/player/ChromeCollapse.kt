@@ -107,7 +107,7 @@ private val ChromeCollapseSpec = spring<Float>(
 
 /** [enabled] is false off the main tabs; the chrome then snaps back to expanded. */
 @Composable
-internal fun rememberChromeCollapseState(enabled: Boolean, hapticsEnabled: Boolean = true): ChromeCollapseState {
+internal fun rememberChromeCollapseState(enabled: Boolean): ChromeCollapseState {
     val thresholdPx = with(LocalDensity.current) { 28.dp.toPx() }
     val state = remember { ChromeCollapseState(thresholdPx) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -121,7 +121,7 @@ internal fun rememberChromeCollapseState(enabled: Boolean, hapticsEnabled: Boole
         snapshotFlow { state.collapsed }.collect { collapsed ->
             // A light tick marks the bar docking, like iOS. Skip the initial value.
             if (first) first = false
-            else if (hapticsEnabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+            else haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
             // A new animateTo preempts the running one and starts from its velocity.
             launch { state.animatable.animateTo(if (collapsed) 1f else 0f, ChromeCollapseSpec) }
         }

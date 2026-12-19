@@ -112,7 +112,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.generate.GeneratedTrack
 import com.olivewave.app.data.playlist.SavedPlaylist
 import com.olivewave.app.data.playlist.LIKED_SONGS_MODE
-import com.olivewave.app.data.playlist.LOCAL_SONGS_MODE
 import com.olivewave.app.data.playlist.PlaylistImportManager
 import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
@@ -451,17 +450,8 @@ fun PlaylistScreen(
                 }
             }
 
-            val localSongsPlaylist = remember(state.playlists, searchQuery, selectedFilter) {
-                if (selectedFilter == PlaylistFilter.ALL || selectedFilter == PlaylistFilter.IMPORTED) {
-                    state.playlists.firstOrNull {
-                        it.mode == LOCAL_SONGS_MODE && it.matchesPlaylistSearch(searchQuery)
-                    }
-                } else null
-            }
-
             val filteredPlaylists = remember(state.playlists, searchQuery, selectedFilter) {
                 state.playlists
-                    .filter { it.mode != LOCAL_SONGS_MODE }
                     .filter { pl ->
                         when (selectedFilter) {
                             PlaylistFilter.ALL -> true
@@ -498,8 +488,7 @@ fun PlaylistScreen(
                 "downloads".contains(searchQuery.trim(), ignoreCase = true)) &&
                 (selectedFilter == PlaylistFilter.ALL || selectedFilter == PlaylistFilter.IMPORTED)
 
-            val hasHeroRow = localSongsPlaylist != null || showDownloadsCard
-            val heroCardCount = (if (localSongsPlaylist != null) 1 else 0) + (if (showDownloadsCard) 1 else 0)
+            val hasHeroRow = showDownloadsCard
             val totalPlaylistCount = effectiveSpotify.size + filteredPlaylists.size
             val hasItemsBelow = totalPlaylistCount > 0
 
@@ -530,36 +519,13 @@ fun PlaylistScreen(
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        if (localSongsPlaylist != null) {
-                                            Box(Modifier.weight(1f)) {
-                                                LocalSongsHeroCard(
-                                                    playlist = localSongsPlaylist,
-                                                    isPlaying = playbackState.isPlaying,
-                                                    playbackSource = playbackState.sourceLabel,
-                                                    shape = heroPillShape(
-                                                        index = 0,
-                                                        count = heroCardCount,
-                                                        hasItemsBelow = hasItemsBelow,
-                                                    ),
-                                                    onClick = { onOpenPlaylist(localSongsPlaylist.id) },
-                                                    onPlay = {
-                                                        musicPlayer.playQueue(
-                                                            localSongsPlaylist.tracks.map(GeneratedTrack::toPlayableTrack),
-                                                            startIndex = 0,
-                                                            sourceLabel = localSongsPlaylist.title,
-                                                            enableRadioContinuation = false,
-                                                        )
-                                                    },
-                                                )
-                                            }
-                                        }
                                         if (showDownloadsCard) {
                                             Box(Modifier.weight(1f)) {
                                                 DownloadsHeroCard(
                                                     downloadedCount = downloadedCount,
                                                     shape = heroPillShape(
-                                                        index = if (localSongsPlaylist != null) 1 else 0,
-                                                        count = heroCardCount,
+                                                        index = 0,
+                                                        count = 1,
                                                         hasItemsBelow = hasItemsBelow,
                                                     ),
                                                     onClick = viewModel::openDownloads,

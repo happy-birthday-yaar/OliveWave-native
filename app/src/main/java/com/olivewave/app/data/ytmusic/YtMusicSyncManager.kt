@@ -143,10 +143,8 @@ class YtMusicSyncManager @Inject constructor(
         try {
             // Liked Songs included: it mirrors as a private "Liked Songs"
             // playlist. Selective-sync users opt in via the sync picker.
-            // "Local songs" holds files from this device only; never mirrored.
             val allPlaylists = playlistRepository.getAll()
                 .filterNot { it.remotePlaylistId != null }
-                .filterNot { it.mode == com.olivewave.app.data.playlist.LOCAL_SONGS_MODE }
                 // The account's "Liked Music" is where this app's likes already go: the
                 // direct like marks the song there. Mirroring the local list as well
                 // would leave the account with two copies of the same likes, and would

@@ -66,11 +66,17 @@ class GenresViewModel @Inject constructor(
         loadGenres()
         // A genre tapped from any track's context menu app-wide (Home,
         // Discover, Playlist, Search) — see GenreExplorer's doc comment.
-        // Consumed immediately so navigating back to this screen normally
-        // doesn't reopen the sheet.
-        genreExplorer.pendingGenre.value?.let { genre ->
-            genreExplorer.consume()
-            openDetail(genre)
+        // Kept as a collector, not a one-shot read: Genres is a singleTop
+        // destination, so a second request while it is already open reuses
+        // this ViewModel and would otherwise be dropped. Consumed as it
+        // arrives so navigating back here normally doesn't reopen the sheet.
+        viewModelScope.launch {
+            genreExplorer.pendingGenre.collect { genre ->
+                if (genre != null) {
+                    genreExplorer.consume()
+                    openDetail(genre)
+                }
+            }
         }
     }
 

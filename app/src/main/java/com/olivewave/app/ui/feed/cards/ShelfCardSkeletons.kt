@@ -79,13 +79,13 @@ fun ShelfCommunitySkeletonRow(cardWidth: Dp, count: Int = 2) {
         items(count) {
             Column(Modifier.width(cardWidth)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(96.dp).skeletonTone(pulse, RoundedCornerShape(14.dp)))
+                    Box(Modifier.size(96.dp).skeletonTone(pulse, RoundedCornerShape(16.dp)))
                     Column(Modifier.weight(1f)) {
                         Box(Modifier.fillMaxWidth(0.8f).height(14.dp).skeletonTone(pulse, RoundedCornerShape(7.dp)))
                         Spacer(Modifier.height(6.dp))
                         Box(Modifier.fillMaxWidth(0.55f).height(11.dp).skeletonTone(pulse, RoundedCornerShape(5.dp)))
                     }
-                    Box(Modifier.size(34.dp).skeletonTone(pulse, RoundedCornerShape(17.dp)))
+                    Box(Modifier.size(34.dp).skeletonTone(pulse, RoundedCornerShape(100.dp)))
                 }
                 Spacer(Modifier.height(12.dp))
                 repeat(3) {

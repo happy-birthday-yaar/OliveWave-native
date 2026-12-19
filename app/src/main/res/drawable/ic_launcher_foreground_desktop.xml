@@ -3,18 +3,34 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Desktop logo bars scaled to fit within adaptive icon 66dp circular safe zone. -->
-    <path
-        android:fillColor="#023C42"
-        android:pathData="M32.28,46.56 A4.08,4.08 0 0 1 40.43,46.56 L40.43,62.06 A4.08,4.08 0 0 1 32.28,62.06 Z" />
-    <path
-        android:fillColor="#023C42"
-        android:pathData="M44.04,33.90 A4.11,4.11 0 0 1 52.26,33.90 L52.26,73.66 A4.11,4.11 0 0 1 44.04,73.66 Z" />
-    <path
-        android:fillColor="#023C42"
-        android:pathData="M55.87,38.69 A4.11,4.11 0 0 1 64.08,38.69 L64.08,69.49 A4.11,4.11 0 0 1 55.87,69.49 Z" />
-    <path
-        android:fillColor="#023C42"
-        android:pathData="M67.63,46.60 A4.11,4.11 0 0 1 75.84,46.60 L75.84,62.03 A4.11,4.11 0 0 1 67.63,62.03 Z" />
+    <!-- OliveWave mark in desktop teal, from assets/olivewave_logo.svg. -->
+    <group
+        android:scaleX="0.18"
+        android:scaleY="0.18"
+        android:translateX="8"
+        android:translateY="8">
+        <path
+            android:fillColor="#023C42"
+            android:pathData="M159,230 A13,13 0 0 1 172,243 L172,297 A13,13 0 0 1 159,310 A13,13 0 0 1 146,297 L146,243 A13,13 0 0 1 159,230 Z" />
+        <path
+            android:fillColor="#023C42"
+            android:pathData="M201,196 A13,13 0 0 1 214,209 L214,331 A13,13 0 0 1 201,344 A13,13 0 0 1 188,331 L188,209 A13,13 0 0 1 201,196 Z" />
+        <path
+            android:fillColor="#023C42"
+            android:pathData="M243,158 A13,13 0 0 1 256,171 L256,369 A13,13 0 0 1 243,382 A13,13 0 0 1 230,369 L230,171 A13,13 0 0 1 243,158 Z" />
+        <path
+            android:fillColor="#023C42"
+            android:pathData="M285,196 A13,13 0 0 1 298,209 L298,331 A13,13 0 0 1 285,344 A13,13 0 0 1 272,331 L272,209 A13,13 0 0 1 285,196 Z" />
+        <group
+            android:pivotX="356"
+            android:pivotY="250"
+            android:rotation="24">
+            <path
+                android:fillColor="#023C42"
+                android:pathData="M326,250 a30,42 0 1 0 60,0 a30,42 0 1 0 -60,0 Z" />
+        </group>
+        <path
+            android:fillColor="#023C42"
+            android:pathData="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" />
+    </group>
 </vector>
-

@@ -3,25 +3,36 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Geometry extracted from the official logo (four rounded bars,
-         tallest second-from-left) and scaled to fit strictly within the
-         adaptive icon 66dp circular safe zone (radius <= 33dp centered at 54, 54).
-         This ensures the bars are never clipped by circular launcher masks (72dp
-         diameter) or Android 12+ splash-screen icon zoom animations (#188).
-         The fourth bar thickness is normalized to match the rhythm of the other
-         bars. Paired with @color/ic_launcher_background (the logo's lime) as
-         the background layer in mipmap-anydpi-v26/ic_launcher.xml, and reused
-         unmodified as the monochrome (Android 13+ themed icon) layer. -->
-    <path
-        android:fillColor="#012226"
-        android:pathData="M29.70,43.17 A3.58,3.58 0 0 1 36.86,43.17 L36.86,68.24 A3.58,3.58 0 0 1 29.70,68.24 Z" />
-    <path
-        android:fillColor="#012226"
-        android:pathData="M44.02,31.27 A3.68,3.68 0 0 1 51.37,31.27 L51.37,76.73 A3.68,3.68 0 0 1 44.02,76.73 Z" />
-    <path
-        android:fillColor="#012226"
-        android:pathData="M58.18,35.18 A3.74,3.74 0 0 1 65.66,35.18 L65.66,72.09 A3.74,3.74 0 0 1 58.18,72.09 Z" />
-    <path
-        android:fillColor="#012226"
-        android:pathData="M72.48,41.53 A3.74,3.74 0 0 1 79.96,41.53 L79.96,65.72 A3.74,3.74 0 0 1 72.48,65.72 Z" />
+    <!-- OliveWave mark (four bars, olive fruit and leaf) from
+         assets/olivewave_logo.svg, scaled into the adaptive icon 66dp safe
+         zone. Kept single-colour so it also works as the monochrome layer. -->
+    <group
+        android:scaleX="0.18"
+        android:scaleY="0.18"
+        android:translateX="8"
+        android:translateY="8">
+        <path
+            android:fillColor="#012226"
+            android:pathData="M159,230 A13,13 0 0 1 172,243 L172,297 A13,13 0 0 1 159,310 A13,13 0 0 1 146,297 L146,243 A13,13 0 0 1 159,230 Z" />
+        <path
+            android:fillColor="#012226"
+            android:pathData="M201,196 A13,13 0 0 1 214,209 L214,331 A13,13 0 0 1 201,344 A13,13 0 0 1 188,331 L188,209 A13,13 0 0 1 201,196 Z" />
+        <path
+            android:fillColor="#012226"
+            android:pathData="M243,158 A13,13 0 0 1 256,171 L256,369 A13,13 0 0 1 243,382 A13,13 0 0 1 230,369 L230,171 A13,13 0 0 1 243,158 Z" />
+        <path
+            android:fillColor="#012226"
+            android:pathData="M285,196 A13,13 0 0 1 298,209 L298,331 A13,13 0 0 1 285,344 A13,13 0 0 1 272,331 L272,209 A13,13 0 0 1 285,196 Z" />
+        <group
+            android:pivotX="356"
+            android:pivotY="250"
+            android:rotation="24">
+            <path
+                android:fillColor="#012226"
+                android:pathData="M326,250 a30,42 0 1 0 60,0 a30,42 0 1 0 -60,0 Z" />
+        </group>
+        <path
+            android:fillColor="#012226"
+            android:pathData="M356 292c-10 22-8 40 0 52 8-12 10-30 0-52z" />
+    </group>
 </vector>

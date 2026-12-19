@@ -156,7 +156,13 @@ fun OliveWaveNavHost(
         if (route != null && currentRoute != null &&
             currentRoute != Screen.Splash.route && currentRoute != Screen.Login.route
         ) {
-            if (currentRoute != route) {
+            // currentRoute is the destination PATTERN ("search?q={q}", "jam?code={code}"),
+            // while route is a concrete one ("search", "jam?code=abc"). Comparing the
+            // strings directly never matched, so a widget intent re-pushed the screen.
+            val sameDestination = currentRoute.substringBefore('?') == route.substringBefore('?')
+            // Routes carrying arguments still navigate: launchSingleTop applies them
+            // to the already-open screen (a new jam code, a new search query).
+            if (!sameDestination || route.contains('?')) {
                 navController.navigate(route) {
                     launchSingleTop = true
                 }
@@ -253,9 +259,6 @@ private fun KeptShell(
                 onOpenGenerator = {
                     navController.navigate(Screen.Create.route) { launchSingleTop = true }
                 },
-                onOpenNewReleases = {
-                    navController.navigate(Screen.NewReleases.route)
-                },
                 onOpenDownloads = {
                     navController.navigate(Screen.Downloads.route)
                 },
@@ -282,7 +285,7 @@ private fun KeptShell(
 
 // Keep the pre-095c7db4 page motion scoped to these screens.
 private val restoredMotionRoutes = setOf(
-    Screen.Settings.route, Screen.DesktopRemote.route, Screen.ListeningStats.route,
+    Screen.Settings.route, Screen.ListeningStats.route,
     Screen.Search.route, Screen.Storage.route,
     Screen.Downloads.route, Screen.ProviderModules.route, Screen.HomeSections.route,
     Screen.ExcludedSongs.route, Screen.YouTubeImport.route, Screen.YouTubeLogin.route,
@@ -347,8 +350,18 @@ private fun RootNavHost(navController: NavHostController) {
             val webAuthState by authViewModel.webAuthState.collectAsStateWithLifecycle()
 
             // YouTube sign-in pops back here before forwarding to MainShell.
+            // A sign-out ("Clear all data", log out) navigates here before the
+            // launch gate has observed the cleared session, so its first value
+            // can still be MainShell; forwarding on that bounced the user
+            // straight back into the shell. Only forward once the gate has
+            // actually left MainShell since this screen appeared.
+            val gateLeftShell = remember {
+                androidx.compose.runtime.mutableStateOf(gateTarget != LaunchGateViewModel.GateTarget.MainShell)
+            }
             LaunchedEffect(gateTarget, webAuthState) {
-                if (gateTarget == LaunchGateViewModel.GateTarget.MainShell &&
+                if (gateTarget != LaunchGateViewModel.GateTarget.MainShell) {
+                    gateLeftShell.value = true
+                } else if (gateLeftShell.value &&
                     webAuthState == com.olivewave.app.ui.auth.WebAuthState.Idle
                 ) {
                     navController.navigate(Screen.MainShell.route) {
@@ -451,15 +464,7 @@ private fun RootNavHost(navController: NavHostController) {
                     onOpenSpotifyTokenImport = { navController.navigate(Screen.SpotifyTokenImport.route) },
                     onOpenExternalImport = { navController.navigate(Screen.ExternalPlaylistImport.route) },
                     onOpenJam = { navController.navigate(Screen.Jam.createRoute()) },
-                    onOpenCompanion = { navController.navigate(Screen.DesktopRemote.route) },
                 )
-            }
-        }
-
-        composable(Screen.DesktopRemote.route) { backStackEntry ->
-            val onBack: () -> Unit = { navController.safePopBackStack(backStackEntry) }
-            PredictiveBackScreen(onBack = onBack) {
-                com.olivewave.app.ui.companion.CompanionScreen(onBack = onBack)
             }
         }
 
@@ -608,36 +613,6 @@ private fun RootNavHost(navController: NavHostController) {
             PredictiveBackScreen(onBack = { navController.safePopBackStack(backStackEntry) }) {
                 com.olivewave.app.ui.newreleases.NewReleasesScreen(
                     onBack = { navController.safePopBackStack(backStackEntry) },
-                )
-            }
-        }
-
-        composable(com.olivewave.app.ui.moods.MoodsRoutes.GROUPS) { backStackEntry ->
-            PredictiveBackScreen(onBack = { navController.safePopBackStack(backStackEntry) }) {
-                com.olivewave.app.ui.moods.MoodsScreen(
-                    onBack = { navController.safePopBackStack(backStackEntry) },
-                )
-            }
-        }
-
-        composable(
-            route = com.olivewave.app.ui.moods.MoodsRoutes.CATEGORY,
-            arguments = listOf("browseId", "params", "title").map { name ->
-                androidx.navigation.navArgument(name) {
-                    type = androidx.navigation.NavType.StringType
-                    defaultValue = ""
-                }
-            },
-        ) { backStackEntry ->
-            PredictiveBackScreen(onBack = { navController.safePopBackStack(backStackEntry) }) {
-                com.olivewave.app.ui.moods.MoodsCategoryScreen(
-                    onBack = { navController.safePopBackStack(backStackEntry) },
-                    onOpenPlaylist = { playlistId ->
-                        navController.navigate(Screen.FeedPlaylistDetail.createRoute(playlistId))
-                    },
-                    onOpenAlbum = { title, artist, browseId ->
-                        navController.navigate(Screen.AlbumDetail.createRoute(title, artist, browseId))
-                    },
                 )
             }
         }

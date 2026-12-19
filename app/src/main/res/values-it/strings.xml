@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Logo bianco con linee nere</string>
     <string name="app_icon_black">Nero ossidiana</string>
     <string name="app_icon_black_sub">Logo nero con linee bianche</string>
-    <string name="settings_OliveWave_theme">Tema signature OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Palette del logo • Electric Lime e Obsidian Teal</string>
+    <string name="settings_olivewave_theme">Tema signature OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Palette del logo • Electric Lime e Obsidian Teal</string>
     <string name="settings_amoled">Modalità AMOLED</string>
     <string name="settings_amoled_sub">Sfondo nero puro (solo tema scuro)</string>
     <string name="settings_legacy_colors">Usa colori tradizionali</string>

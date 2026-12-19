@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Logotipo blanco con franjas negras</string>
     <string name="app_icon_black">Negro obsidiana</string>
     <string name="app_icon_black_sub">Logotipo negro con franjas blancas</string>
-    <string name="settings_OliveWave_theme">Tema distintivo de OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Paleta a medida del logotipo • Lima eléctrica y verde azulado obsidiana</string>
+    <string name="settings_olivewave_theme">Tema distintivo de OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Paleta a medida del logotipo • Lima eléctrica y verde azulado obsidiana</string>
     <string name="settings_amoled">Modo AMOLED</string>
     <string name="settings_amoled_sub">Fondo negro puro (solo en modo oscuro)</string>
     <string name="settings_legacy_colors">Usar colores heredados</string>
@@ -722,7 +722,7 @@
     <string name="menu_start_mix_short">Inicia un mix</string>
     <string name="menu_audio_details">Detalles del audio</string>
     <string name="menu_cast_short">Emitir</string>
-    <string name="settings_jam_title">Mermelada de la Última Ola</string>
+    <string name="settings_jam_title">Mermelada de OliveWave</string>
     <string name="settings_jam_sub">Escucha música con otros en tiempo real • Crea una sesión o únete con un código</string>
     <!-- Playlists screen -->
     <string name="pl_sort_newest">Lo más nuevo primero</string>
@@ -1043,7 +1043,7 @@
     <string name="set_lfm_disc_title">¿Desconectar Last.fm?</string>
     <string name="set_lfm_disc_text">Los scrobbles globales hacen una pausa. Tus estadísticas cambian al historial de escucha local: no se elimina nada.</string>
     <string name="set_lfm_disc_btn">Desconectar</string>
-    <string name="set_about_title">Última Ola</string>
+    <string name="set_about_title">OliveWave</string>
     <string name="set_color_title">Color personalizado</string>
     <string name="set_hue">tono</string>
     <string name="set_sat">Saturación</string>

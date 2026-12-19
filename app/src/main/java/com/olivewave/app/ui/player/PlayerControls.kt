@@ -403,7 +403,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
     // Apple transport: bare skip glyphs flank one large, bright play disc.
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -420,7 +420,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Icon(
                 Icons.Rounded.SkipPrevious,
                 textContext.getString(R.string.desc_previous),
-                Modifier.size(30.dp).graphicsLayer { translationX = prevNudge.value },
+                Modifier.size(32.dp).graphicsLayer { translationX = prevNudge.value },
                 tint = sideContent,
             )
         }
@@ -447,8 +447,12 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             } else if (isTranslucent) playerForeground.copy(alpha = 0.94f) else MaterialTheme.colorScheme.onPrimary,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
+            border = BorderStroke(
+                1.dp,
+                (if (isTranslucent) playerForeground else MaterialTheme.colorScheme.onPrimary).copy(alpha = 0.16f),
+            ),
             modifier = Modifier
-                .size(64.dp)
+                .size(72.dp)
                 .playerLikePauseTarget()
                 .graphicsLayer {
                     val s = playScale * playPulse.value
@@ -459,7 +463,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (state.isBuffering) {
                     ExpressiveInlineLoadingIndicator(
-                        size = 30.dp,
+                        size = 32.dp,
                         color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 3.dp,
                     )
@@ -477,7 +481,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
                         Icon(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             if (isPlaying) textContext.getString(R.string.wave_widget_pause) else textContext.getString(R.string.wave_widget_play),
-                            Modifier.size(32.dp),
+                            Modifier.size(36.dp),
                         )
                     }
                 }
@@ -497,7 +501,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Icon(
                 Icons.Rounded.SkipNext,
                 textContext.getString(R.string.desc_next),
-                Modifier.size(30.dp).graphicsLayer { translationX = nextNudge.value },
+                Modifier.size(32.dp).graphicsLayer { translationX = nextNudge.value },
                 tint = sideContent,
             )
         }
@@ -563,12 +567,6 @@ internal fun PlayerModeButton(
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(icon, description, Modifier.size(iconSize))
-            if (active) {
-                Box(
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp)
-                        .size(4.dp).background(content, CircleShape),
-                )
-            }
         }
     }
 }
@@ -590,8 +588,8 @@ internal fun PlayerUtilityControls(
     val pillForeground = if (translucent) LocalPlayerForeground.current else (solidContent ?: colors.onSecondaryContainer)
     val railColor = if (translucent) Color.Transparent else colors.surfaceContainerLow
     val segmentColor = if (translucent) pillForeground.copy(alpha = 0.14f) else (solidContainer ?: colors.secondaryContainer)
-    val iconSize = if (isTranslucent) 19.dp else 20.dp
-    val pillHeight = if (isTranslucent) 58.dp else 62.dp
+    val iconSize = 20.dp
+    val pillHeight = 56.dp
 
     Surface(
         shape = CircleShape,
@@ -599,6 +597,7 @@ internal fun PlayerUtilityControls(
         contentColor = pillForeground,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
+        border = if (translucent) BorderStroke(1.dp, pillForeground.copy(alpha = 0.10f)) else null,
         modifier = modifier
             .fillMaxWidth()
             .height(pillHeight),
@@ -606,8 +605,8 @@ internal fun PlayerUtilityControls(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PlayerModeButton(
@@ -619,7 +618,7 @@ internal fun PlayerUtilityControls(
                 foreground = pillForeground,
                 shape = RoundedCornerShape(
                     topStart = CornerSize(50), bottomStart = CornerSize(50),
-                    topEnd = CornerSize(8.dp), bottomEnd = CornerSize(8.dp),
+                    topEnd = CornerSize(14.dp), bottomEnd = CornerSize(14.dp),
                 ),
                 iconSize = iconSize,
                 useGlass = glass,
@@ -644,7 +643,7 @@ internal fun PlayerUtilityControls(
                 onClick = onOpenAudioControls,
                 background = segmentColor,
                 foreground = pillForeground,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
                 iconSize = iconSize,
                 useGlass = glass,
                 isTranslucent = translucent,
@@ -663,7 +662,7 @@ internal fun PlayerUtilityControls(
                 background = segmentColor,
                 foreground = pillForeground,
                 shape = RoundedCornerShape(
-                    topStart = CornerSize(8.dp), bottomStart = CornerSize(8.dp),
+                    topStart = CornerSize(14.dp), bottomStart = CornerSize(14.dp),
                     topEnd = CornerSize(50), bottomEnd = CornerSize(50),
                 ),
                 iconSize = iconSize,

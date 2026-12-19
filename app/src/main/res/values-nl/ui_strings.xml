@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm kan alleen scrobben door een ondertekende sessie, en de enige manier om er een te krijgen zonder een browser is met uw wachtwoord. Het wordt eenmaal verzonden, rechtstreeks naar Last.fm boven HTTPS, en nooit opgeslagen."</string>
     <string name="set_sync_retry" formatted="false">"Laatste pas mislukt - zal automatisch opnieuw proberen"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Leadzangfrasering · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • waarschijnlijke wedstrijd"</string>
     <string name="player_linked" formatted="false">"Gekoppeld"</string>

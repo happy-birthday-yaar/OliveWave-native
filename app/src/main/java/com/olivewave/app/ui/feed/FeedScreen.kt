@@ -84,6 +84,8 @@ import com.olivewave.app.ui.theme.liquidGlassSource
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
@@ -191,7 +193,13 @@ private fun LazyListScope.feedSectionItem(
         val entrance = remember { Animatable(if (entered) 1f else 0f) }
         LaunchedEffect(Unit) {
             if (!entered) {
-                entrance.animateTo(1f, tween(durationMillis = 360, easing = FastOutSlowInEasing))
+                entrance.animateTo(
+                    1f,
+                    spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                )
                 entered = true
             }
         }
@@ -200,7 +208,7 @@ private fun LazyListScope.feedSectionItem(
                 .fillMaxWidth()
                 .graphicsLayer {
                     alpha = entrance.value
-                    translationY = (1f - entrance.value) * 20.dp.toPx()
+                    translationY = (1f - entrance.value) * 16.dp.toPx()
                 }
                 .animateItem(),
         ) { content() }
@@ -800,7 +808,7 @@ fun FeedScreen(
                                     onClick = { viewModel.playTracksQueue(musicRecommendations, index, "Music") },
                                     onLongClick = { miniTrayTrack = trackTray(track, "Music", viewModel::playTrack) },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 1.5.dp),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
                                     leading = {
                                         ArtworkImage(
                                             name = track.title,
@@ -1220,7 +1228,7 @@ fun FeedScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(vertical = 12.dp),
+                                                    .padding(top = 24.dp, bottom = 8.dp),
                                             ) {
                                                 SpotlightPager(listOf(spotlight) + spotlight.more) { item ->
                                                     SpotlightHeroCard(
@@ -1246,9 +1254,15 @@ fun FeedScreen(
                                                 subtitle = stringResource(R.string.feed_artists_sub),
                                                 onLongClick = { sectionMenuTarget = "top_artists" to "Artists for you" },
                                             )
+                                            val rowState = rememberLazyListState()
                                             LazyRow(
+                                                state = rowState,
                                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
+                                                    rowState,
+                                                    snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
+                                                ),
                                                 modifier = Modifier.padding(top = 12.dp),
                                             ) {
                                                 itemsIndexed(individualTopArtists) { index, artist ->
@@ -1345,9 +1359,15 @@ fun FeedScreen(
                                                 onAddToQueueClick = { viewModel.enqueueTracks(state.feedData.charts, "Top Charts") },
                                                 onLongClick = { sectionMenuTarget = "trending_charts" to "Trending Charts" },
                                             )
+                                            val rowState = rememberLazyListState()
                                             LazyRow(
+                                                state = rowState,
                                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
+                                                    rowState,
+                                                    snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
+                                                ),
                                                 modifier = Modifier.padding(top = 12.dp),
                                             ) {
                                                 itemsIndexed(state.feedData.charts.take(15)) { index, track ->

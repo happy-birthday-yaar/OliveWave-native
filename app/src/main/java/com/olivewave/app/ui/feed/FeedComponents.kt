@@ -217,15 +217,15 @@ internal fun FeedLoadingSkeleton() {
             bottom = FloatingNavDefaults.contentBottomPadding(),
             top = 12.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .height(208.dp)
-                    .skeletonTone(pulse, RoundedCornerShape(28.dp)),
+                    .height(264.dp)
+                    .skeletonTone(pulse, RoundedCornerShape(CardTokens.heroCornerRadius)),
             )
         }
         item {
@@ -239,8 +239,8 @@ internal fun FeedLoadingSkeleton() {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(64.dp)
-                                    .skeletonTone(pulse, RoundedCornerShape(18.dp), skeletonBase),
+                                    .height(72.dp)
+                                    .skeletonTone(pulse, RoundedCornerShape(20.dp), skeletonBase),
                             )
                         }
                     }
@@ -248,12 +248,12 @@ internal fun FeedLoadingSkeleton() {
             }
         }
         items(3) { row ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 18.dp)
-                        .width((140 + row * 30).dp)
-                        .height(20.dp)
+                        .width((150 + row * 30).dp)
+                        .height(22.dp)
                         .skeletonTone(pulse, RoundedCornerShape(8.dp)),
                 )
                 LazyRow(
@@ -266,7 +266,7 @@ internal fun FeedLoadingSkeleton() {
                             Box(
                                 modifier = Modifier
                                     .size(148.dp)
-                                    .skeletonTone(pulse, RoundedCornerShape(18.dp)),
+                                    .skeletonTone(pulse, RoundedCornerShape(CardTokens.coverCornerRadius)),
                             )
                             Box(
                                 modifier = Modifier
@@ -299,7 +299,7 @@ internal fun FeedFooter(lastUpdatedMillis: Long) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 4.dp),
+            .padding(top = 20.dp, bottom = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

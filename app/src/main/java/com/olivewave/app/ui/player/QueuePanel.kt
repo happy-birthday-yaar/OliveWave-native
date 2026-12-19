@@ -442,21 +442,21 @@ internal fun QueuePanel(
     Box(modifier = modifier) {
         Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     "Up next",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall.copy(letterSpacing = (-0.4).sp),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                 )
                 if (state.queue.isNotEmpty()) {
                     Text(
-                        "${state.currentIndex.coerceAtLeast(0) + 1} playing",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.70f),
+                        QueueStatsFormatter.formatQueueStats(state.queue),
+                        style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.1.sp),
+                        color = Color.White.copy(alpha = 0.62f),
                     )
                 }
                 if (state.isEndlessQueue) {
@@ -480,10 +480,10 @@ internal fun QueuePanel(
             }
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = Color.White.copy(alpha = 0.10f),
+                contentColor = Color.White.copy(alpha = 0.90f),
             ) {
-                Row(Modifier.padding(horizontal = 4.dp)) {
+                Row(Modifier.padding(horizontal = 2.dp)) {
                     IconButton(
                         onClick = hapticClick { showClearQueueDialog = true },
                         enabled = state.queue.size > 1 && !isQueueLocked,
@@ -492,7 +492,7 @@ internal fun QueuePanel(
                         Icon(
                             Icons.Rounded.DeleteOutline,
                             contentDescription = "Clear queue except playing song",
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(21.dp),
                         )
                     }
                     IconToggleButton(
@@ -502,7 +502,7 @@ internal fun QueuePanel(
                             isQueueLockedState = it
                         },
                         colors = IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            contentColor = Color.White.copy(alpha = 0.90f),
                             checkedContentColor = MaterialTheme.colorScheme.primary,
                         ),
                         modifier = Modifier.size(48.dp),
@@ -510,7 +510,7 @@ internal fun QueuePanel(
                         Icon(
                             imageVector = if (isQueueLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                             contentDescription = if (isQueueLocked) "Unlock queue" else "Lock queue",
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(21.dp),
                         )
                     }
                 }
@@ -639,39 +639,50 @@ internal fun QueuePanel(
                             Surface(
                                 onClick = { player.seekToQueueItem(currentQueueKeys.indexOf(stableKey).takeIf { it >= 0 } ?: currentIndex) },
                                 shape = itemShape,
-                                color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.28f),
-                                contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
+                                color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.24f),
+                                contentColor = if (isCurrent) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
-                                    Modifier.fillMaxWidth().padding(9.dp),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 64.dp)
+                                        .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(
-                                        "${displayNumbers.getOrElse(index) { index + 1 }}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isCurrent) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.width(30.dp),
-                                    )
-                                    PlayerArtwork(item, Modifier.size(50.dp), 13.dp)
+                                    Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) {
+                                        if (isCurrent) {
+                                            PlayingWaveBars(
+                                                waveColor = MaterialTheme.colorScheme.primary,
+                                                containerColor = Color.Transparent,
+                                            )
+                                        } else {
+                                            Text(
+                                                "${displayNumbers.getOrElse(index) { index + 1 }}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                                textAlign = TextAlign.Center,
+                                            )
+                                        }
+                                    }
+                                    PlayerArtwork(item, Modifier.size(48.dp), 12.dp)
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                         Text(
                                             item.title,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            style = MaterialTheme.typography.titleSmall,
+                                            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = (-0.1).sp),
                                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
                                         )
+                                        Spacer(Modifier.height(2.dp))
                                         Text(
                                             item.artist,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f)
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
+                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.80f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -683,7 +694,8 @@ internal fun QueuePanel(
                                         Icon(
                                             Icons.Rounded.MoreVert,
                                             contentDescription = stringResource(com.olivewave.app.R.string.player_menu_cd),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                     }
                                     if (!isQueueLocked) {
@@ -692,14 +704,14 @@ internal fun QueuePanel(
                                             stringResource(com.olivewave.app.R.string.queue_drag_hint),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isDragging) 1f else 0.6f),
                                             modifier = Modifier
-                                                .padding(start = 8.dp)
-                                                .size(40.dp)
+                                                .padding(start = 2.dp)
+                                                .size(48.dp)
                                                 .clip(RoundedCornerShape(14.dp))
                                                 .background(
                                                     if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                                                    else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                                                    else Color.Transparent,
                                                 )
-                                                .padding(8.dp)
+                                                // Pointer area is the full 48 dp; the icon is inset inside it.
                                                 .pointerInput(stableKey) {
                                                     detectDragGestures(
                                                         onDragStart = {
@@ -750,7 +762,8 @@ internal fun QueuePanel(
                                                             }
                                                         },
                                                     )
-                                                },
+                                                }
+                                                .padding(12.dp),
                                         )
                                     }
                                 }

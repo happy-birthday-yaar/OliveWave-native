@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm sallii scrobblaamisen vain allekirjoitetun istunnon läpi, ja ainoa tapa saada se ilman selainta on salasanasi. Se lähetetään kerran, suoraan Last.fm-palveluun HTTPS:n kautta, eikä koskaan tallennettu."</string>
     <string name="set_sync_retry" formatted="false">"Viimeisin syöte epäonnistui — yritä uudelleen automaattisesti"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Päälaulun fraseeraus · 300–3 200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • todennäköisesti täsmää"</string>
     <string name="player_linked" formatted="false">"Linkitetty"</string>

@@ -48,6 +48,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import com.olivewave.app.ui.common.HeaderActionIcon
+import com.olivewave.app.ui.common.LocalAmbientAnimationsActive
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -323,6 +324,14 @@ internal fun Modifier.settingHighlightGlow(
 
     if (!isHighlighted) {
         return@composed this.bringIntoViewRequester(bringIntoViewRequester)
+    }
+
+    // Off-screen or reduced motion: keep the highlight, but still. An endless
+    // pulse here kept requesting frames the user never asked to see.
+    if (!LocalAmbientAnimationsActive.current) {
+        return@composed this
+            .bringIntoViewRequester(bringIntoViewRequester)
+            .border(2.5.dp, primaryColor.copy(alpha = 0.6f), shape)
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "settingHighlightGlow")

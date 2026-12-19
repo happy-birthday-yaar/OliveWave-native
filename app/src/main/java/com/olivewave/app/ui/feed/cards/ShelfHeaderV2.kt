@@ -1,12 +1,11 @@
 /*
  * Shelf header v2: optional uppercase eyebrow (strapline), title, optional
- * subtitle, optional "more" chevron, and a "Play all" pill for playable shelves.
+ * subtitle, a consistent "See all" pill when the shelf has a destination, and
+ * one trailing action (add to queue or shuffle) for playable shelves.
  */
 package com.olivewave.app.ui.feed.cards
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,18 +15,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -42,9 +41,9 @@ import com.olivewave.app.ui.common.ExpressiveAddToQueueButton
 import com.olivewave.app.ui.common.ExpressiveShuffleButton
 
 /**
- * The one shelf header: bold title with an inline chevron when the shelf has a
- * destination (Apple Music style), plus an optional uppercase eyebrow and one-line
- * subtitle. Shuffle button appears for playable shelves.
+ * The one shelf header: bold title with a quiet eyebrow above and one-line
+ * subtitle below, a "See all" pill when the shelf has a destination (Apple
+ * Music / Spotify style), plus one trailing action for playable shelves.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -64,7 +63,7 @@ fun ShelfHeaderV2(
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(
             modifier = Modifier
@@ -94,48 +93,76 @@ fun ShelfHeaderV2(
                     text = eyebrow.uppercase(),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 10.sp,
-                        letterSpacing = 1.1.sp,
+                        letterSpacing = 1.3.sp,
                     ),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 2.dp),
                 )
-                Spacer(Modifier.height(1.dp))
+                Spacer(Modifier.height(2.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 23.sp,
+                    lineHeight = 28.sp,
+                    letterSpacing = (-0.5).sp,
+                ),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .semantics { heading() }
+                    .padding(start = 2.dp),
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, letterSpacing = (-0.4).sp),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .semantics { heading() }
-                        .padding(start = 2.dp),
+                    modifier = Modifier.padding(start = 2.dp),
                 )
-                if (showMore && onMoreClick != null) {
+            }
+        }
+
+        if (showMore && onMoreClick != null) {
+            Surface(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onMoreClick()
+                },
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .height(32.dp)
+                        .widthIn(max = 140.dp)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.feed_see_all),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowForwardIos,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 6.dp).size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                        modifier = Modifier.size(9.dp),
                     )
                 }
-            }
-            if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(1.dp))
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 2.dp),
-                )
             }
         }
 

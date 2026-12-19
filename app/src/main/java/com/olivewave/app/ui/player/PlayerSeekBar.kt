@@ -359,6 +359,12 @@ internal fun PlayerProgressSlider(
     val playerForeground = LocalPlayerForeground.current
     val effectiveStyle = if (seekbarStyle != SeekbarStyle.DEFAULT) seekbarStyle else if (wavy) SeekbarStyle.WAVY else SeekbarStyle.DEFAULT
     val dragged by interactionSource.collectIsDraggedAsState()
+    // Same language as the Now Playing bar: the thumb only exists under the finger.
+    val thumbPresence by animateFloatAsState(
+        targetValue = if (dragged) 1f else 0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "progressThumb",
+    )
     val primary = if (playerForeground.luminance() < 0.5f) MaterialTheme.colorScheme.primary else remember(primaryColor) {
         primaryColor.ensureLuminousForDarkBackground(0.38f)
     }
@@ -404,110 +410,53 @@ internal fun PlayerProgressSlider(
                 ) else Canvas(modifier = Modifier.fillMaxSize()) {
                 val width = size.width
                 val centerY = size.height / 2f
+                val trackHeightPx = (4f + 2f * thumbPresence).dp.toPx()
+                val cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
+                val playedWidth = width * fraction
 
-                val trackHeightPx = 14.dp.toPx()
-                val cornerRadius = CornerRadius(
-                    trackHeightPx / 2f,
-                    trackHeightPx / 2f,
-                )
-                val thumbWidthPx = 5.dp.toPx()
-                val thumbHeightPx = 38.dp.toPx()
-                val thumbClearancePx = 9.dp.toPx()
-
-                val rawThumbCenterX = fraction * width
-                val thumbCenterX = if (width > thumbWidthPx) {
-                    rawThumbCenterX.coerceIn(
-                        thumbWidthPx / 2f,
-                        width - thumbWidthPx / 2f,
-                    )
-                } else {
-                    width / 2f
-                }
-
-                val activeEndX = (thumbCenterX - thumbClearancePx)
-                    .coerceIn(0f, width)
-                val inactiveStartX = (thumbCenterX + thumbClearancePx)
-                    .coerceIn(0f, width)
-
-                // Thick active track.
-                if (activeEndX > 0f) {
+                if (playedWidth > 0f) {
                     drawRoundRect(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                primary.copy(alpha = if (enabled) 1f else 0.42f),
-                                tertiary.copy(alpha = if (enabled) 0.95f else 0.36f),
+                                primary.copy(alpha = if (enabled) 0.78f else 0.36f),
+                                tertiary.copy(alpha = if (enabled) 1f else 0.42f),
                             ),
                             startX = 0f,
-                            endX = activeEndX,
+                            endX = playedWidth,
                         ),
-                        topLeft = Offset(
-                            0f,
-                            centerY - trackHeightPx / 2f,
-                        ),
-                        size = Size(activeEndX, trackHeightPx),
+                        topLeft = Offset(0f, centerY - trackHeightPx / 2f),
+                        size = Size(playedWidth, trackHeightPx),
                         cornerRadius = cornerRadius,
                     )
                 }
+                drawRoundRect(
+                    color = inactive,
+                    topLeft = Offset(playedWidth, centerY - trackHeightPx / 2f),
+                    size = Size((width - playedWidth).coerceAtLeast(0f), trackHeightPx),
+                    cornerRadius = cornerRadius,
+                )
 
-                // Thick inactive track.
-                if (inactiveStartX < width) {
-                    drawRoundRect(
-                        color = inactive,
-                        topLeft = Offset(
-                            inactiveStartX,
-                            centerY - trackHeightPx / 2f,
-                        ),
-                        size = Size(
-                            width - inactiveStartX,
-                            trackHeightPx,
-                        ),
-                        cornerRadius = cornerRadius,
-                    )
-                }
-
-                // Endpoint marker.
-                val endpointX = width - trackHeightPx / 2f
-                if (inactiveStartX < endpointX) {
+                if (thumbPresence > 0.01f) {
+                    val thumbRadius = 6.5.dp.toPx() * (0.55f + 0.45f * thumbPresence)
+                    val thumbX = playedWidth.coerceIn(thumbRadius, (width - thumbRadius).coerceAtLeast(thumbRadius))
+                    val center = Offset(thumbX, centerY)
                     drawCircle(
-                        color = thumbColor.copy(alpha = 0.90f),
-                        radius = 2.dp.toPx(),
-                        center = Offset(endpointX, centerY),
+                        color = Color.Black.copy(alpha = 0.28f * thumbPresence),
+                        radius = thumbRadius + 2.dp.toPx(),
+                        center = Offset(thumbX, centerY + 1.5.dp.toPx()),
+                    )
+                    drawCircle(
+                        color = thumbColor,
+                        radius = thumbRadius,
+                        center = center,
+                    )
+                    drawCircle(
+                        color = playerForeground.copy(alpha = 0.35f * thumbPresence),
+                        radius = thumbRadius,
+                        center = center,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
                     )
                 }
-
-                // Vertical thumb with a subtle shadow.
-                val thumbX = thumbCenterX - thumbWidthPx / 2f
-                val thumbCornerRadius = CornerRadius(
-                    thumbWidthPx / 2f,
-                    thumbWidthPx / 2f,
-                )
-                val shadowExtra = 2.dp.toPx()
-
-                drawRoundRect(
-                    color = Color.Black.copy(alpha = 0.35f),
-                    topLeft = Offset(
-                        thumbX - shadowExtra / 2f,
-                        centerY - thumbHeightPx / 2f - shadowExtra / 2f,
-                    ),
-                    size = Size(
-                        thumbWidthPx + shadowExtra,
-                        thumbHeightPx + shadowExtra,
-                    ),
-                    cornerRadius = CornerRadius(
-                        (thumbWidthPx + shadowExtra) / 2f,
-                        (thumbWidthPx + shadowExtra) / 2f,
-                    ),
-                )
-
-                drawRoundRect(
-                    color = thumbColor,
-                    topLeft = Offset(
-                        thumbX,
-                        centerY - thumbHeightPx / 2f,
-                    ),
-                    size = Size(thumbWidthPx, thumbHeightPx),
-                    cornerRadius = thumbCornerRadius,
-                )
             }
 
             // Transparent Material Slider preserves seeking and accessibility.
@@ -803,16 +752,26 @@ internal fun SeekBar(
                 val fraction = (dragFraction ?: progressFraction.floatValue).coerceIn(0f, 1f)
                 val width = size.width
                 val centerY = size.height / 2f
-                val trackHeightPx = 4.dp.toPx()
+                // Grows under the finger while scrubbing, settles back at rest.
+                val trackHeightPx = (4f + 2f * thumbPresence).dp.toPx()
                 val cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
                 val playedWidth = width * fraction
 
-                drawRoundRect(
-                    color = effectivePrimary,
-                    topLeft = Offset(0f, centerY - trackHeightPx / 2f),
-                    size = Size(playedWidth, trackHeightPx),
-                    cornerRadius = cornerRadius,
-                )
+                if (playedWidth > 0f) {
+                    drawRoundRect(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                effectivePrimary.copy(alpha = 0.78f),
+                                effectivePrimary,
+                            ),
+                            startX = 0f,
+                            endX = playedWidth,
+                        ),
+                        topLeft = Offset(0f, centerY - trackHeightPx / 2f),
+                        size = Size(playedWidth, trackHeightPx),
+                        cornerRadius = cornerRadius,
+                    )
+                }
                 drawRoundRect(
                     color = inactiveColor,
                     topLeft = Offset(playedWidth, centerY - trackHeightPx / 2f),
@@ -821,17 +780,24 @@ internal fun SeekBar(
                 )
 
                 if (thumbPresence > 0.01f) {
-                    val thumbRadius = 7.dp.toPx() * (0.6f + 0.4f * thumbPresence)
+                    val thumbRadius = 6.5.dp.toPx() * (0.55f + 0.45f * thumbPresence)
                     val thumbX = playedWidth.coerceIn(thumbRadius, (width - thumbRadius).coerceAtLeast(thumbRadius))
+                    val center = Offset(thumbX, centerY)
                     drawCircle(
-                        color = Color.Black.copy(alpha = 0.25f * thumbPresence),
-                        radius = thumbRadius + 1.5.dp.toPx(),
-                        center = Offset(thumbX, centerY + 1.dp.toPx()),
+                        color = Color.Black.copy(alpha = 0.28f * thumbPresence),
+                        radius = thumbRadius + 2.dp.toPx(),
+                        center = Offset(thumbX, centerY + 1.5.dp.toPx()),
                     )
                     drawCircle(
                         color = if (isTranslucent) Color.White else effectivePrimary,
                         radius = thumbRadius,
-                        center = Offset(thumbX, centerY),
+                        center = center,
+                    )
+                    drawCircle(
+                        color = playerForeground.copy(alpha = 0.35f * thumbPresence),
+                        radius = thumbRadius,
+                        center = center,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
                     )
                 }
             }
@@ -896,14 +862,20 @@ internal fun SeekBar(
         ) {
             Text(
                 text = formattedElapsed,
-                style = (if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium)
-                    .copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.3.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = textColor,
             )
             Text(
                 text = formattedRemaining,
-                style = (if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.labelMedium)
-                    .copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.3.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = textColor,
             )
         }

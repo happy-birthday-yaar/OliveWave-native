@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Białe logo z czarnymi liniami paskowymi</string>
     <string name="app_icon_black">Czarny Obsydian</string>
     <string name="app_icon_black_sub">Czarne logo z białymi liniami paska</string>
-    <string name="settings_OliveWave_theme">Motyw Podpisu OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Paleta logo Bespoe • Elektryczny wapień &amp; Obsydian Teal</string>
+    <string name="settings_olivewave_theme">Motyw Podpisu OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Paleta logo Bespoe • Elektryczny wapień &amp; Obsydian Teal</string>
     <string name="settings_amoled">Tryb AMOLED</string>
     <string name="settings_amoled_sub">Czyste czarne tło (tylko tryb łuku)</string>
     <string name="settings_legacy_colors">Użyj starych kolorów</string>
@@ -1045,7 +1045,7 @@
     <string name="set_lfm_disc_title">Odłączyć Last.fm?</string>
     <string name="set_lfm_disc_text">Globalne scrobbles wstrzymane. Twoje statystyki przechodzą na lokalną historię słuchania — nic nie zostało usunięte.</string>
     <string name="set_lfm_disc_btn">Rozłącz</string>
-    <string name="set_about_title">Ostatnia fala</string>
+    <string name="set_about_title">OliveWave</string>
     <string name="set_color_title">Niestandardowy kolor</string>
     <string name="set_hue">Odcień</string>
     <string name="set_sat">Nasycenie</string>

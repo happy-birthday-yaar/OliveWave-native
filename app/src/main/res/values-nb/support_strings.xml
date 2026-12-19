@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="support_title">Støtt OliveWave</string>
-    <string name="support_eyebrow">Liker du Lastebølge?</string>
+    <string name="support_eyebrow">Liker du OliveWave?</string>
     <string name="support_headline">Støtt OliveWaves utvikling!</string>
     <string name="support_body">OliveWave forblir gratis for alltid. En stjerne eller en donasjon hjelper til å holde musikken flyt. Takk for at du er her.</string>
     <string name="support_donate">Doner</string>

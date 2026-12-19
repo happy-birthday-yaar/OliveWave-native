@@ -97,6 +97,10 @@ internal fun CardArtwork(
     Surface(
         shape = RoundedCornerShape(cornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = androidx.compose.foundation.BorderStroke(
+            0.5.dp,
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        ),
         modifier = modifier,
     ) {
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius))) {
@@ -115,7 +119,7 @@ internal fun CardArtwork(
 
 /**
  * Exactly two text lines per card, both limited to the cover width:
- * Title (1 line, 14sp medium, ellipsis) and Info line (1 line, 12sp muted, ellipsis).
+ * Title (1 line, 15sp semibold, ellipsis) and Info line (1 line, 12sp muted, ellipsis).
  * Fixed container height ensures cards with short, long, or missing info lines
  * maintain identical total height without shifting or clipping.
  */
@@ -135,10 +139,10 @@ internal fun CardTextArea(
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = CardTokens.titleFontSize,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = CardTokens.titleLineHeight,
-                letterSpacing = (-0.1).sp,
+                letterSpacing = (-0.15).sp,
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -155,7 +159,7 @@ internal fun CardTextArea(
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

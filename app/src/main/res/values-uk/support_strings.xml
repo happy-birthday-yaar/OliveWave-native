@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="support_title">Підтримка OliveWave</string>
-    <string name="support_eyebrow">Подобається LastWav?</string>
-    <string name="support_headline">Підтримайте розробку LastWav’!</string>
+    <string name="support_eyebrow">Подобається OliveWave?</string>
+    <string name="support_headline">Підтримайте розробку OliveWave’!</string>
     <string name="support_body">OliveWave залишається безкоштовно вічно. Зірка або будь-яка пожертва допомагає утримувати музичний потік. Дякуємо за те, що вона тут.</string>
     <string name="support_donate">Пожертвувати</string>
     <string name="support_star">Зірка репозиторія</string>

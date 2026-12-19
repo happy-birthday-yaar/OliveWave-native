@@ -126,9 +126,19 @@ internal fun NavigationGlyphs(
                             },
                         )
                         Spacer(Modifier.height(3.dp))
+                        // Caption belongs to the circle: it fades in under the
+                        // selected (or held) tab only, so the others read as
+                        // plain glyph buttons. The slot is always measured so
+                        // glyphs never jump when selection changes; the text
+                        // stays in semantics for accessibility.
+                        val captionAlpha = androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (captionIndex == index) 1f else 0f,
+                            animationSpec = com.olivewave.app.ui.common.ExpressiveMotion.effectsDefault(),
+                            label = "navCaptionAlpha",
+                        )
                         Text(
                             text = item.label,
-                            modifier = textSemantics,
+                            modifier = textSemantics.graphicsLayer { alpha = captionAlpha.value },
                             color = tint,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,

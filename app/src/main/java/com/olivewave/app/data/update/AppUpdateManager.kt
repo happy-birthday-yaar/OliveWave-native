@@ -126,7 +126,7 @@ class AppUpdateManager @Inject constructor(
             }
             try {
                 val request = Request.Builder()
-                    .url("https://api.github.com/repos/Clash-Projects/LastWave-Native/releases/latest")
+                    .url("https://api.github.com/repos/happy-birthday-yaar/OliveWave-native/releases/latest")
                     .header("Accept", "application/vnd.github.v3+json")
                     .header("User-Agent", "OliveWave-Android")
                     .build()

@@ -160,6 +160,7 @@ import com.olivewave.app.ui.common.ExpressiveShuffleButton
 import com.olivewave.app.ui.common.HeaderActionIcon
 import com.olivewave.app.ui.common.rememberSkeletonPulse
 import com.olivewave.app.ui.common.skeletonTone
+import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMiniTrayData
 import com.olivewave.app.ui.common.TrackMiniTraySheet
@@ -205,24 +206,26 @@ internal fun ExpressiveGreetingHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (formattedDate.isNotBlank()) {
             Text(
                 text = formattedDate.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = 1.2.sp,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 11.sp,
+                    letterSpacing = 1.6.sp,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )
         }
         Text(
             text = greeting,
             style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 32.sp,
-                lineHeight = 38.sp,
-                letterSpacing = (-0.8).sp,
+                fontSize = 34.sp,
+                lineHeight = 40.sp,
+                letterSpacing = (-1.0).sp,
             ),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -233,20 +236,25 @@ internal fun ExpressiveGreetingHeader(
 @Composable
 internal fun InfiniteRadioLoadingSkeleton() {
     val pulse = rememberSkeletonPulse()
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .height(264.dp)
+            .skeletonTone(pulse, RoundedCornerShape(CardTokens.heroCornerRadius)),
     ) {
-        val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Column(
-            modifier = Modifier.fillMaxWidth().height(212.dp).padding(horizontal = 20.dp, vertical = 18.dp),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(Modifier.size(96.dp, 24.dp).skeletonTone(pulse, CircleShape, placeholderColor))
-            Box(Modifier.size(160.dp, 24.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+            Box(Modifier.size(180.dp, 26.dp).skeletonTone(pulse, RoundedCornerShape(6.dp), placeholderColor))
             Box(Modifier.size(224.dp, 14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
-            Box(Modifier.size(96.dp, 48.dp).skeletonTone(pulse, CircleShape, placeholderColor))
+            Box(Modifier.size(112.dp, 44.dp).skeletonTone(pulse, CircleShape, placeholderColor))
         }
     }
 }
@@ -262,18 +270,18 @@ internal fun QuickTilesLoadingSkeleton() {
     ) {
         items(4) {
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f),
-                modifier = Modifier.width(136.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                modifier = Modifier.width(148.dp),
             ) {
-                Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(14.dp), placeholderColor))
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), placeholderColor))
                     Column(
-                        Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        Modifier.fillMaxWidth().padding(top = 10.dp, start = 2.dp, end = 2.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Box(Modifier.width(80.dp).height(16.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
-                        Box(Modifier.width(56.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+                        Box(Modifier.width(88.dp).height(16.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
+                        Box(Modifier.width(60.dp).height(13.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
                     }
                 }
             }
@@ -288,120 +296,136 @@ internal fun InfiniteRadioHero(
 ) {
     val haptics = LocalHapticFeedback.current
     val heroArt = quickPicks.firstOrNull { !it.artworkUrl.isNullOrBlank() }?.artworkUrl
-    // Full rounded card on the same 16dp margin as every other shelf: the old
-    // flat-bottom sheet read as a separate panel, not an editorial hero.
-    val heroShape = RoundedCornerShape(24.dp)
-    Surface(
-        shape = heroShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-        tonalElevation = 2.dp,
+    val shape = RoundedCornerShape(CardTokens.heroCornerRadius)
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .height(264.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                ),
+            ),
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            if (!heroArt.isNullOrBlank()) {
-                AsyncImage(
-                    model = heroArt,
+        if (!heroArt.isNullOrBlank()) {
+            AsyncImage(
+                model = heroArt,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                Icons.Rounded.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 12.dp)
+                    .size(150.dp),
+            )
+        }
+        // Two scrims: a short top one keeps the eyebrow pill readable, a long
+        // bottom one carries the overlaid title over any artwork.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.28f),
+                        0.35f to Color.Transparent,
+                    ),
+                ),
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.42f to Color.Transparent,
+                        0.72f to Color.Black.copy(alpha = 0.45f),
+                        1f to Color.Black.copy(alpha = 0.84f),
+                    ),
+                ),
+        )
+
+        Surface(
+            shape = CircleShape,
+            color = Color.White.copy(alpha = 0.16f),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(18.dp),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.AutoAwesome,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    // Paint alpha, not Modifier.alpha: a layer alpha re-rendered the
-                    // full-width card offscreen on every frame Home was drawn.
-                    alpha = 0.38f,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(212.dp),
+                    tint = Color.White,
+                    modifier = Modifier.size(12.dp),
+                )
+                Text(
+                    "MADE FOR YOU",
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(212.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-                                MaterialTheme.colorScheme.surfaceContainer,
-                            ),
-                        ),
-                    ),
+        }
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "Infinite Radio",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 30.sp,
+                    lineHeight = 34.sp,
+                    letterSpacing = (-0.6).sp,
+                ),
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
             )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Text(
+                text = "An endless station shaped by your listening",
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                color = Color.White.copy(alpha = 0.78f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(6.dp))
+            Button(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    onPlay()
+                },
+                enabled = quickPicks.isNotEmpty(),
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
+                modifier = Modifier.height(46.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Icon(
-                                Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(12.dp),
-                            )
-                            Text(
-                                "MADE FOR YOU",
-                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp),
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-                Text(
-                    text = "Infinite Radio",
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, letterSpacing = (-0.4).sp),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    text = "An endless station shaped by your listening",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(2.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onPlay()
-                        },
-                        enabled = quickPicks.isNotEmpty(),
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                        modifier = Modifier.height(44.dp),
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.feed_play_cd), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.feed_play_cd), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -429,10 +453,18 @@ internal fun TasteStrip(
         ) {
             items(tags, key = { it }, contentType = { "filter_tag" }) { tag ->
                 val isLoading = launching?.equals(tag.displayName(), ignoreCase = true) == true
+                val haptics = LocalHapticFeedback.current
                 Surface(
-                    onClick = { onTagClick(tag) },
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onTagClick(tag)
+                    },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        0.5.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                    ),
                     modifier = Modifier,
                 ) {
                     Row(
@@ -442,7 +474,7 @@ internal fun TasteStrip(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .size(7.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primary),
                         )
@@ -493,79 +525,70 @@ internal fun PinnedChipsBar(
         ) {
             // 1. (All) button chip at index 0
             item(key = "chip_all") {
-                val isAllSelected = selectedChip == null
-                val bgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (isAllSelected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                    label = "allTabBg",
-                )
-                val textColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (isAllSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "allTabText",
-                )
-
-                Surface(
+                FeedChip(
+                    label = "All",
+                    selected = selectedChip == null,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onChipClick(null)
                     },
-                    shape = RoundedCornerShape(16.dp),
-                    color = bgColor,
-                    modifier = Modifier.height(40.dp),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 16.dp),
-                    ) {
-                        Text(
-                            text = "All",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = textColor,
-                            maxLines = 1,
-                        )
-                    }
-                }
+                )
             }
 
             // 2. The mood / activity chips
             items(chips, key = { it.title }, contentType = { "filter_chip" }) { chip ->
-                val isSelected = selectedChip == chip || selectedChip?.title.equals(chip.title, ignoreCase = true)
-                val bgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                    label = "tabBg",
-                )
-                val textColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "tabText",
-                )
-
-                Surface(
+                FeedChip(
+                    label = chip.title,
+                    selected = selectedChip == chip || selectedChip?.title.equals(chip.title, ignoreCase = true),
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onChipClick(chip)
                     },
-                    shape = RoundedCornerShape(16.dp),
-                    color = bgColor,
-                    modifier = Modifier.height(40.dp),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 14.dp),
-                    ) {
-                        Text(
-                            text = chip.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = textColor,
-                            maxLines = 1,
-                        )
-                    }
-                }
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun FeedChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val background by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+        label = "chipBg",
+    )
+    val textColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "chipText",
+    )
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = background,
+        border = if (selected) null else androidx.compose.foundation.BorderStroke(
+            0.5.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        ),
+        modifier = Modifier.height(40.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = textColor,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -575,10 +598,16 @@ internal fun QuickTilesGrid(
     tiles: List<FeedQuickTile>,
     onTileClick: (FeedQuickTile) -> Unit,
 ) {
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.foundation.lazy.LazyRow(
+        state = rowState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
+            rowState,
+            snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
+        ),
     ) {
         items(
             items = tiles,
@@ -599,7 +628,7 @@ internal fun QuickTileCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val tileShape = RoundedCornerShape(18.dp)
+    val tileShape = RoundedCornerShape(20.dp)
 
     // Per-type vibrant gradient pairs for the artwork/icon box matching modern expressive designs
     val isYtLikedTile = tile.collection == "yt_liked" || tile.playlistId == "yt_liked"
@@ -642,27 +671,27 @@ internal fun QuickTileCard(
             isMyMixTile -> MaterialTheme.colorScheme.surfaceVariant
             isDiscoverTile -> MaterialTheme.colorScheme.tertiaryContainer
             isNewReleasesTile -> MaterialTheme.colorScheme.errorContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f)
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)
         },
         border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.10f),
+            0.5.dp,
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
         ),
         modifier = modifier
-            .width(136.dp)
+            .width(148.dp)
             .cardPressable(onClick = onClick),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(10.dp),
+                .padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(iconGradient),
                 contentAlignment = Alignment.Center,
             ) {
@@ -671,42 +700,42 @@ internal fun QuickTileCard(
                         Icons.Rounded.ThumbUp,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else if (isLocalLikedTile) {
                     Icon(
                         Icons.Rounded.Favorite,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else if (isMixTile) {
                     Icon(
                         Icons.Rounded.AutoAwesome,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else if (isMyMixTile) {
                     Icon(
                         Icons.Rounded.AllInclusive,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else if (isDiscoverTile) {
                     Icon(
                         Icons.Rounded.Explore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else if (isNewReleasesTile) {
                     Icon(
                         Icons.Rounded.NewReleases,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 } else {
                     ArtworkImage(
@@ -722,14 +751,14 @@ internal fun QuickTileCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, start = 2.dp, end = 2.dp),
+                    .padding(top = 10.dp, start = 2.dp, end = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = tile.title,
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 13.sp,
-                        lineHeight = 16.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                     maxLines = 2,
@@ -741,12 +770,12 @@ internal fun QuickTileCard(
                     Text(
                         text = finalSubtitle,
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             lineHeight = 14.sp,
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                     )
                 }
             }
@@ -778,14 +807,16 @@ internal fun QuickPicksRows(
     ) {
         itemsIndexed(columns) { columnIndex, column ->
             Column(
-                modifier = Modifier.fillParentMaxWidth(widthFraction),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .fillParentMaxWidth(widthFraction)
+                    .staggeredEntrance(columnIndex),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 column.forEachIndexed { rowIndex, track ->
                     val overallIndex = columnIndex * 3 + rowIndex
                     val isCurrent = track.videoId.isNotBlank() && track.videoId == currentPlayingVideoId
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                         else Color.Transparent,
                         border = null,
@@ -799,7 +830,7 @@ internal fun QuickPicksRows(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
@@ -820,10 +851,10 @@ internal fun QuickPicksRows(
                                     )
                                 }
                             }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     track.title,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                                     fontWeight = FontWeight.SemiBold,
                                     // One line keeps every row the same height; a long
                                     // title wrapping to two made its row taller than the rest.
@@ -834,8 +865,8 @@ internal fun QuickPicksRows(
                                 )
                                 Text(
                                     ArtistHelper.primaryArtist(track.artist),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(start = 2.dp),

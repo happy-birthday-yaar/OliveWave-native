@@ -1,6 +1,6 @@
 /*
  * Central design tokens and sizing calculation for the YouTube Music style card system.
- * Uniform cover height across square and wide cards, small corner radius (4dp),
+ * Uniform cover height across square and wide cards, one editorial corner radius,
  * two-line fixed text container, and tighter feed spacing.
  */
 package com.olivewave.app.ui.feed.cards
@@ -37,7 +37,13 @@ object CardTokens {
     val MAX_COVER_HEIGHT: Dp = 200.dp
 
     /** Soft corner radius for covers (Apple Music-like). */
-    val coverCornerRadius: Dp = 10.dp
+    val coverCornerRadius: Dp = 14.dp
+
+    /** Corner radius for editorial containers: heroes, spotlight, big feature cards. */
+    val heroCornerRadius: Dp = 28.dp
+
+    /** Corner radius for grouped surfaces: community cards, shelf cards, menus. */
+    val groupCornerRadius: Dp = 20.dp
 
     /** Consistent horizontal gap between cards in a feed row (10-12dp). */
     val cardGap: Dp = 12.dp
@@ -54,7 +60,7 @@ object CardTokens {
     /** Spacing between title and info line inside text container. */
     val titleToInfoGap: Dp = 2.dp
 
-    /** Typography tokens: 14sp medium title, 12sp muted info. */
+    /** Typography tokens: 14sp title (shared with mood tiles), 12sp muted info. */
     val titleFontSize: TextUnit = 14.sp
     val titleLineHeight: TextUnit = 20.sp
     val infoFontSize: TextUnit = 12.sp

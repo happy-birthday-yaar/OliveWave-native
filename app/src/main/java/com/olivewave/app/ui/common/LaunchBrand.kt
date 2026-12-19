@@ -134,7 +134,10 @@ internal fun LaunchBrandHost(
     val progress = remember { Animatable(0f) }
     val background = MaterialTheme.colorScheme.background
     val splashBackground = colorResource(R.color.splash_background)
-    val iconBackground = colorResource(appIcon.backgroundRes)
+    // The default splash is the OliveWave mark on the brand canvas, not the launcher badge.
+    val iconBackground = colorResource(
+        if (appIcon == AppIcon.DEFAULT) R.color.splash_background else appIcon.backgroundRes
+    )
     val iconForeground = colorResource(appIcon.foregroundRes)
     val headerForeground = MaterialTheme.colorScheme.onSurface
     val glyph = painterResource(appIcon.logoRes)

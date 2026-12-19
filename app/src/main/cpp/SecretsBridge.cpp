@@ -404,7 +404,7 @@ static size_t reconstructClientSecret(
 }  // namespace
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_OliveWave_app_data_lossless_NativeSecrets_nativeSignAddonRequest(
+Java_com_olivewave_app_data_lossless_NativeSecrets_nativeSignAddonRequest(
     JNIEnv* env,
     jclass,
     jobject context,

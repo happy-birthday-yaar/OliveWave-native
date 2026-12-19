@@ -85,17 +85,17 @@ fun ShelfFeaturedCard(
             },
             onSuccess = { imageReady = true },
         )
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.5f).align(Alignment.TopCenter)
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.76f), Color.Transparent))))
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.46f).align(Alignment.BottomCenter)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
+        Box(Modifier.fillMaxWidth().fillMaxHeight(0.34f).align(Alignment.TopCenter)
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.62f), Color.Transparent))))
+        Box(Modifier.fillMaxWidth().fillMaxHeight(0.42f).align(Alignment.BottomCenter)
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.60f)))))
         Row(Modifier.fillMaxWidth().align(Alignment.TopStart).padding(start = 16.dp, top = 10.dp, end = 4.dp),
             verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
-                Text(title, fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold,
+                Text(title, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(3.dp))
-                Text(artist, fontSize = 14.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.76f),
+                Text(artist, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.78f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onMenuClick != null) IconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp)) {

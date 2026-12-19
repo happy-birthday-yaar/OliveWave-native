@@ -384,9 +384,15 @@ internal fun CommunityItemCard(
 internal fun FeedMediaRow(
     content: LazyListScope.() -> Unit,
 ) {
+    val rowState = rememberLazyListState()
     LazyRow(
+        state = rowState,
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
+        flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
+            rowState,
+            snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
+        ),
         modifier = Modifier.padding(top = 12.dp),
         content = content,
     )
@@ -415,36 +421,28 @@ internal fun FeedMediaCard(
             // No onClick here on purpose: the outer cardPressable owns tap +
             // long-press for the whole card. An inner clickable Surface would
             // swallow the press and starve the long-press tray.
-            Surface(
-                shape = RoundedCornerShape(CardTokens.coverCornerRadius),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            com.olivewave.app.ui.feed.cards.CardArtwork(
+                title = title,
+                subtitle = subtitle,
+                artworkUrl = artworkUrl,
+                fallbackIcon = fallbackIcon,
                 modifier = Modifier.fillMaxSize(),
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    ArtworkImage(
-                        name = title,
-                        artist = subtitle,
-                        embeddedUrl = artworkUrl,
-                        fallbackIcon = fallbackIcon,
-                        modifier = Modifier.fillMaxSize(),
+            )
+            if (badgeText != null) {
+                Surface(
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Black.copy(alpha = 0.55f),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp),
+                ) {
+                    Text(
+                        badgeText,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.7.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                     )
-                    if (badgeText != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.78f),
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(8.dp),
-                        ) {
-                            Text(
-                                badgeText,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -490,35 +488,29 @@ internal fun RecentTrackCard(
             .width(cardWidth)
             .cardPressable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Surface(
-            shape = RoundedCornerShape(CardTokens.coverCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.width(cardWidth).height(coverHeight),
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                ArtworkImage(
-                    name = track.name,
-                    artist = primaryArtistName,
-                    embeddedUrl = track.artworkUrl,
-                    fallbackIcon = Icons.Rounded.MusicNote,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                if (ago != null) {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.Black.copy(alpha = 0.62f),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp),
-                    ) {
-                        Text(
-                            ago,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
+        Box(Modifier.width(cardWidth).height(coverHeight)) {
+            com.olivewave.app.ui.feed.cards.CardArtwork(
+                title = track.name,
+                subtitle = primaryArtistName,
+                artworkUrl = track.artworkUrl,
+                fallbackIcon = Icons.Rounded.MusicNote,
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (ago != null) {
+                Surface(
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Black.copy(alpha = 0.55f),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp),
+                ) {
+                    Text(
+                        ago,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.4.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    )
                 }
             }
         }
@@ -537,65 +529,62 @@ internal fun ChartTrackCard(
 ) {
     val isTop3 = rank <= 3
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = if (isTop3) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-        else Color.Transparent,
-        border = null,
+        shape = RoundedCornerShape(20.dp),
+        color = if (isTop3) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f)
+        else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f),
+        border = BorderStroke(
+            0.5.dp,
+            MaterialTheme.colorScheme.onSurface.copy(alpha = if (isTop3) 0.10f else 0.05f),
+        ),
         modifier = Modifier
-            .width(288.dp)
-            .height(76.dp)
+            .width(304.dp)
+            .height(84.dp)
             .cardPressable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Text(
                 text = String.format("%02d", rank),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 fontWeight = FontWeight.Black,
                 color = if (isTop3) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.width(40.dp),
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                modifier = Modifier.width(46.dp),
             )
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.size(56.dp),
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    ArtworkImage(
-                        name = track.title,
-                        artist = ArtistHelper.primaryArtist(track.artist),
-                        embeddedUrl = track.artworkUrl,
-                        fallbackIcon = Icons.Rounded.TrendingUp,
-                        modifier = Modifier.fillMaxSize(),
+            Box(Modifier.size(60.dp)) {
+                com.olivewave.app.ui.feed.cards.CardArtwork(
+                    title = track.title,
+                    subtitle = ArtistHelper.primaryArtist(track.artist),
+                    artworkUrl = track.artworkUrl,
+                    fallbackIcon = Icons.Rounded.TrendingUp,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(3.dp)
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.55f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(15.dp),
                     )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(3.dp)
-                            .size(22.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.55f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
                 }
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = track.title,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -606,7 +595,7 @@ internal fun ChartTrackCard(
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                 )
             }
         }

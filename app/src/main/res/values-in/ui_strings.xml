@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm hanya memungkinkan scrobbling melalui sesi yang ditandatangani, dan satu-satunya cara untuk mendapatkannya tanpa browser adalah dengan kata sandi Anda. Itu dikirim sekali, langsung ke Last.fm melalui HTTPS, dan tidak pernah disimpan."</string>
     <string name="set_sync_retry" formatted="false">"Pass terakhir gagal — akan mencoba lagi secara otomatis"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Frase vokal utama · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • kemungkinan besar cocok"</string>
     <string name="player_linked" formatted="false">"Tertaut"</string>

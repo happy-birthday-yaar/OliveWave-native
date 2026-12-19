@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Logo putih dengan garis strip hitam</string>
     <string name="app_icon_black">\"hitam obsidia\"</string>
     <string name="app_icon_black_sub">Logo hitam dengan garis strip putih</string>
-    <string name="settings_OliveWave_theme">Tema Khas OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Palet logo khusus • Electric Lime &amp; Obsidian Teal</string>
+    <string name="settings_olivewave_theme">Tema Khas OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Palet logo khusus • Electric Lime &amp; Obsidian Teal</string>
     <string name="settings_amoled">Mode AMOLED</string>
     <string name="settings_amoled_sub">Latar hitam pekat</string>
     <string name="settings_legacy_colors">Gunakan warna lama</string>

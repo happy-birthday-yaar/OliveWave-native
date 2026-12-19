@@ -319,6 +319,7 @@ import com.olivewave.app.ui.theme.isLiquidGlassBackdropSupported
 import com.olivewave.app.ui.theme.LocalLiquidGlassBackdrop
 import com.olivewave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
 import com.olivewave.app.ui.theme.LiquidGlassPreset
+import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import android.graphics.Bitmap
@@ -473,8 +474,11 @@ internal fun FullPlayerLandscape(
                         splitArtists.forEachIndexed { index, artName ->
                             Text(
                                 text = artName,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = playerForeground.copy(alpha = 0.64f),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = (-0.1).sp,
+                                ),
+                                color = playerForeground.copy(alpha = 0.72f),
                                 maxLines = 1,
                                 modifier = Modifier
                                     .clickable(
@@ -487,7 +491,7 @@ internal fun FullPlayerLandscape(
                                 Text(
                                     text = ", ",
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = playerForeground.copy(alpha = 0.45f),
+                                    color = playerForeground.copy(alpha = 0.50f),
                                     maxLines = 1,
                                 )
                             }
@@ -776,10 +780,10 @@ internal fun LandscapeArtworkPane(
                 BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     val sleeveSize = (minOf(maxWidth, maxHeight) * 0.84f).coerceAtMost(560.dp)
                     Surface(
-                        shape = RoundedCornerShape(22.dp),
+                        shape = SquircleShape(22.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
                         tonalElevation = 6.dp,
-                        shadowElevation = if (state.isPlaying) 28.dp else 12.dp,
+                        shadowElevation = if (state.isPlaying) 32.dp else 16.dp,
                         modifier = Modifier
                             .size(sleeveSize)
                             .graphicsLayer {

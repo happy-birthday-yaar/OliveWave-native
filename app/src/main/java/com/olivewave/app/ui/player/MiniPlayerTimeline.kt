@@ -30,6 +30,7 @@ internal fun MiniPlayerTimeline(
     fallbackDurationMs: Long,
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
+    cornerRadius: androidx.compose.ui.unit.Dp? = null,
 ) {
     val progress = remember(trackKey) { Animatable(0f) }
     val windowActive = rememberPlayerWindowActive()
@@ -69,7 +70,11 @@ internal fun MiniPlayerTimeline(
                 val top = inset
                 val right = size.width - inset
                 val bottom = size.height - inset
-                val radius = ((size.minDimension - strokeWidth) / 2f).coerceAtLeast(0f)
+                val radius = if (cornerRadius != null) {
+                    (cornerRadius.toPx() - inset).coerceAtLeast(0f)
+                } else {
+                    ((size.minDimension - strokeWidth) / 2f).coerceAtLeast(0f)
+                }
                 val path = Path().apply {
                     moveTo(size.width / 2f, top)
                     lineTo(right - radius, top)

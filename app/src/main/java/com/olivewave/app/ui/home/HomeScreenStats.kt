@@ -377,7 +377,10 @@ private fun rememberAnimatedCount(target: Long): Long {
             ),
         )
     }
-    return animated.value.toLong()
+    // Derived on the displayed integer: recomposes only when the number changes,
+    // not on every animation frame.
+    val display by remember { derivedStateOf { animated.value.toLong() } }
+    return display
 }
 
 @Composable

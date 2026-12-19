@@ -175,6 +175,8 @@ import com.olivewave.app.ui.common.rememberWindowSizeClass
 import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
 import com.olivewave.app.ui.common.ExpressiveInlineLoadingIndicator
+import com.olivewave.app.ui.common.expressivePressScale
+import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.navigation.ArtistAlbumNavigator
@@ -288,8 +290,8 @@ internal fun HomeShelfCard(
                             }
                         },
                         contentType = { _, item -> item::class.java.simpleName },
-                    ) { _, shelfItem ->
-                        Box(Modifier.animateItem()) {
+                    ) { index, shelfItem ->
+                        Box(Modifier.animateItem().staggeredEntrance(index)) {
                             NativeShelfItemCard(
                                 shelfItem = shelfItem,
                                 shelfTitle = shelf.title,
@@ -437,7 +439,9 @@ private const val SPOTLIGHT_AUTO_ADVANCE_MS = 5_000L
 @Composable
 internal fun SpotlightPager(items: List<FeedSpotlight>, card: @Composable (FeedSpotlight) -> Unit) {
     if (items.size < 2) {
-        items.firstOrNull()?.let { card(it) }
+        items.firstOrNull()?.let {
+            Box(Modifier.padding(horizontal = 16.dp)) { card(it) }
+        }
         return
     }
     val context = LocalContext.current
@@ -468,6 +472,8 @@ internal fun SpotlightPager(items: List<FeedSpotlight>, card: @Composable (FeedS
     }
     HorizontalPager(
         state = pagerState,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        pageSpacing = 8.dp,
         modifier = Modifier.pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {
@@ -487,22 +493,17 @@ internal fun SpotlightHeroCard(
     onLongClick: (() -> Unit)? = null,
 ) {
     val primaryArtistName = remember(spotlight.artistName) { ArtistHelper.primaryArtist(spotlight.artistName) }
-    val gradientBrush = Brush.linearGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
-        ),
-        start = Offset(0f, 0f),
-        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+    val container = MaterialTheme.colorScheme.surfaceContainer
+    val scrim = Brush.verticalGradient(
+        0f to container.copy(alpha = 0.25f),
+        0.5f to container.copy(alpha = 0.82f),
+        1f to container,
     )
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 2.dp,
+        shape = RoundedCornerShape(CardTokens.heroCornerRadius),
+        color = container,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .cardPressable(
                 onClick = onOpenArtist,
                 onLongClick = onLongClick,
@@ -516,27 +517,25 @@ internal fun SpotlightHeroCard(
                     contentScale = ContentScale.Crop,
                     // Paint alpha, not Modifier.alpha: a layer alpha re-rendered the
                     // full-width card offscreen on every frame Home was drawn.
-                    alpha = 0.28f,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
+                    alpha = 0.30f,
+                    modifier = Modifier.matchParentSize(),
                 )
             }
-            Box(
+            Box(Modifier.matchParentSize().background(scrim))
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(gradientBrush)
                     .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Icon(
                             Icons.Rounded.AutoAwesome,
@@ -559,10 +558,14 @@ internal fun SpotlightHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Surface(
-                        onClick = onOpenArtist,
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.size(76.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                        ),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(92.dp),
                     ) {
                         if (!spotlight.artworkUrl.isNullOrBlank()) {
                             AsyncImage(
@@ -583,12 +586,16 @@ internal fun SpotlightHeroCard(
                         }
                     }
 
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(
                             primaryArtistName,
-                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp),
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontSize = 26.sp,
+                                lineHeight = 30.sp,
+                                letterSpacing = (-0.5).sp,
+                            ),
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(start = 2.dp),
@@ -630,7 +637,7 @@ internal fun SpotlightHeroCard(
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f).height(42.dp),
+                        modifier = Modifier.weight(1f).height(44.dp),
                     ) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -640,7 +647,7 @@ internal fun SpotlightHeroCard(
                         onClick = onOpenArtist,
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8f),
-                        modifier = Modifier.weight(1f).height(42.dp),
+                        modifier = Modifier.weight(1f).height(44.dp),
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
@@ -652,7 +659,6 @@ internal fun SpotlightHeroCard(
                         }
                     }
                 }
-            }
             }
         }
     }
@@ -666,12 +672,14 @@ internal fun ArtistAvatarCard(
 ) {
     val haptics = LocalHapticFeedback.current
     val primaryArtistName = remember(artist.name) { ArtistHelper.primaryArtist(artist.name) }
+    val interaction = remember { MutableInteractionSource() }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(100.dp)
+            .width(104.dp)
+            .expressivePressScale(interaction, targetScale = 0.94f)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -679,23 +687,19 @@ internal fun ArtistAvatarCard(
                 },
             ),
     ) {
-        Box(modifier = Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(96.dp), contentAlignment = Alignment.Center) {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = if (isTop) androidx.compose.foundation.BorderStroke(
+                border = if (isTop) BorderStroke(
                     2.dp,
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                ) else androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                ) else BorderStroke(
+                    0.5.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                 ),
                 shadowElevation = if (isTop) 6.dp else 0.dp,
-                modifier = Modifier.size(88.dp),
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
+                modifier = Modifier.size(92.dp),
             ) {
                 if (!artist.artworkUrl.isNullOrBlank()) {
                     AsyncImage(
@@ -754,11 +758,11 @@ internal fun HomeContainerSection(
     Column(
         // Rows and headers own their 16dp content padding, so the section adds
         // none horizontally: every edge in the feed lines up on one 16dp margin.
-        // Asymmetric vertical padding gives the editorial gap between sections
-        // without a dead band under the last row.
+        // The 24dp top gap is the editorial air between sections; the rows
+        // already carry their own bottom text area, so no dead band follows.
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 16.dp, bottom = 4.dp),
+            .padding(top = 24.dp),
         content = content,
     )
 }

@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"কিক কিউ +%1$s মিলিসেকেন্ড"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm শুধুমাত্র সাইন-ইন করা সেশনের মাধ্যমে স্ক্রবলিং অনুমোদন করে, এবং ব্রাউজার ছাড়া এটি পাওয়ার একমাত্র উপায় হলো আপনার পাসওয়ার্ড ব্যবহার করা। এটি HTTPS-এর মাধ্যমে সরাসরি Last.fm-এ একবারই পাঠানো হয় এবং কোথাও সংরক্ষণ করা হয় না।"</string>
     <string name="set_sync_retry" formatted="false">"সর্বশেষ প্রচেষ্টা ব্যর্থ হয়েছে — স্বয়ংক্রিয়ভাবে পুনরায় চেষ্টা করা হবে"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"মূল কণ্ঠের ফ্রেজিং · 300–3,200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • সম্ভাব্য মিল"</string>
     <string name="player_linked" formatted="false">"সংযুক্ত"</string>

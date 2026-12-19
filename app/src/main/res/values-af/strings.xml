@@ -110,8 +110,8 @@
     <string name="app_icon_white_sub">Wit logo met swart lyne</string>
     <string name="app_icon_black">Obsidiaan swart</string>
     <string name="app_icon_black_sub">Swart logo met wit strype</string>
-    <string name="settings_OliveWave_theme">OliveWave Kenmerk Tema</string>
-    <string name="settings_OliveWave_theme_sub">Pasgemaakte logo kleurpallet • Elektriese Lemmetjie &amp; Obsidiaan Blougroen</string>
+    <string name="settings_olivewave_theme">OliveWave Kenmerk Tema</string>
+    <string name="settings_olivewave_theme_sub">Pasgemaakte logo kleurpallet • Elektriese Lemmetjie &amp; Obsidiaan Blougroen</string>
     <string name="settings_amoled">AMOLED Modus</string>
     <string name="settings_amoled_sub">Suiwer swart agtergrond (Slegs Swartmodus)</string>
     <string name="settings_legacy_colors">Gebruik ou kleure</string>

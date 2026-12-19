@@ -36,7 +36,7 @@
     <string name="wave_widget_playlist_recent">Récentes</string>
     <string name="wave_widget_playlist_most_played">Les plus joués</string>
     <string name="wave_widget_preview_title">Courant de minuit</string>
-    <string name="wave_widget_preview_artist">Dernière vague radio</string>
+    <string name="wave_widget_preview_artist">Radio OliveWave</string>
     <string name="wave_widget_preview_next_one">Après &#183; Lumen</string>
     <string name="wave_widget_preview_next_two">Faible marée &#183; Nocturne</string>
     <string name="wave_widget_preview_next_three">Signal de la Floraison &#183; Arc</string>
@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Logo blanc avec bandes noires</string>
     <string name="app_icon_black">Noir Obsidienne</string>
     <string name="app_icon_black_sub">Logo noir avec bandes blanches</string>
-    <string name="settings_OliveWave_theme">Thème de signature OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Palette de logo Bespoke • Verre Électrique &amp; Turquoise Obsidienne</string>
+    <string name="settings_olivewave_theme">Thème de signature OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Palette de logo Bespoke • Verre Électrique &amp; Turquoise Obsidienne</string>
     <string name="settings_amoled">Mode AMOLED</string>
     <string name="settings_amoled_sub">Fond noir pur</string>
     <string name="settings_legacy_colors">Utiliser les couleurs anciennes</string>
@@ -722,7 +722,7 @@
     <string name="menu_start_mix_short">Démarrer un mixage</string>
     <string name="menu_audio_details">Détails de l\'audio</string>
     <string name="menu_cast_short">Diffusion</string>
-    <string name="settings_jam_title">Dernier Jam</string>
+    <string name="settings_jam_title">OliveWave Jam</string>
     <string name="settings_jam_sub">Écoutez ensemble en temps réel \u2022 Hôte ou rejoignez le code</string>
     <!-- Playlists screen -->
     <string name="pl_sort_newest">Le plus récent en premier</string>
@@ -1043,7 +1043,7 @@
     <string name="set_lfm_disc_title">Déconnecter Last.fm ?</string>
     <string name="set_lfm_disc_text">Pause globale des scrobbles. Vos statistiques passent à l\'historique d\'écoute local – rien n\'est supprimé.</string>
     <string name="set_lfm_disc_btn">Déconnecter</string>
-    <string name="set_about_title">Dernière vague</string>
+    <string name="set_about_title">OliveWave</string>
     <string name="set_color_title">Couleur personnalisée</string>
     <string name="set_hue">Teinte</string>
     <string name="set_sat">Saturation</string>

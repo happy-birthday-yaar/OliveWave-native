@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"底鼓起始点 +%1$s 毫秒"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm 仅允许通过已签名的会话提交听歌记录；不使用浏览器时，需要密码获取会话。密码仅通过 HTTPS 直接发送给 Last.fm 一次，绝不会保存。"</string>
     <string name="set_sync_retry" formatted="false">"上次同步失败，将自动重试"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord 社区"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord 社区"</string>
     <string name="haptics_vocals_sub" formatted="false">"主唱乐句 · 300–3,200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • 可能匹配"</string>
     <string name="player_linked" formatted="false">"已关联"</string>

@@ -119,7 +119,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
@@ -341,6 +340,7 @@ import com.olivewave.app.ui.theme.LocalLiquidGlassMediaBackdrop
 import com.olivewave.app.ui.theme.LocalLiquidGlassClearControls
 import com.olivewave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
 import com.olivewave.app.ui.theme.LiquidGlassPreset
+import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import android.graphics.Bitmap
@@ -1363,7 +1363,7 @@ internal fun FullPlayer(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .height(56.dp)
                                 .padding(horizontal = if (isTabletLandscape) 32.dp else 20.dp)
                                 .playerVerticalSwipe(enabled = currentTab == FullPlayerTab.QUEUE),
                         ) {
@@ -1399,7 +1399,7 @@ internal fun FullPlayer(
                                 Icon(
                                     if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.Rounded.ArrowBack else Icons.Rounded.ExpandMore,
                                     if (currentTab != FullPlayerTab.NOW_PLAYING) textContext.getString(R.string.player_back_to_player) else textContext.getString(R.string.player_minimize_player),
-                                    modifier = Modifier.size(26.dp),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
                             // Apple's now playing keeps the top bar empty between the
@@ -1504,7 +1504,7 @@ internal fun FullPlayer(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(2.dp))
                     }
                 }
                 }
@@ -1890,7 +1890,7 @@ internal fun FullPlayer(
                                     ) {
                                         val artworkSize = (minOf(maxWidth, maxHeight) - 6.dp)
                                             .coerceAtLeast(0.dp)
-                                            .coerceAtMost(if (isTablet) 460.dp else 370.dp)
+                                            .coerceAtMost(if (isTablet) 480.dp else 384.dp)
 
                                         if (sleeveAlpha > 0.001f) {
                                             if (isVideoActive) {
@@ -1984,11 +1984,11 @@ internal fun FullPlayer(
                                             )
 
                                             Surface(
-                                                shape = RoundedCornerShape(18.dp),
+                                                shape = SquircleShape(20.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f * sleeveAlpha),
                                                 tonalElevation = 0.dp,
                                                 // A fixed soft lift: Apple's artwork never pops on pause.
-                                                shadowElevation = 24.dp * sleeveAlpha,
+                                                shadowElevation = 28.dp * sleeveAlpha,
                                                 modifier = Modifier
                                                     .size(artworkSize)
                                                     .graphicsLayer {
@@ -1999,8 +1999,10 @@ internal fun FullPlayer(
                                             ) {
                                                 PlayerArtwork(
                                                     track = track,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                    corner = 18.dp,
+                                                    // The squircle clip is repeated inside: the canvas is a
+                                                    // TextureView and must be clipped at its own layer too.
+                                                    modifier = Modifier.fillMaxSize().clip(SquircleShape(20.dp)),
+                                                    corner = 0.dp,
                                                     canvas = if (showSleeveCanvas) canvas else null,
                                                     isPlaying = state.isPlaying,
                                                     pausedForTransition = dismissPaused || currentTab != FullPlayerTab.NOW_PLAYING,
@@ -2137,19 +2139,15 @@ internal fun FullPlayer(
                                     }
                                     }
                                     val showMiniLyricsSlot = nowPlayingMiniLyricsEnabled && !playerLyricsActive
-                                    Spacer(Modifier.height(if (showMiniLyricsSlot) 6.dp else 10.dp))
+                                    Spacer(Modifier.height(if (showMiniLyricsSlot) 2.dp else 6.dp))
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = if (isVideoActive) 20.dp else 0.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
-                                    // Keep artwork and utility pills fixed while lifting compact-player controls.
                                     Column(
-                                        modifier = Modifier.fillMaxWidth().offset(
-                                            y = (if (showMiniLyricsSlot) (-4).dp else (-8).dp) -
-                                                (if (canvasFullBleedEnabled) 0.dp else 24.dp),
-                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
                                     NowPlayingMiniLyrics(
@@ -2164,7 +2162,7 @@ internal fun FullPlayer(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                                     )
                                     if (showMiniLyricsSlot) {
-                                        Spacer(Modifier.height(6.dp))
+                                        Spacer(Modifier.height(8.dp))
                                     }
                                     Row(
                                         Modifier
@@ -2209,8 +2207,11 @@ internal fun FullPlayer(
                                                 splitArtists.forEachIndexed { index, artName ->
                                                     Text(
                                                         text = artName,
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        color = playerForeground.copy(alpha = 0.64f),
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            fontWeight = FontWeight.Medium,
+                                                            letterSpacing = (-0.1).sp,
+                                                        ),
+                                                        color = playerForeground.copy(alpha = 0.72f),
                                                         maxLines = 1,
                                                         modifier = Modifier
                                                             .clickable(
@@ -2223,7 +2224,7 @@ internal fun FullPlayer(
                                                         Text(
                                                             text = ", ",
                                                             style = MaterialTheme.typography.bodyLarge,
-                                                            color = playerForeground.copy(alpha = 0.45f),
+                                                            color = playerForeground.copy(alpha = 0.50f),
                                                             maxLines = 1,
                                                         )
                                                     }
@@ -2305,7 +2306,7 @@ internal fun FullPlayer(
                                             }
                                         }
                                     }
-                                    Spacer(Modifier.height(12.dp))
+                                    Spacer(Modifier.height(16.dp))
                                     SeekBar(
                                         progressState = progressState,
                                         isPlaying = state.isPlaying,
@@ -2320,7 +2321,6 @@ internal fun FullPlayer(
                                         tertiaryColor = ambientColor,
                                         telemetry = state.deckBlendTelemetry,
                                     )
-                                    Spacer(Modifier.height(0.dp))
                                     AppleMusicQualityBadge(
                                         state = state,
                                         signalPathFlow = player.signalPath,
@@ -2328,18 +2328,17 @@ internal fun FullPlayer(
                                         autoMixUi = autoMixUi,
                                         progressState = progressState,
                                         onClick = openBadge,
-                                        modifier = Modifier.offset(y = (-6).dp),
+                                        modifier = Modifier.padding(top = 2.dp),
                                     )
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(Modifier.height(14.dp))
                                     MainControls(state, player, isTranslucent = isControlsTranslucent, design = nowPlayingDesign)
                                     }
-                                    Spacer(Modifier.height(16.dp))
+                                    Spacer(Modifier.height(18.dp))
                                     PlayerUtilityControls(
                                         state = state,
                                         player = player,
                                         isTranslucent = isControlsTranslucent,
                                         onOpenAudioControls = { showAudioControls = true },
-                                        modifier = Modifier.padding(top = 4.dp),
                                     )
                                 }
                                 }

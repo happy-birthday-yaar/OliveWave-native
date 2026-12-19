@@ -6,10 +6,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/src/main/java/com/OliveWave/app/playback/**'
+      - 'app/src/main/java/com/olivewave/playback/**'
       - 'app/src/main/AndroidManifest.xml'
       - 'app/src/main/res/xml/automotive_app_desc.xml'
-      - 'app/src/test/java/com/OliveWave/app/playback/auto/**'
+      - 'app/src/test/java/com/olivewave/playback/auto/**'
   workflow_dispatch:
 
 permissions:

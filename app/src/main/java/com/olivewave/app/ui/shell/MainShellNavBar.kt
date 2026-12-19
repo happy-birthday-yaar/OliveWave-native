@@ -1,41 +1,27 @@
 package com.olivewave.app.ui.shell
 
 import androidx.compose.ui.res.stringResource
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
@@ -73,31 +59,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.graphicsLayer
 import com.olivewave.app.ui.common.ExpressiveMotion
 import com.olivewave.app.ui.common.expressivePressScale
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
-import androidx.compose.foundation.shape.CornerBasedShape
 import com.olivewave.app.ui.theme.LocalLiquidGlass
 import com.olivewave.app.ui.theme.LocalMd3NavBar
 import com.olivewave.app.ui.theme.LiquidGlassPreset
 import com.olivewave.app.ui.theme.liquidGlassChrome
-import com.olivewave.app.ui.theme.GlassEdge
-import com.olivewave.app.ui.theme.hideGlassEdgeRim
 import com.olivewave.app.ui.theme.liquidGlassContainerColor
-import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.LayerBackdrop
 
 /** Shared with any screen hosted inside [MainShell] so their scrolling
@@ -128,12 +107,6 @@ object FloatingNavDefaults {
             WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
     }
 }
-
-// Continuous curvature, not a plain rounded rect: the corners read as one
-// surface with the glass instead of four quarter-circles.
-private val DockShape: CornerBasedShape = SquircleShape(32.dp)
-
-private val PillShape: Shape = CircleShape
 
 private fun <T> navSpring() = ExpressiveMotion.spatialSpring<T>()
 
@@ -196,7 +169,7 @@ internal fun FloatingNavBar(
             horizontalArrangement = Arrangement.Center,
         ) {
             Surface(
-                shape = DockShape,
+                shape = CircleShape,
                 color = liquidGlassContainerColor(
                     MaterialTheme.colorScheme.surfaceContainerHigh,
                     enabled = liquidGlass,
@@ -204,7 +177,7 @@ internal fun FloatingNavBar(
                 ),
                 tonalElevation = if (liquidGlass) 0.dp else 6.dp,
                 shadowElevation = if (liquidGlass) 0.dp else 12.dp,
-                modifier = Modifier.liquidGlassChrome(DockShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop, interactionSource = dockInteraction),
+                modifier = Modifier.liquidGlassChrome(CircleShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop, interactionSource = dockInteraction),
             ) {
                 Row(
                     modifier = Modifier
@@ -274,7 +247,7 @@ internal fun FloatingNavPill(
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        shape = PillShape,
+        shape = CircleShape,
         color = liquidGlassContainerColor(
             MaterialTheme.colorScheme.surfaceContainerHigh,
             enabled = liquidGlass,
@@ -361,40 +334,28 @@ private fun FloatingNavItem(
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "navItemContent",
     )
-    // Animate the pill padding instead of jumping it: combined with the label
-    // expand below this gives one smooth width change. (Previously this
-    // Surface also had animateContentSize on top of the label expand — the two
-    // competing width animations clipped the pill to a rectangle and cut the
-    // label mid-switch.)
-    val horizontalPadding by animateDpAsState(
-        targetValue = if (selected) 18.dp else 12.dp,
-        animationSpec = navSpring(),
-        label = "navItemPadding",
-    )
     val interaction = remember { MutableInteractionSource() }
-    // Same glyph pop as the liquid rail: the icon leads the label expansion.
+    // Same glyph pop as the liquid rail: the icon springs inside its disc.
     val iconScale by animateFloatAsState(
         targetValue = if (selected) 1.08f else 1f,
         animationSpec = navSpring(),
         label = "navItemIconScale",
     )
 
+    // A fixed disc per tab: the selected one is a filled circle behind its
+    // glyph, the rest are plain circular glyph buttons. The label survives as
+    // the icon's content description; an expanding text pill would turn the
+    // dock back into a rounded slab.
     Surface(
         onClick = onClick,
-        shape = PillShape,
+        shape = CircleShape,
         color = backgroundColor,
         interactionSource = interaction,
         modifier = modifier
-            .height(48.dp)
+            .size(48.dp)
             .expressivePressScale(interaction, targetScale = 0.94f),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .padding(horizontal = horizontalPadding)
-                .height(48.dp),
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
@@ -404,34 +365,6 @@ private fun FloatingNavItem(
                     scaleY = iconScale
                 },
             )
-            AnimatedVisibility(
-                visible = selected,
-                enter = fadeIn(animationSpec = navSpring()) + expandHorizontally(
-                    animationSpec = navSpring(),
-                    expandFrom = Alignment.Start,
-                    clip = false,
-                ),
-                exit = fadeOut(animationSpec = tween(90)) + shrinkHorizontally(
-                    animationSpec = navSpring(),
-                    shrinkTowards = Alignment.Start,
-                    clip = false,
-                ),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 8.dp),
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.sp,
-                        color = contentColor,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
         }
     }
 }

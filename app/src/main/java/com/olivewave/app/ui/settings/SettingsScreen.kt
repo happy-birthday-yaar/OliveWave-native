@@ -1521,8 +1521,8 @@ fun SettingsScreen(
                                 icon = Icons.Rounded.AutoAwesome,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_OliveWave_theme),
-                                subtitle = stringResource(R.string.settings_OliveWave_theme_sub),
+                                title = stringResource(R.string.settings_olivewave_theme),
+                                subtitle = stringResource(R.string.settings_olivewave_theme_sub),
                                 checked = theme?.isOliveWaveTheme ?: false,
                                 onCheckedChange = viewModel::setOliveWaveTheme,
                                 position = position,
@@ -2919,7 +2919,7 @@ fun SettingsScreen(
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 title = stringResource(R.string.settings_source_code),
-                                subtitle = "github.com/Clash-Projects/LastWave-Native",
+                                subtitle = "github.com/happy-birthday-yaar/OliveWave-native",
                                 onClick = {
                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/happy-birthday-yaar/OliveWave-native"))
                                     if (!startActivitySafely(context, intent)) {

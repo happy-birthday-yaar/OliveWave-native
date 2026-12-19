@@ -516,7 +516,11 @@ internal fun ModernLyricsControls(
         ) {
             Text(
                 formattedElapsed,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.3.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = playerForeground.copy(alpha = 0.85f),
             )
 
@@ -629,7 +633,11 @@ internal fun ModernLyricsControls(
 
             Text(
                 formattedRemaining,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.3.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = playerForeground.copy(alpha = 0.85f),
             )
         }

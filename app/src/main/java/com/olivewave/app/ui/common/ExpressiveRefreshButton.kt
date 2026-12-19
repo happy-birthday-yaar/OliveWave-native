@@ -19,7 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -65,7 +65,8 @@ fun ExpressiveRefreshButton(
             Icons.Rounded.Refresh,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(iconSize).rotate(rotation.value),
+            // Read in the layer: the spin repaints without recomposing the button.
+            modifier = Modifier.size(iconSize).graphicsLayer { rotationZ = rotation.value },
         )
     }
 }

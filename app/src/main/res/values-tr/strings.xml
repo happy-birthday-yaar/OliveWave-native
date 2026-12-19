@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Siyah şerit çizgili beyaz logo</string>
     <string name="app_icon_black">Obsidiyen Siyah</string>
     <string name="app_icon_black_sub">Beyaz şerit çizgili siyah logo</string>
-    <string name="settings_OliveWave_theme">OliveWave İmza Teması</string>
-    <string name="settings_OliveWave_theme_sub">Özel logo paleti • Elektrik Limonu &amp; Obsidiyen Petrol</string>
+    <string name="settings_olivewave_theme">OliveWave İmza Teması</string>
+    <string name="settings_olivewave_theme_sub">Özel logo paleti • Elektrik Limonu &amp; Obsidiyen Petrol</string>
     <string name="settings_amoled">AMOLED Modu</string>
     <string name="settings_amoled_sub">Saf siyah arka plan (yalnızca Koyu modda)</string>
     <string name="settings_legacy_colors">Eski renkleri kullan</string>

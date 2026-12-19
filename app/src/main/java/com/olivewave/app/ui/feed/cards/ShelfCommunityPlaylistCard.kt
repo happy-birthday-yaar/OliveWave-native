@@ -81,7 +81,7 @@ fun ShelfCommunityPlaylistCard(
     )
     Surface(
         modifier = modifier.width(cardWidth),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(CardTokens.groupCornerRadius),
         color = background,
         border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)),
     ) {
@@ -101,7 +101,7 @@ fun ShelfCommunityPlaylistCard(
                     text = title,
                     modifier = Modifier.weight(1f).cardPressable(onClick = onClick)
                         .semantics { contentDescription = "Open playlist $title" },
-                    fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -225,7 +225,7 @@ private fun CommunitySongRow(song: YouTubeMusicTrack, plays: String?, height: Dp
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PreviewArtwork(song.artworkUrl, Icons.Rounded.MusicNote,
-            Modifier.size(44.dp).clip(RoundedCornerShape(CardTokens.coverCornerRadius)))
+            Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(song.title, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,

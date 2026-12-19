@@ -197,7 +197,7 @@
     <string name="player_kick_cue_value_ms">"VIK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm tillader kun scrobbling gennem en underskrevet session, og den eneste måde at få en uden en browser er med din adgangskode. Det er sendt én gang, direkte til Last.fm over HTTPS, og aldrig gemt."</string>
     <string name="set_sync_retry" formatted="false">"Sidste pass fejlede — vil forsøge igen automatisk"</string>
-    <string name="profile_OliveWave_discord" formatted="false">"OliveWave Discord"</string>
+    <string name="profile_olivewave_discord" formatted="false">"OliveWave Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Bly vokal frasering · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • sandsynlig match"</string>
     <string name="player_linked" formatted="false">"Linket"</string>

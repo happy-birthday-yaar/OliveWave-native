@@ -5,7 +5,7 @@
     <string name="widget_obsidian_name">OliveWave Обсидиановое стекло</string>
     <string name="widget_obsidian_description">Плеер из матового обсидианового стекла с полупрозрачной глубиной и хрустальной оправой.</string>
     <!-- Wave home-screen widgets -->
-    <string name="wave_widget_strip_name">Последняя волна · 3×1–4×1</string>
+    <string name="wave_widget_strip_name">OliveWave · 3×1–4×1</string>
     <string name="wave_widget_strip_description">Полноценный проигрыватель со схожим, предыдущим, играющим, следующим, перемешиванием; размер от 3×1 до 4×1</string>
     <string name="wave_widget_glass_name">OliveWave стекло · 2×2</string>
     <string name="wave_widget_glass_description">Фиксированный квадратный стеклянный плеер с цветами покрытия, индикаторами прогресса и контроля воспроизведения</string>
@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Белый логотип с черной полосой</string>
     <string name="app_icon_black">Обсидиановый черный</string>
     <string name="app_icon_black_sub">Черный логотип с белыми полосами</string>
-    <string name="settings_OliveWave_theme">Тема подписи OliveWave</string>
-    <string name="settings_OliveWave_theme_sub">Bespoke logo Палитра • Electric Lime &amp; Обсидиан Teal</string>
+    <string name="settings_olivewave_theme">Тема подписи OliveWave</string>
+    <string name="settings_olivewave_theme_sub">Bespoke logo Палитра • Electric Lime &amp; Обсидиан Teal</string>
     <string name="settings_amoled">Режим AMOLED</string>
     <string name="settings_amoled_sub">Чисто чёрный фон</string>
     <string name="settings_legacy_colors">Использовать старые цвета</string>
@@ -1045,7 +1045,7 @@
     <string name="set_lfm_disc_title">Отключить Last.fm?</string>
     <string name="set_lfm_disc_text">Глобальные скробблы приостанавливаются. Ваша статистика переключается на локальную историю прослушивания — ничего не удаляется.</string>
     <string name="set_lfm_disc_btn">Отключить</string>
-    <string name="set_about_title">Последняя волна</string>
+    <string name="set_about_title">OliveWave</string>
     <string name="set_color_title">Пользовательский цвет</string>
     <string name="set_hue">Хюэ</string>
     <string name="set_sat">Насыщенность</string>

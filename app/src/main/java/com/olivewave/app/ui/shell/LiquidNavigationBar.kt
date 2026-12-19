@@ -190,7 +190,11 @@ private fun LiquidNavigationBarContent(
                 .railShadow(),
         ) {
             val tabWidth = (maxWidth - 8.dp) / count
-            val lensWidth = tabWidth
+            // A disc, not a tab-wide capsule, for the glyph rail: it matches the
+            // dock's circular chrome (the inner box is 8dp shorter). The compact
+            // rail keeps the full-slot lens because its caption sits beside the
+            // glyph and must stay inside the highlight.
+            val lensWidth = if (compact) tabWidth else railHeight - 8.dp
             val tabPx = with(density) { tabWidth.toPx() }
             val lensPx = with(density) { lensWidth.toPx() }
 

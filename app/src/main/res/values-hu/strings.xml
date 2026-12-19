@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Fehér logó fekete csíkokkal</string>
     <string name="app_icon_black">Obszidián fekete</string>
     <string name="app_icon_black_sub">Fekete logó fehér csíkokkal</string>
-    <string name="settings_OliveWave_theme">OliveWave egyedi téma</string>
-    <string name="settings_OliveWave_theme_sub">Egyedi logó-színpaletta • Electric Lime &amp; Obsidian Teal</string>
+    <string name="settings_olivewave_theme">OliveWave egyedi téma</string>
+    <string name="settings_olivewave_theme_sub">Egyedi logó-színpaletta • Electric Lime &amp; Obsidian Teal</string>
     <string name="settings_amoled">AMOLED mód</string>
     <string name="settings_amoled_sub">Tiszta fekete háttér (csak sötét módban)</string>
     <string name="settings_legacy_colors">Régi színek használata</string>

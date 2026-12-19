@@ -109,8 +109,8 @@
     <string name="app_icon_white_sub">Vit logotyp med svarta strecklinjer</string>
     <string name="app_icon_black">Obsidian svart</string>
     <string name="app_icon_black_sub">Svart logotyp med vita remsrader</string>
-    <string name="settings_OliveWave_theme">Tema OliveWave Signatur</string>
-    <string name="settings_OliveWave_theme_sub">Anpassad logotyppalett • Elektrisk Lime &amp; Obsidian Kricka</string>
+    <string name="settings_olivewave_theme">Tema OliveWave Signatur</string>
+    <string name="settings_olivewave_theme_sub">Anpassad logotyppalett • Elektrisk Lime &amp; Obsidian Kricka</string>
     <string name="settings_amoled">AMOLED-läge</string>
     <string name="settings_amoled_sub">Ren svart bakgrund (endast mörkt läge)</string>
     <string name="settings_legacy_colors">Använd äldre färger</string>

@@ -171,12 +171,12 @@ internal fun FloatingNavBar(
             Surface(
                 shape = CircleShape,
                 color = liquidGlassContainerColor(
-                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                    MaterialTheme.colorScheme.surface,
                     enabled = liquidGlass,
                     backdrop = backdrop,
                 ),
-                tonalElevation = if (liquidGlass) 0.dp else 6.dp,
-                shadowElevation = if (liquidGlass) 0.dp else 12.dp,
+                tonalElevation = if (liquidGlass) 0.dp else 0.dp,
+                shadowElevation = if (liquidGlass) 0.dp else 0.dp,
                 modifier = Modifier.liquidGlassChrome(CircleShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop, interactionSource = dockInteraction),
             ) {
                 Row(
@@ -323,14 +323,14 @@ private fun FloatingNavItem(
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(
-            alpha = if (LocalLiquidGlass.current) 0.28f else 1f,
-        ) else Color.Transparent,
+        // Cadence: active destination is the crimson glyph itself; the disc
+        // behind it is only a soft tint, never a solid container.
+        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "navItemBackground",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "navItemContent",
     )

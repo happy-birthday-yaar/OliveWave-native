@@ -69,9 +69,10 @@ import androidx.compose.ui.unit.dp
  */
 enum class GroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
-val GroupOuterRadius = 22.dp
-val GroupInnerRadius = 6.dp
-val GroupGap = 3.dp
+// Cadence: grouped surfaces are 16dp with hairline 2dp separation.
+val GroupOuterRadius = 16.dp
+val GroupInnerRadius = 8.dp
+val GroupGap = 2.dp
 internal val GroupIconBadgeShape = RoundedCornerShape(14.dp)
 
 fun groupShape(
@@ -207,8 +208,8 @@ fun ExpressiveGroupRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                     color = titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -259,7 +260,7 @@ fun ExpressiveGroupTrackRow(
     val scale = rememberGroupPressScale(interactionSource)
     val haptics = LocalHapticFeedback.current
     val shape = groupShape(position)
-    val playingContainer = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+    val playingContainer = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
 
     Card(
         shape = shape,
@@ -294,8 +295,8 @@ fun ExpressiveGroupTrackRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (isPlaying) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

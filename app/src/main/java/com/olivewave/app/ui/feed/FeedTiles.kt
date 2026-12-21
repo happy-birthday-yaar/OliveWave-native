@@ -245,11 +245,11 @@ internal fun TasteStrip(
                         onTagClick(tag)
                     },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
@@ -437,7 +437,7 @@ internal fun QuickTileCard(
         isDiscoverTile -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val tileShape = RoundedCornerShape(16.dp)
+    val tileShape = RoundedCornerShape(12.dp)
 
     Column(
         modifier = modifier
@@ -449,23 +449,7 @@ internal fun QuickTileCard(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(tileShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.surfaceContainerHigh,
-                            MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                    ),
-                )
-                .drawBehind {
-                    drawRect(
-                        Brush.radialGradient(
-                            listOf(accent.copy(alpha = 0.22f), Color.Transparent),
-                            center = Offset(size.width * 0.8f, size.height * 0.15f),
-                            radius = size.minDimension,
-                        ),
-                    )
-                },
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -482,24 +466,12 @@ internal fun QuickTileCard(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            Box(
-                Modifier.matchParentSize().border(
-                    0.5.dp,
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                    tileShape,
-                ),
-            )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = tile.title,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 14.sp,
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-0.1).sp,
-            ),
+            style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface,
@@ -508,13 +480,10 @@ internal fun QuickTileCard(
         if (finalSubtitle.isNotEmpty()) {
             Text(
                 text = finalSubtitle,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 12.sp,
-                    lineHeight = 15.sp,
-                ),
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 1.dp),
             )
         }

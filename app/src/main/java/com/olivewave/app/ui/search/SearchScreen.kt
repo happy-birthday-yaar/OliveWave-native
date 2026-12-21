@@ -138,7 +138,7 @@ import androidx.compose.ui.graphics.SolidColor
 
 
 
-private val SearchHeaderShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+private val SearchHeaderShape = androidx.compose.ui.graphics.RectangleShape
 
 private val EXPLORE_GENRES = listOf(
     "Pop", "Rock", "Hip-Hop", "Lo-Fi", "Electronic", "Indie",
@@ -205,8 +205,8 @@ fun SearchScreen(
         ) {
         Surface(
             shape = SearchHeaderShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 2.dp,
+            color = MaterialTheme.colorScheme.background,
+            tonalElevation = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -226,7 +226,7 @@ fun SearchScreen(
                     HeaderActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, textContext.getString(R.string.storage_back), onBack)
                     Spacer(Modifier.width(10.dp))
 
-                    val pillBg = MaterialTheme.colorScheme.surfaceContainerHighest
+                    val pillBg = MaterialTheme.colorScheme.surfaceContainerHigh
 
 
                     BasicTextField(
@@ -260,7 +260,7 @@ fun SearchScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(CircleShape)
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(pillBg)
                                     .padding(horizontal = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -716,7 +716,7 @@ private fun TopResultCard(
     val containerColor = if (isPlaying) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
+        MaterialTheme.colorScheme.surface
     }
     val cardContentColor = MaterialTheme.colorScheme.onSurface
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -758,7 +758,7 @@ private fun TopResultCard(
             Box(
                 modifier = Modifier
                     .size(if (tab == SearchTab.TRACKS) 72.dp else 68.dp)
-                    .clip(if (tab == SearchTab.ARTISTS) CircleShape else RoundedCornerShape(6.dp)),
+                    .clip(if (tab == SearchTab.ARTISTS) CircleShape else RoundedCornerShape(8.dp)),
             ) {
                 ArtworkImage(
                     name = item.name,
@@ -1090,10 +1090,10 @@ private fun SearchFilterPills(
         SearchTab.PLAYLISTS to R.string.search_tab_playlists,
     )
     val colors = FilledTonalToggleButtonDefaults.filledTonalToggleButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        checkedContainerColor = MaterialTheme.colorScheme.primary,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
     )
     Row(
         modifier = modifier

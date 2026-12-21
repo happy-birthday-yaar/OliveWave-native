@@ -61,7 +61,8 @@ internal fun ExpressiveTransportControls(
         NowPlayingDesign.ORBIT -> CircleShape
         NowPlayingDesign.MOSAIC -> RoundedCornerShape(topStart = 32.dp, topEnd = 8.dp, bottomEnd = 32.dp, bottomStart = 8.dp)
         NowPlayingDesign.FOCUS -> RoundedCornerShape(50)
-        else -> RoundedCornerShape(24.dp)
+        // Cadence: circular transport.
+        else -> CircleShape
     }
     val scope = rememberCoroutineScope()
     val interaction = remember { MutableInteractionSource() }
@@ -87,8 +88,10 @@ internal fun ExpressiveTransportControls(
             bottomEnd = expressiveCorner,
             bottomStart = 10.dp,
         )
-        else -> RoundedCornerShape(expressiveCorner)
+        // Cadence: the primary play control is a filled circle.
+        else -> CircleShape
     }
+    val isCadenceClassic = design == NowPlayingDesign.CLASSIC
     val previousInteraction = remember { MutableInteractionSource() }
     val previousPressed by previousInteraction.collectIsPressedAsState()
     val previousScale = animateFloatAsState(if (previousPressed) 0.92f else 1f, ExpressiveMotion.spatialSpring(), label = "previousPress")
@@ -123,7 +126,7 @@ internal fun ExpressiveTransportControls(
             contentColor = sideContent,
             glassModifier = Modifier.liquidGlassChrome(shape, glass, LiquidGlassPreset.PlayerControls, interactionSource = previousInteraction),
             interactionSource = previousInteraction,
-            modifier = Modifier.size(54.dp).graphicsLayer { scaleX = previousScale.value; scaleY = previousScale.value },
+            modifier = Modifier.size(if (isCadenceClassic) 48.dp else 54.dp).graphicsLayer { scaleX = previousScale.value; scaleY = previousScale.value },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(28.dp).graphicsLayer { translationX = prevNudge.value })
@@ -143,8 +146,16 @@ internal fun ExpressiveTransportControls(
             color = liquidGlassContainerColor(primaryColor),
             contentColor = primaryContent,
             modifier = Modifier.weight(1f, fill = false)
-                .widthIn(min = 64.dp, max = if (design == NowPlayingDesign.ORBIT) 80.dp else if (design == NowPlayingDesign.FOCUS) 112.dp else 160.dp)
-                .height(if (design == NowPlayingDesign.FOCUS) 64.dp else 72.dp)
+                .widthIn(
+                    min = 64.dp,
+                    max = when (design) {
+                        NowPlayingDesign.ORBIT -> 80.dp
+                        NowPlayingDesign.FOCUS -> 112.dp
+                        NowPlayingDesign.CLASSIC -> 64.dp
+                        else -> 160.dp
+                    },
+                )
+                .height(if (design == NowPlayingDesign.FOCUS || isCadenceClassic) 64.dp else 72.dp)
                 .playerLikePauseTarget()
                 .graphicsLayer {
                     val s = scale.value * playPulse.value
@@ -180,7 +191,7 @@ internal fun ExpressiveTransportControls(
             contentColor = sideContent,
             glassModifier = Modifier.liquidGlassChrome(shape, glass, LiquidGlassPreset.PlayerControls, interactionSource = nextInteraction),
             interactionSource = nextInteraction,
-            modifier = Modifier.size(54.dp).playerLikeNextTarget().graphicsLayer { scaleX = nextScale.value; scaleY = nextScale.value },
+            modifier = Modifier.size(if (isCadenceClassic) 48.dp else 54.dp).playerLikeNextTarget().graphicsLayer { scaleX = nextScale.value; scaleY = nextScale.value },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(28.dp).graphicsLayer { translationX = nextNudge.value })

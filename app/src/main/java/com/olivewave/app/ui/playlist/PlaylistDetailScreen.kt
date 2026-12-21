@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -83,6 +82,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -114,10 +114,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -148,6 +150,8 @@ import com.olivewave.app.ui.common.TrackMiniTraySheet
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ArtworkShape
+import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 import com.olivewave.app.ui.theme.ExpressivePillShape
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.SimpleDateFormat
@@ -397,17 +401,18 @@ fun PlaylistDetailScreen(
                 modifier = Modifier.fillMaxSize(),
                 cornerRadius = 0.dp,
             )
-            // Multi-stop cinematic dark gradient overlay
+            // Cadence scrim: a light artwork veil that dissolves into the
+            // canvas instead of a heavy black cinematic gradient.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0.0f to Color.Black.copy(alpha = 0.55f),
-                                0.30f to Color.Black.copy(alpha = 0.20f),
-                                0.60f to Color.Black.copy(alpha = 0.55f),
-                                0.85f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                                0.0f to Color.Black.copy(alpha = 0.30f),
+                                0.25f to Color.Black.copy(alpha = 0.08f),
+                                0.50f to MaterialTheme.colorScheme.background.copy(alpha = 0.62f),
+                                0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
                                 1.0f to MaterialTheme.colorScheme.background,
                             ),
                         ),
@@ -442,22 +447,26 @@ fun PlaylistDetailScreen(
                         text = playlist.title,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
+                        fontSize = 28.sp,
+                        letterSpacing = (-0.4).sp,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
 
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(CadenceSpacing.Sm))
 
-                    // Metadata line (tracks count & date)
+                    // Metadata line (tracks count & date) in mono tabular figures.
                     Text(
                         text = if (playlist.isYouTubeOnly) {
                             playlist.remoteTrackCount?.let { stringResource(R.string.pd_yt_subtitle, "$it") } ?: stringResource(R.string.pd_yt_only)
                         } else {
                             stringResource(R.string.pd_subtitle_local, playlist.tracks.size, formatDate(playlist.createdAtMillis))
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontFeatureSettings = "tnum",
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
@@ -466,7 +475,7 @@ fun PlaylistDetailScreen(
                     // Hero Action Buttons (Shuffle • Big Play Pill)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Circular Shuffle Button with M3 Expressive shape-morphing
@@ -501,12 +510,12 @@ fun PlaylistDetailScreen(
                                 containerColor = if (isThisPlaylistPlaying && playbackState.shuffleEnabled) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
                                 contentColor = if (isThisPlaylistPlaying && playbackState.shuffleEnabled) {
                                     MaterialTheme.colorScheme.onPrimary
                                 } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                    MaterialTheme.colorScheme.primary
                                 },
                             ),
                             modifier = Modifier.size(50.dp),
@@ -530,7 +539,7 @@ fun PlaylistDetailScreen(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 8.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
                             modifier = Modifier
                                 .height(50.dp)
                                 .padding(horizontal = 4.dp),
@@ -561,7 +570,8 @@ fun PlaylistDetailScreen(
                             },
                             shapes = IconButtonDefaults.shapes(),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.primary,
                             ),
                             modifier = Modifier.size(50.dp),
                         ) {
@@ -585,9 +595,9 @@ fun PlaylistDetailScreen(
                                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                     sortMenuOpen = true
                                 },
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                shape = CadenceRadii.Full,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 tonalElevation = 2.dp,
                             ) {
                                 Row(
@@ -611,7 +621,7 @@ fun PlaylistDetailScreen(
                             DropdownMenu(
                                 expanded = sortMenuOpen,
                                 onDismissRequest = { sortMenuOpen = false },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = CadenceRadii.Lg,
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 tonalElevation = 6.dp,
                                 shadowElevation = 10.dp,
@@ -675,9 +685,11 @@ fun PlaylistDetailScreen(
                                 } else {
                                     stringResource(R.string.pd_track_count, playlist.tracks.size)
                                 },
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontFeatureSettings = "tnum",
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Medium,
                             )
                             IconButton(
                                 onClick = {
@@ -793,6 +805,7 @@ fun PlaylistDetailScreen(
                                 alpha = if (isDragging) 0.96f else 1f
                             },
                     ) {
+                        Column {
                         NativeTrackRow(
                             track = track,
                             position = rowPosition,
@@ -853,7 +866,7 @@ fun PlaylistDetailScreen(
                                         modifier = Modifier
                                             .padding(start = 4.dp)
                                             .size(40.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(CadenceRadii.Default)
                                             .background(
                                                 if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                                                 else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
@@ -941,6 +954,14 @@ fun PlaylistDetailScreen(
                                 }
                             },
                         )
+                        if (index != displayTracks.lastIndex) {
+                            HorizontalDivider(
+                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
+                            )
+                        }
+                        }
                     }
                 }
             }
@@ -948,20 +969,13 @@ fun PlaylistDetailScreen(
 
         // 2. Floating Top Bar with Frosted Glass styling & Smooth Scrolled Header
         val topBarBg by animateColorAsState(
-            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent,
+            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.background.copy(alpha = 0.98f) else Color.Transparent,
             animationSpec = tween(260),
             label = "topBarBg",
-        )
-        val topBarElevation by animateDpAsState(
-            targetValue = if (showScrolledHeader) 6.dp else 0.dp,
-            animationSpec = tween(260),
-            label = "topBarElevation",
         )
 
         Surface(
             color = topBarBg,
-            tonalElevation = topBarElevation,
-            shadowElevation = topBarElevation,
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter),
@@ -982,16 +996,13 @@ fun PlaylistDetailScreen(
                         onBack()
                     },
                     modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            if (showScrolledHeader) Color.Transparent else Color.Black.copy(alpha = 0.38f),
-                            CircleShape,
-                        ),
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.pd_back_cd),
-                        tint = if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -1047,7 +1058,8 @@ fun PlaylistDetailScreen(
                         },
                         shape = CircleShape,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.primary,
                         ),
                         modifier = Modifier.size(38.dp),
                     ) {
@@ -1059,8 +1071,8 @@ fun PlaylistDetailScreen(
 
                 // Translucent Actions Pill (Search / More Menu)
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (showScrolledHeader) Color.Transparent else Color.Black.copy(alpha = 0.38f),
+                    shape = CadenceRadii.Full,
+                    color = if (showScrolledHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
                 ) {
                     Row {
                         IconButton(
@@ -1074,7 +1086,7 @@ fun PlaylistDetailScreen(
                             Icon(
                                 Icons.Rounded.Search,
                                 contentDescription = stringResource(R.string.pd_search_cd),
-                                tint = if (isSearchActive) MaterialTheme.colorScheme.primary else if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                                tint = if (isSearchActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         Box {
@@ -1088,14 +1100,14 @@ fun PlaylistDetailScreen(
                                 Icon(
                                     Icons.Rounded.MoreVert,
                                     contentDescription = stringResource(R.string.pd_options_cd),
-                                    tint = if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
 
                         DropdownMenu(
                             expanded = overflowMenuOpen,
                             onDismissRequest = { overflowMenuOpen = false },
-                            shape = RoundedCornerShape(24.dp),
+                            shape = CadenceRadii.Lg,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             tonalElevation = 6.dp,
                             shadowElevation = 12.dp,
@@ -1349,7 +1361,7 @@ fun PlaylistDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    PlaylistCover(playlist = playlist, modifier = Modifier.size(140.dp), cornerRadius = 26.dp)
+                    PlaylistCover(playlist = playlist, modifier = Modifier.size(140.dp), cornerRadius = 16.dp)
                     Spacer(Modifier.height(16.dp))
                     Text(
                         if (playlist.customCoverUri.isNullOrBlank()) {
@@ -1455,7 +1467,7 @@ fun PlaylistDetailScreen(
                     onValueChange = { title = it },
                     label = { Text(stringResource(R.string.pl_name_label)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CadenceRadii.Default,
                 )
             },
             confirmButton = {
@@ -1533,7 +1545,7 @@ private fun NativeTrackRow(
                     artist = track.artist,
                     embeddedUrl = track.artworkUrl,
                     fallbackIcon = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
+                    modifier = Modifier.fillMaxSize().clip(CadenceRadii.Sm),
                 )
                 if (isPlaying) {
                     com.olivewave.app.ui.player.PlayingWaveBars(

@@ -2,7 +2,6 @@ package com.olivewave.app.ui.album
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,11 +77,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.olivewave.app.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.model.ArtistAlbumItem
@@ -89,7 +91,6 @@ import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
-import com.olivewave.app.ui.common.GroupGap
 import com.olivewave.app.ui.common.groupPositionFor
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
@@ -100,6 +101,8 @@ import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
+import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -172,17 +175,18 @@ fun AlbumDetailScreen(
                     modifier = Modifier.fillMaxSize(),
                 )
 
-                // Multi-stop cinematic dark gradient overlay
+                // Cadence scrim: a light artwork veil that dissolves into the
+                // canvas instead of a heavy black cinematic gradient.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.55f),
-                                    0.30f to Color.Black.copy(alpha = 0.20f),
-                                    0.60f to Color.Black.copy(alpha = 0.55f),
-                                    0.85f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                                    0.0f to Color.Black.copy(alpha = 0.30f),
+                                    0.25f to Color.Black.copy(alpha = 0.08f),
+                                    0.50f to MaterialTheme.colorScheme.background.copy(alpha = 0.62f),
+                                    0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
                                     1.0f to MaterialTheme.colorScheme.background,
                                 ),
                             ),
@@ -250,53 +254,55 @@ fun AlbumDetailScreen(
                                         text = data.title,
                                         style = MaterialTheme.typography.headlineLarge,
                                         fontWeight = FontWeight.Bold,
+                                        fontSize = 28.sp,
+                                        letterSpacing = (-0.4).sp,
                                         color = MaterialTheme.colorScheme.onBackground,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
 
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(Modifier.height(CadenceSpacing.Sm))
 
-                                    // Clickable Artist Link(s)
+                                    // Clickable Artist Link(s) — Cadence shows the
+                                    // artist as a quiet primary text link, not a chip.
                                     val splitArtists = remember(data.artist) {
                                         com.olivewave.app.util.ArtistHelper.splitArtists(data.artist)
                                     }
                                     androidx.compose.foundation.layout.FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         splitArtists.forEach { artName ->
-                                            Surface(
-                                                onClick = {
-                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                                    onOpenArtist(artName, if (splitArtists.size == 1) data.artistBrowseId else null)
-                                                },
-                                                shape = RoundedCornerShape(12.dp),
-                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                                            ) {
-                                                Text(
-                                                    text = artName,
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                                )
-                                            }
+                                            Text(
+                                                text = artName,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier
+                                                    .clip(CadenceRadii.Sm)
+                                                    .clickable {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                        onOpenArtist(artName, if (splitArtists.size == 1) data.artistBrowseId else null)
+                                                    }
+                                                    .padding(vertical = 2.dp),
+                                            )
                                         }
                                     }
 
-                                    // Metadata line (Year, Duration)
+                                    // Metadata line (Year, Duration) in mono tabular figures.
                                     val metaText = listOfNotNull(
                                         data.releaseYear,
                                         data.durationText,
                                     ).joinToString(" • ")
 
                                     if (metaText.isNotBlank()) {
-                                        Spacer(Modifier.height(8.dp))
+                                        Spacer(Modifier.height(CadenceSpacing.Sm))
                                         Text(
                                             text = metaText,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontFeatureSettings = "tnum",
+                                            ),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -304,7 +310,7 @@ fun AlbumDetailScreen(
 
                                 if (isAlbumPlaying) {
                                     Surface(
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = CadenceRadii.Default,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
                                         modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                                     ) {
@@ -326,7 +332,7 @@ fun AlbumDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     FilledTonalIconButton(
@@ -337,7 +343,8 @@ fun AlbumDetailScreen(
                                         enabled = data.tracks.isNotEmpty(),
                                         shapes = IconButtonDefaults.shapes(),
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.primary,
                                         ),
                                         modifier = Modifier.size(50.dp),
                                     ) {
@@ -357,7 +364,7 @@ fun AlbumDetailScreen(
                                         enabled = !saveState.isSaving && !saveState.savedToLibrary && data.tracks.isNotEmpty(),
                                         shapes = IconButtonDefaults.shapes(),
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = if (saveState.savedToLibrary) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                            containerColor = if (saveState.savedToLibrary) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                         ),
                                         modifier = Modifier.size(50.dp),
                                     ) {
@@ -365,7 +372,7 @@ fun AlbumDetailScreen(
                                             if (saveState.savedToLibrary) Icons.Rounded.Check else Icons.Rounded.BookmarkAdd,
                                             contentDescription = if (saveState.savedToLibrary) "Saved to library" else "Save album to library",
                                             modifier = Modifier.size(22.dp),
-                                            tint = if (saveState.savedToLibrary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                            tint = if (saveState.savedToLibrary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
                                 }
@@ -415,13 +422,16 @@ fun AlbumDetailScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.alb_tracks),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                             )
                             data.trackCountText?.let { count ->
                                 Text(
                                     text = count,
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                        fontFeatureSettings = "tnum",
+                                    ),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -449,64 +459,73 @@ fun AlbumDetailScreen(
                             (playbackState.current?.artist.isNullOrBlank() || playbackState.current?.artist.equals(track.artist, ignoreCase = true))
 
                         val position = groupPositionFor(index, data.tracks.size)
-                        ExpressiveGroupTrackRow(
-                            title = track.title,
-                            subtitle = if (track.artist.isNotBlank() &&
-                                !com.olivewave.app.util.ArtistHelper.isPlayCountOrStat(track.artist) &&
-                                !track.artist.equals(data.artist, ignoreCase = true)
-                            ) {
-                                "${track.artist} \u2022 Track ${index + 1}"
-                            } else {
-                                "Track ${index + 1}"
-                            },
-                            position = position,
-                            isPlaying = isPlayingThis,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                viewModel.playAll(startIndex = index)
-                            },
-                            modifier = Modifier.padding(bottom = GroupGap),
-                            leading = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(RoundedCornerShape(12.dp)),
-                                    contentAlignment = Alignment.Center,
+                        Column {
+                            ExpressiveGroupTrackRow(
+                                title = track.title,
+                                subtitle = if (track.artist.isNotBlank() &&
+                                    !com.olivewave.app.util.ArtistHelper.isPlayCountOrStat(track.artist) &&
+                                    !track.artist.equals(data.artist, ignoreCase = true)
                                 ) {
-                                    ArtworkImage(
-                                        name = track.title,
-                                        artist = track.artist.takeIf { !com.olivewave.app.util.ArtistHelper.isPlayCountOrStat(it) && it.isNotBlank() } ?: data.artist,
-                                        embeddedUrl = track.artworkUrl ?: data.artworkUrl,
-                                        fallbackIcon = Icons.Rounded.Album,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                    if (isPlayingThis) {
-                                        PlayingWaveBars(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomEnd)
-                                                .padding(2.dp)
-                                                .size(24.dp, 18.dp),
+                                    "${track.artist} \u2022 Track ${index + 1}"
+                                } else {
+                                    "Track ${index + 1}"
+                                },
+                                position = position,
+                                isPlaying = isPlayingThis,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    viewModel.playAll(startIndex = index)
+                                },
+                                modifier = Modifier.padding(bottom = CadenceSpacing.Xs),
+                                leading = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(CadenceRadii.Sm),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ArtworkImage(
+                                            name = track.title,
+                                            artist = track.artist.takeIf { !com.olivewave.app.util.ArtistHelper.isPlayCountOrStat(it) && it.isNotBlank() } ?: data.artist,
+                                            embeddedUrl = track.artworkUrl ?: data.artworkUrl,
+                                            fallbackIcon = Icons.Rounded.Album,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                        if (isPlayingThis) {
+                                            PlayingWaveBars(
+                                                modifier = Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .padding(2.dp)
+                                                    .size(24.dp, 18.dp),
+                                            )
+                                        }
+                                    }
+                                },
+                                trailing = {
+                                    IconButton(
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            selectedTrackMenu = track
+                                        },
+                                        modifier = Modifier.size(36.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.MoreVert,
+                                            contentDescription = stringResource(R.string.dl_options_cd),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp),
                                         )
                                     }
-                                }
-                            },
-                            trailing = {
-                                IconButton(
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                        selectedTrackMenu = track
-                                    },
-                                    modifier = Modifier.size(36.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.MoreVert,
-                                        contentDescription = stringResource(R.string.dl_options_cd),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            },
-                        )
+                                },
+                            )
+                            if (index != data.tracks.lastIndex) {
+                                HorizontalDivider(
+                                    thickness = 0.5.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                    modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
+                                )
+                            }
+                        }
                     }
 
 
@@ -514,16 +533,16 @@ fun AlbumDetailScreen(
                     if (!data.description.isNullOrBlank()) {
                         item(key = "album_description") {
                             Card(
-                                shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                shape = CadenceRadii.Lg,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = CadenceSpacing.Md),
                             ) {
-                                Column(Modifier.padding(16.dp)) {
+                                Column(Modifier.padding(CadenceSpacing.Base)) {
                                     Text(
                                         text = "About this Album",
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Spacer(Modifier.height(6.dp))
@@ -543,16 +562,16 @@ fun AlbumDetailScreen(
                         item(key = "other_albums_header") {
                             Text(
                                 text = "More by ${data.artist}",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 10.dp),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(top = CadenceSpacing.Md),
                             )
                         }
 
                         item(key = "other_albums_row") {
                             LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                                contentPadding = PaddingValues(horizontal = 0.dp),
                             ) {
                                 items(
                                     data.otherAlbums,
@@ -575,20 +594,13 @@ fun AlbumDetailScreen(
         }
 
         val topBarBg by animateColorAsState(
-            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent,
+            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.background.copy(alpha = 0.98f) else Color.Transparent,
             animationSpec = tween(260),
             label = "topBarBg",
-        )
-        val topBarElevation by animateDpAsState(
-            targetValue = if (showScrolledHeader) 6.dp else 0.dp,
-            animationSpec = tween(260),
-            label = "topBarElevation",
         )
 
         Surface(
             color = topBarBg,
-            tonalElevation = topBarElevation,
-            shadowElevation = topBarElevation,
             modifier = Modifier
                 .fillMaxWidth()
                 .zIndex(10f)
@@ -609,16 +621,13 @@ fun AlbumDetailScreen(
                         onBack()
                     },
                     modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            if (showScrolledHeader || uiState !is AlbumUiState.Success) Color.Transparent else Color.Black.copy(alpha = 0.38f),
-                            CircleShape,
-                        ),
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.pd_back_cd),
-                        tint = if (showScrolledHeader || uiState !is AlbumUiState.Success) MaterialTheme.colorScheme.onSurface else Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -668,7 +677,8 @@ fun AlbumDetailScreen(
                             viewModel.playAll()
                         },
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.primary,
                         ),
                         modifier = Modifier.size(38.dp),
                     ) {
@@ -701,16 +711,16 @@ private fun AlbumCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = CadenceRadii.Default,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.width(150.dp),
+        modifier = Modifier.width(144.dp),
     ) {
-        Column(Modifier.padding(10.dp)) {
+        Column(Modifier.padding(CadenceSpacing.Sm)) {
             Box(
                 modifier = Modifier
-                    .size(130.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .size(128.dp)
+                    .clip(CadenceRadii.Default),
             ) {
                 ArtworkImage(
                     name = item.title,
@@ -738,18 +748,18 @@ private fun AlbumCard(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(CadenceSpacing.Sm))
 
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = item.type ?: "Album",
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )

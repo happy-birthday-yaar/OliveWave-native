@@ -2,7 +2,6 @@ package com.olivewave.app.ui.artist
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -76,6 +75,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,11 +102,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.olivewave.app.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -128,6 +130,8 @@ import com.olivewave.app.ui.genres.GenreExplorer
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
+import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -291,17 +295,18 @@ fun ArtistDetailScreen(
                     )
                 }
 
-                // Multi-stop cinematic dark gradient overlay
+                // Cadence scrim: a light artwork veil that dissolves into the
+                // canvas instead of a heavy black cinematic gradient.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.55f),
-                                    0.30f to Color.Black.copy(alpha = 0.20f),
-                                    0.60f to Color.Black.copy(alpha = 0.55f),
-                                    0.85f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                                    0.0f to Color.Black.copy(alpha = 0.30f),
+                                    0.25f to Color.Black.copy(alpha = 0.08f),
+                                    0.50f to MaterialTheme.colorScheme.background.copy(alpha = 0.62f),
+                                    0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
                                     1.0f to MaterialTheme.colorScheme.background,
                                 ),
                             ),
@@ -357,7 +362,7 @@ fun ArtistDetailScreen(
                                 .fillMaxWidth()
                                 .adaptiveContentWidth(maxWidth = 860.dp)
                                 .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 150.dp)
-                                .padding(horizontal = 20.dp),
+                                .padding(horizontal = CadenceSpacing.Base),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -370,39 +375,37 @@ fun ArtistDetailScreen(
                                             text = com.olivewave.app.util.ArtistHelper.primaryArtist(data.name),
                                             style = MaterialTheme.typography.headlineLarge,
                                             fontWeight = FontWeight.Bold,
+                                            fontSize = 28.sp,
+                                            letterSpacing = (-0.4).sp,
                                             color = MaterialTheme.colorScheme.onBackground,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
-                                        Spacer(Modifier.width(8.dp))
+                                        Spacer(Modifier.width(CadenceSpacing.Sm))
                                         Icon(
                                             Icons.Rounded.Verified,
                                             contentDescription = stringResource(R.string.art_verified_cd),
                                             tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(26.dp),
+                                            modifier = Modifier.size(22.dp),
                                         )
                                     }
 
                                     if (!data.subscribers.isNullOrBlank() || !data.monthlyListeners.isNullOrBlank()) {
-                                        Spacer(Modifier.height(6.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(50),
-                                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
-                                        ) {
-                                            Text(
-                                                text = data.subscribers ?: data.monthlyListeners.orEmpty(),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onBackground,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                            )
-                                        }
+                                        Spacer(Modifier.height(CadenceSpacing.Xs))
+                                        Text(
+                                            text = data.subscribers ?: data.monthlyListeners.orEmpty(),
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontFeatureSettings = "tnum",
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
                                 }
 
                                 if (isArtistPlaying) {
                                     Surface(
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = CadenceRadii.Default,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
                                         modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                                     ) {
@@ -424,7 +427,7 @@ fun ArtistDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     FilledTonalIconButton(
@@ -435,7 +438,8 @@ fun ArtistDetailScreen(
                                         enabled = data.topSongs.isNotEmpty(),
                                         shapes = IconButtonDefaults.shapes(),
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.primary,
                                         ),
                                         modifier = Modifier.size(48.dp),
                                     ) {
@@ -454,7 +458,8 @@ fun ArtistDetailScreen(
                                         },
                                         shapes = IconButtonDefaults.shapes(),
                                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.primary,
                                         ),
                                         modifier = Modifier.size(48.dp),
                                     ) {
@@ -499,7 +504,7 @@ fun ArtistDetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(horizontal = 20.dp),
+                                    .padding(horizontal = CadenceSpacing.Base),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (data.tags.isNotEmpty()) {
@@ -537,16 +542,16 @@ fun ArtistDetailScreen(
                                 if (!data.bio.isNullOrBlank()) {
                                     var isBioExpanded by remember { mutableStateOf(false) }
                                     Card(
-                                        shape = RoundedCornerShape(20.dp),
-                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        shape = CadenceRadii.Lg,
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                         modifier = Modifier.fillMaxWidth(),
                                     ) {
-                                        Column(Modifier.padding(16.dp)) {
+                                        Column(Modifier.padding(CadenceSpacing.Base)) {
                                             Text(
                                                 text = stringResource(R.string.art_about),
                                                 style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.Bold,
+                                                fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.primary,
                                             )
                                             Spacer(Modifier.height(6.dp))
@@ -563,10 +568,10 @@ fun ArtistDetailScreen(
                                                 Text(
                                                     text = if (isBioExpanded) stringResource(R.string.details_show_less) else stringResource(R.string.art_read_more),
                                                     style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.Bold,
+                                                    fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier
-                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .clip(CadenceRadii.Sm)
                                                         .clickable {
                                                             isBioExpanded = !isBioExpanded
                                                         }
@@ -587,19 +592,19 @@ fun ArtistDetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+                                    .padding(start = CadenceSpacing.Base, end = CadenceSpacing.Base, top = CadenceSpacing.Sm, bottom = CadenceSpacing.Xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
                                     text = "Songs (${data.topSongs.size})",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
                                 Box {
                                     Surface(
                                         onClick = { sortMenuExpanded = true },
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = CadenceRadii.Full,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         tonalElevation = 2.dp,
                                         modifier = Modifier.height(34.dp),
@@ -636,7 +641,7 @@ fun ArtistDetailScreen(
                                     DropdownMenu(
                                         expanded = sortMenuExpanded,
                                         onDismissRequest = { sortMenuExpanded = false },
-                                        shape = RoundedCornerShape(18.dp),
+                                        shape = CadenceRadii.Lg,
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     ) {
                                         DropdownMenuItem(
@@ -671,7 +676,7 @@ fun ArtistDetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(horizontal = 20.dp),
+                                    .padding(horizontal = CadenceSpacing.Base),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 visibleSongs.forEachIndexed { index, track ->
@@ -680,6 +685,7 @@ fun ArtistDetailScreen(
                                         playbackState.current?.artist.equals(track.artist, ignoreCase = true)
 
                                     val position = groupPositionFor(index, visibleSongs.size)
+                                    Column {
                                     ExpressiveGroupTrackRow(
                                         title = track.title,
                                         subtitle = track.album ?: com.olivewave.app.util.ArtistHelper.primaryArtist(track.artist).ifBlank { com.olivewave.app.util.ArtistHelper.primaryArtist(data.name) },
@@ -690,12 +696,14 @@ fun ArtistDetailScreen(
                                             val fullIndex = data.topSongs.indexOf(track).takeIf { it >= 0 } ?: index
                                             viewModel.playAll(startIndex = fullIndex)
                                         },
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = CadenceSpacing.Xs),
                                         leading = {
                                             Box(
                                                 modifier = Modifier
                                                     .size(48.dp)
-                                                    .clip(RoundedCornerShape(12.dp)),
+                                                    .clip(CadenceRadii.Sm),
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 ArtworkImage(
@@ -732,6 +740,14 @@ fun ArtistDetailScreen(
                                             }
                                         },
                                     )
+                                    if (index != visibleSongs.lastIndex) {
+                                        HorizontalDivider(
+                                            thickness = 0.5.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                            modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
+                                        )
+                                    }
+                                    }
                                 }
                             }
                         }
@@ -742,7 +758,7 @@ fun ArtistDetailScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .adaptiveContentWidth(maxWidth = 860.dp)
-                                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                                        .padding(horizontal = CadenceSpacing.Base, vertical = CadenceSpacing.Sm),
                                     horizontalArrangement = Arrangement.Center,
                                 ) {
                                     Surface(
@@ -750,7 +766,7 @@ fun ArtistDetailScreen(
                                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                             showAllSongs = !showAllSongs
                                         },
-                                        shape = RoundedCornerShape(24.dp),
+                                        shape = CadenceRadii.Full,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     ) {
                                         Row(
@@ -782,19 +798,19 @@ fun ArtistDetailScreen(
                         item(key = "albums_header") {
                             Text(
                                 text = stringResource(R.string.art_albums),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                                    .padding(start = CadenceSpacing.Base, end = CadenceSpacing.Base, top = CadenceSpacing.Md),
                             )
                         }
 
                         item(key = "albums_row") {
                             LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                contentPadding = PaddingValues(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                                contentPadding = PaddingValues(horizontal = CadenceSpacing.Base),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp),
@@ -821,19 +837,19 @@ fun ArtistDetailScreen(
                         item(key = "singles_header") {
                             Text(
                                 text = "Singles & EPs",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                                    .padding(start = CadenceSpacing.Base, end = CadenceSpacing.Base, top = CadenceSpacing.Md),
                             )
                         }
 
                         item(key = "singles_row") {
                             LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                contentPadding = PaddingValues(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                                contentPadding = PaddingValues(horizontal = CadenceSpacing.Base),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp),
@@ -860,12 +876,12 @@ fun ArtistDetailScreen(
                         item(key = "similar_artists_header") {
                             Text(
                                 text = stringResource(R.string.art_fans_like),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                                    .padding(start = CadenceSpacing.Base, end = CadenceSpacing.Base, top = CadenceSpacing.Md),
                             )
                         }
 
@@ -880,8 +896,8 @@ fun ArtistDetailScreen(
                                 }.distinctBy { it.name.lowercase().trim() }
                             }
                             LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                contentPadding = PaddingValues(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                                contentPadding = PaddingValues(horizontal = CadenceSpacing.Base),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp),
@@ -906,20 +922,13 @@ fun ArtistDetailScreen(
         }
 
         val topBarBg by animateColorAsState(
-            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent,
+            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.background.copy(alpha = 0.98f) else Color.Transparent,
             animationSpec = tween(260),
             label = "topBarBg",
-        )
-        val topBarElevation by animateDpAsState(
-            targetValue = if (showScrolledHeader) 6.dp else 0.dp,
-            animationSpec = tween(260),
-            label = "topBarElevation",
         )
 
         Surface(
             color = topBarBg,
-            tonalElevation = topBarElevation,
-            shadowElevation = topBarElevation,
             modifier = Modifier
                 .fillMaxWidth()
                 .zIndex(10f)
@@ -940,16 +949,13 @@ fun ArtistDetailScreen(
                         onBack()
                     },
                     modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            if (showScrolledHeader || uiState !is ArtistUiState.Success) Color.Transparent else Color.Black.copy(alpha = 0.38f),
-                            CircleShape,
-                        ),
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.pd_back_cd),
-                        tint = if (showScrolledHeader || uiState !is ArtistUiState.Success) MaterialTheme.colorScheme.onSurface else Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -1002,8 +1008,8 @@ fun ArtistDetailScreen(
                     // Translucent Actions Pill for Canvas motion when available
                     if (isAppleMotion && !motionVideoUrl.isNullOrBlank()) {
                         Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (showScrolledHeader) Color.Transparent else Color.Black.copy(alpha = 0.38f),
+                            shape = CadenceRadii.Full,
+                            color = if (showScrolledHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
                         ) {
                             Row {
                                 if (hasVideoAnimation) {
@@ -1017,7 +1023,7 @@ fun ArtistDetailScreen(
                                         Icon(
                                             Icons.Rounded.Fullscreen,
                                             contentDescription = "Expand Fullscreen",
-                                            tint = if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                                            tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(22.dp),
                                         )
                                     }
@@ -1032,7 +1038,7 @@ fun ArtistDetailScreen(
                                     Icon(
                                         imageVector = if (showHeaderVideo) Icons.Rounded.SmartDisplay else Icons.Rounded.Image,
                                         contentDescription = if (showHeaderVideo) "Show Photo" else "Show Motion Video",
-                                        tint = if (showHeaderVideo) MaterialTheme.colorScheme.primary else if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                                        tint = if (showHeaderVideo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(20.dp),
                                     )
                                 }
@@ -1052,7 +1058,8 @@ fun ArtistDetailScreen(
                                 viewModel.playAll()
                             },
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.primary,
                             ),
                             modifier = Modifier.size(38.dp),
                         ) {
@@ -1284,16 +1291,16 @@ private fun ArtistAlbumCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = CadenceRadii.Default,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.width(150.dp),
+        modifier = Modifier.width(144.dp),
     ) {
-        Column(Modifier.padding(10.dp)) {
+        Column(Modifier.padding(CadenceSpacing.Sm)) {
             Box(
                 modifier = Modifier
-                    .size(130.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .size(128.dp)
+                    .clip(CadenceRadii.Default),
             ) {
                 ArtworkImage(
                     name = item.title,
@@ -1321,12 +1328,12 @@ private fun ArtistAlbumCard(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(CadenceSpacing.Sm))
 
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1336,7 +1343,7 @@ private fun ArtistAlbumCard(
                     "EP" -> stringResource(R.string.art_type_ep)
                     else -> stringResource(R.string.art_type_album)
                 },
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
@@ -1351,13 +1358,13 @@ private fun SimilarArtistCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = CadenceRadii.Default,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.width(130.dp),
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(CadenceSpacing.Sm),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
@@ -1385,12 +1392,12 @@ private fun SimilarArtistCard(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(CadenceSpacing.Sm))
 
             Text(
                 text = com.olivewave.app.util.ArtistHelper.primaryArtist(artist.name),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

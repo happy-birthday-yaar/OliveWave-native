@@ -33,6 +33,9 @@ data class CardDimensions(
 object CardTokens {
     /** Cover height is ~42% of screen width on phones, clamped for tablets/landscape. */
     const val COVER_HEIGHT_RATIO = 0.42f
+
+    /** Fixed Home shelf card width from the Cadence spec (Stitch w-36). */
+    val shelfCardWidth: Dp = 144.dp
     val MIN_COVER_HEIGHT: Dp = 132.dp
     val MAX_COVER_HEIGHT: Dp = 200.dp
 

@@ -97,10 +97,6 @@ internal fun CardArtwork(
     Surface(
         shape = RoundedCornerShape(cornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = androidx.compose.foundation.BorderStroke(
-            0.5.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-        ),
         modifier = modifier,
     ) {
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius))) {

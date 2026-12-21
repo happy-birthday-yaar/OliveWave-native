@@ -25,6 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,7 +46,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.olivewave.app.R
 import com.olivewave.app.data.local.NowPlayingDesign
 import com.olivewave.app.playback.MusicPlayer
 import com.olivewave.app.playback.MusicPlayerState
@@ -57,6 +62,7 @@ internal fun ExpressiveTransportControls(
     player: MusicPlayer,
     isTranslucent: Boolean = false,
 ) {
+    val textContext = LocalContext.current
     val shape: Shape = when (design) {
         NowPlayingDesign.ORBIT -> CircleShape
         NowPlayingDesign.MOSAIC -> RoundedCornerShape(topStart = 32.dp, topEnd = 8.dp, bottomEnd = 32.dp, bottomStart = 8.dp)
@@ -112,7 +118,15 @@ internal fun ExpressiveTransportControls(
     val sideContent = if (!useTranslucent && solidContent != null) solidContent else foreground
     val primaryColor = if (useTranslucent) foreground.copy(alpha = 0.14f) else scheme.primary
     val primaryContent = if (useTranslucent) foreground else scheme.onPrimary
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+        CadenceModeButton(
+            active = state.shuffleEnabled,
+            icon = Icons.Rounded.Shuffle,
+            description = if (state.shuffleEnabled) textContext.getString(R.string.player_shuffle_on) else textContext.getString(R.string.player_shuffle_off),
+            onClick = player::toggleShuffle,
+            activeColor = if (useTranslucent) foreground else scheme.primary,
+            inactiveColor = sideContent.copy(alpha = 0.55f),
+        )
         LiquidGlassSurface(
             onClick = hapticClick {
                 scope.launch {
@@ -197,5 +211,17 @@ internal fun ExpressiveTransportControls(
                 Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(28.dp).graphicsLayer { translationX = nextNudge.value })
             }
         }
+        CadenceModeButton(
+            active = state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF,
+            icon = if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+            description = when (state.repeatMode) {
+                androidx.media3.common.Player.REPEAT_MODE_ONE -> textContext.getString(R.string.player_repeat_one)
+                androidx.media3.common.Player.REPEAT_MODE_ALL -> textContext.getString(R.string.player_repeat_all)
+                else -> textContext.getString(R.string.player_repeat_off)
+            },
+            onClick = player::cycleRepeatMode,
+            activeColor = if (useTranslucent) foreground else scheme.primary,
+            inactiveColor = sideContent.copy(alpha = 0.55f),
+        )
     }
 }

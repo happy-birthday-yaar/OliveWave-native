@@ -225,7 +225,7 @@ internal fun FeedLoadingSkeleton() {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.width(104.dp).height(12.dp).skeletonTone(pulse, RoundedCornerShape(4.dp)))
-                Box(Modifier.width(220.dp).height(38.dp).skeletonTone(pulse, RoundedCornerShape(10.dp)))
+                Box(Modifier.width(220.dp).height(24.dp).skeletonTone(pulse, RoundedCornerShape(6.dp)))
             }
         }
         item {
@@ -236,8 +236,8 @@ internal fun FeedLoadingSkeleton() {
                 userScrollEnabled = false,
             ) {
                 items(3) {
-                    Column(Modifier.width(152.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), skeletonBase))
+                    Column(Modifier.width(CardTokens.shelfCardWidth), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(CardTokens.coverCornerRadius), skeletonBase))
                         Box(Modifier.width(96.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp)))
                     }
                 }
@@ -261,7 +261,7 @@ internal fun FeedLoadingSkeleton() {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(
                                 modifier = Modifier
-                                    .size(148.dp)
+                                    .size(CardTokens.shelfCardWidth)
                                     .skeletonTone(pulse, RoundedCornerShape(CardTokens.coverCornerRadius)),
                             )
                             Box(

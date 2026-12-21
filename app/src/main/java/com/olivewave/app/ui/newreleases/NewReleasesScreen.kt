@@ -62,6 +62,7 @@ import com.olivewave.app.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.data.music.YouTubeMusicTrack
+import com.olivewave.app.playback.ListPlaybackState
 import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
@@ -127,7 +128,15 @@ fun NewReleasesScreen(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
                 title = stringResource(R.string.nr_title),
-                subtitle = stringResource(R.string.nr_sub),
+                // Cadence header: a quiet "Updates" label; the page's H1
+                // ("What's New") carries the hierarchy inside the list.
+                titleContent = {
+                    Text(
+                        "Updates",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
                 onBack = onBack,
                 actions = {
                     HeaderActionIcon(Icons.Rounded.Refresh, "Refresh", viewModel::refresh)
@@ -155,6 +164,14 @@ fun NewReleasesScreen(
                             ),
                             verticalArrangement = Arrangement.spacedBy(0.dp),
                         ) {
+                            item(key = "whats_new_header") {
+                                Text(
+                                    "What's New",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                            }
                             items(12) { index ->
                                 NewReleasesSkeletonRow(
                                     brush = shimmer,
@@ -248,6 +265,12 @@ fun NewReleasesScreen(
                         }
 
                         else -> {
+                            // The repository hands tracks newest-first, so the
+                            // leading batch reads as "New Releases" and the
+                            // rest as "Earlier" without inventing dates.
+                            val freshCount = minOf(FRESH_RELEASES_COUNT, state.tracks.size)
+                            val freshTracks = state.tracks.subList(0, freshCount)
+                            val earlierTracks = state.tracks.subList(freshCount, state.tracks.size)
                             LazyColumn(
                                 state = listState,
                                 contentPadding = PaddingValues(
@@ -257,6 +280,15 @@ fun NewReleasesScreen(
                                 verticalArrangement = Arrangement.spacedBy(GroupGap),
                                 modifier = Modifier.fillMaxSize(),
                             ) {
+                                item(key = "whats_new_header") {
+                                    Text(
+                                        "What's New",
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                                    )
+                                }
+
                                 item(key = "controls_header") {
                                     Row(
                                         modifier = Modifier
@@ -290,82 +322,44 @@ fun NewReleasesScreen(
                                     }
                                 }
 
+                                item(key = "new_releases_label") {
+                                    NewReleaseSectionLabel("New Releases")
+                                }
+
                                 itemsIndexed(
-                                    items = state.tracks,
+                                    items = freshTracks,
                                     key = { index, track -> "${track.videoId}:$index" },
                                     contentType = { _, _ -> "new_release_track" },
                                 ) { index, track ->
-                                    val isPlayingThis = playbackState.isPlaying &&
-                                        (playbackState.current?.videoId == track.videoId ||
-                                            (playbackState.current?.title.equals(track.title, ignoreCase = true) &&
-                                                playbackState.current?.artist.equals(track.artist, ignoreCase = true)))
-
-                                    val subtitle = listOfNotNull(
-                                        track.artist.takeIf(String::isNotBlank),
-                                        track.album?.takeIf(String::isNotBlank),
-                                    ).joinToString(" \u2022 ").ifBlank { "New release" }
-
-                                    ExpressiveGroupTrackRow(
-                                        title = track.title,
-                                        subtitle = subtitle,
-                                        position = groupPositionFor(index, state.tracks.size),
-                                        isPlaying = isPlayingThis,
+                                    NewReleaseTrackRow(
+                                        track = track,
+                                        position = groupPositionFor(index, freshTracks.size),
+                                        isPlaying = isPlayingRelease(track, playbackState),
                                         onClick = { viewModel.playTrack(index) },
                                         onLongClick = { menuTrack = track },
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        leading = {
-                                            Box(
-                                                modifier = Modifier
-                                                    // Cadence: 48dp thumbnail, 8dp radius.
-                                                    .size(48.dp)
-                                                    .clip(CadenceRadii.Sm),
-                                            ) {
-                                                ArtworkImage(
-                                                    name = track.title,
-                                                    artist = track.artist,
-                                                    embeddedUrl = track.artworkUrl,
-                                                    fallbackIcon = Icons.Rounded.NewReleases,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                )
-                                                if (isPlayingThis) {
-                                                    PlayingWaveBars(
-                                                        modifier = Modifier
-                                                            .align(Alignment.BottomEnd)
-                                                            .padding(2.dp)
-                                                            .size(24.dp, 18.dp),
-                                                    )
-                                                }
-                                            }
-                                        },
-                                        trailing = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                            ) {
-                                                track.durationSeconds?.let { duration ->
-                                                    Text(
-                                                        text = "%d:%02d".format(duration / 60, duration % 60),
-                                                        // Cadence metadata uses tabular mono figures.
-                                                        style = MaterialTheme.typography.labelSmall.copy(
-                                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                                        ),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    )
-                                                }
-                                                IconButton(
-                                                    onClick = { menuTrack = track },
-                                                    modifier = Modifier.size(36.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Rounded.MoreVert,
-                                                        contentDescription = stringResource(R.string.fpd_track_options_cd),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.size(18.dp),
-                                                    )
-                                                }
-                                            }
-                                        },
+                                        onOpenMenu = { menuTrack = track },
                                     )
+                                }
+
+                                if (earlierTracks.isNotEmpty()) {
+                                    item(key = "earlier_label") {
+                                        NewReleaseSectionLabel("Earlier")
+                                    }
+
+                                    itemsIndexed(
+                                        items = earlierTracks,
+                                        key = { index, track -> "${track.videoId}:${freshCount + index}" },
+                                        contentType = { _, _ -> "new_release_track" },
+                                    ) { index, track ->
+                                        NewReleaseTrackRow(
+                                            track = track,
+                                            position = groupPositionFor(index, earlierTracks.size),
+                                            isPlaying = isPlayingRelease(track, playbackState),
+                                            onClick = { viewModel.playTrack(freshCount + index) },
+                                            onLongClick = { menuTrack = track },
+                                            onOpenMenu = { menuTrack = track },
+                                        )
+                                    }
                                 }
 
                                 if (state.error != null) {
@@ -506,4 +500,100 @@ private fun shimmerBrush(): () -> Brush {
             end = Offset(t, t),
         )
     }
+}
+
+/** How many of the newest releases lead the "New Releases" group before "Earlier". */
+private const val FRESH_RELEASES_COUNT = 10
+
+private fun isPlayingRelease(track: YouTubeMusicTrack, state: ListPlaybackState): Boolean =
+    state.isPlaying &&
+        (state.current?.videoId == track.videoId ||
+            (state.current?.title.equals(track.title, ignoreCase = true) &&
+                state.current?.artist.equals(track.artist, ignoreCase = true)))
+
+@Composable
+private fun NewReleaseSectionLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
+    )
+}
+
+@Composable
+private fun NewReleaseTrackRow(
+    track: YouTubeMusicTrack,
+    position: GroupPosition,
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    val subtitle = listOfNotNull(
+        track.artist.takeIf(String::isNotBlank),
+        track.album?.takeIf(String::isNotBlank),
+    ).joinToString(" \u2022 ").ifBlank { "New release" }
+
+    ExpressiveGroupTrackRow(
+        title = track.title,
+        subtitle = subtitle,
+        position = position,
+        isPlaying = isPlaying,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        modifier = Modifier.padding(horizontal = 16.dp),
+        leading = {
+            Box(
+                modifier = Modifier
+                    // Cadence: 48dp thumbnail, 8dp radius.
+                    .size(48.dp)
+                    .clip(CadenceRadii.Sm),
+            ) {
+                ArtworkImage(
+                    name = track.title,
+                    artist = track.artist,
+                    embeddedUrl = track.artworkUrl,
+                    fallbackIcon = Icons.Rounded.NewReleases,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (isPlaying) {
+                    PlayingWaveBars(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(2.dp)
+                            .size(24.dp, 18.dp),
+                    )
+                }
+            }
+        },
+        trailing = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                track.durationSeconds?.let { duration ->
+                    Text(
+                        text = "%d:%02d".format(duration / 60, duration % 60),
+                        // Cadence metadata uses tabular mono figures.
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.fpd_track_options_cd),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        },
+    )
 }

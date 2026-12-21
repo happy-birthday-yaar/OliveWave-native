@@ -57,6 +57,9 @@ import com.olivewave.app.data.lyrics.LyricsTranslation
 import com.olivewave.app.data.lyrics.VocalRole
 import kotlinx.coroutines.flow.collectLatest
 
+/** Resting line (20 sp) under the focused line (22 sp) on the Cadence lyrics page. */
+private const val CADENCE_INACTIVE_LYRIC_SCALE = 20f / 22f
+
 /** Rows and auto-follow share one playback-derived focus; karaoke timing stays unchanged. */
 @Composable
 internal fun ModernSyncedLyricsList(
@@ -394,7 +397,11 @@ internal fun LyricGroupRow(
                 }
                 val scale = run {
                     lyricRowTransitionValue(index, currentFocus) { relative ->
-                        if (relative == 0) themeSpec.activeLineScale else {
+                        if (lyricsStyle == LyricsStyle.WAVE) {
+                            // Cadence: resting lines are heading-md (20 sp)
+                            // under a heading-lg-mobile (22 sp) focused line.
+                            if (relative == 0) 1f else CADENCE_INACTIVE_LYRIC_SCALE
+                        } else if (relative == 0) themeSpec.activeLineScale else {
                             themeSpec.inactiveScaleFalloff.getOrElse(kotlin.math.abs(relative) - 1) {
                                 themeSpec.inactiveScaleFalloff.lastOrNull() ?: 1f
                             }

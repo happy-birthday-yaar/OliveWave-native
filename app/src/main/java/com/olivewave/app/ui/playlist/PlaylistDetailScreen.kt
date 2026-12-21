@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,7 +46,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -81,6 +81,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButtonDefaults
@@ -106,7 +107,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -137,9 +137,6 @@ import com.olivewave.app.ui.common.DetailSkeleton
 import com.olivewave.app.ui.common.EmptyStatePanel
 import com.olivewave.app.ui.common.TrackRowsSkeleton
 import com.olivewave.app.ui.common.GroupGap
-import com.olivewave.app.ui.common.GroupPosition
-import com.olivewave.app.ui.common.groupPositionFor
-import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.OverflowMenuButton
 import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
@@ -149,6 +146,7 @@ import com.olivewave.app.ui.common.TrackMiniTrayData
 import com.olivewave.app.ui.common.TrackMiniTraySheet
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.shell.FloatingNavDefaults
+import com.olivewave.app.ui.player.PlayingWaveBars
 import com.olivewave.app.ui.theme.ArtworkShape
 import com.olivewave.app.ui.theme.CadenceRadii
 import com.olivewave.app.ui.theme.CadenceSpacing
@@ -311,7 +309,6 @@ fun PlaylistDetailScreen(
     }
 
     val listState = rememberLazyListState()
-
     val dragScope = rememberCoroutineScope()
     var draggingIndex by remember(playlistId) { mutableIntStateOf(-1) }
     var dragOffsetY by remember(playlistId) { mutableFloatStateOf(0f) }
@@ -365,13 +362,6 @@ fun PlaylistDetailScreen(
             dragOffsetY = 0f
         }
     }
-    val scrollOffset by remember {
-        derivedStateOf {
-            if (listState.firstVisibleItemIndex == 0) {
-                listState.firstVisibleItemScrollOffset.toFloat()
-            } else 600f
-        }
-    }
     val showScrolledHeader by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 240
@@ -383,43 +373,6 @@ fun PlaylistDetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        // 1. Full-Bleed Cover Art Background at Top with smooth parallax physics
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(440.dp)
-                .graphicsLayer {
-                    translationY = -scrollOffset * 0.45f
-                    alpha = (1f - (scrollOffset / 520f)).coerceIn(0.1f, 1f)
-                    val zoom = 1f + (-scrollOffset.coerceAtMost(0f) / 600f)
-                    scaleX = zoom
-                    scaleY = zoom
-                },
-        ) {
-            PlaylistCover(
-                playlist = playlist,
-                modifier = Modifier.fillMaxSize(),
-                cornerRadius = 0.dp,
-            )
-            // Cadence scrim: a light artwork veil that dissolves into the
-            // canvas instead of a heavy black cinematic gradient.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to Color.Black.copy(alpha = 0.30f),
-                                0.25f to Color.Black.copy(alpha = 0.08f),
-                                0.50f to MaterialTheme.colorScheme.background.copy(alpha = 0.62f),
-                                0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                                1.0f to MaterialTheme.colorScheme.background,
-                            ),
-                        ),
-                    ),
-            )
-        }
-
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
@@ -439,47 +392,118 @@ fun PlaylistDetailScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 150.dp)
+                        .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp)
                         .padding(horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // Big Bold Playlist Title (overlaid in hero)
+                    // Centered cover hero: artwork carries the color, the page
+                    // stays on the Cadence tonal canvas (no full-bleed parallax).
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = 340.dp)
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                    ) {
+                        PlaylistCover(
+                            playlist = playlist,
+                            modifier = Modifier.fillMaxSize(),
+                            cornerRadius = 16.dp,
+                        )
+                    }
+
+                    Spacer(Modifier.height(CadenceSpacing.Base))
+
+                    // Big Bold Playlist Title (centered, Apple Music style)
                     Text(
                         text = playlist.title,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         fontSize = 28.sp,
-                        letterSpacing = (-0.4).sp,
                         color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
 
-                    Spacer(Modifier.height(CadenceSpacing.Sm))
+                    Spacer(Modifier.height(CadenceSpacing.Xs))
 
-                    // Metadata line (tracks count & date) in mono tabular figures.
+                    // Curator / metadata line: Playlist • N songs • duration • date.
+                    val trackCount = if (playlist.isYouTubeOnly) {
+                        playlist.remoteTrackCount ?: playlist.tracks.size
+                    } else {
+                        playlist.tracks.size
+                    }
+                    val totalDurationMs = remember(playlist.tracks) {
+                        playlist.tracks.sumOf { it.durationMs?.takeIf { d -> d > 0L } ?: 0L }
+                    }
+                    val metaTail = listOfNotNull(
+                        formatPlaylistDuration(totalDurationMs).takeIf { it.isNotBlank() },
+                        formatDate(playlist.createdAtMillis),
+                        stringResource(R.string.pd_yt_only).takeIf { playlist.isYouTubeOnly },
+                    ).joinToString(" \u2022 ")
                     Text(
-                        text = if (playlist.isYouTubeOnly) {
-                            playlist.remoteTrackCount?.let { stringResource(R.string.pd_yt_subtitle, "$it") } ?: stringResource(R.string.pd_yt_only)
-                        } else {
-                            stringResource(R.string.pd_subtitle_local, playlist.tracks.size, formatDate(playlist.createdAtMillis))
-                        },
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontFeatureSettings = "tnum",
-                        ),
+                        text = "Playlist \u2022 " + stringResource(R.string.pd_subtitle_local, trackCount, metaTail),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
 
-                    Spacer(Modifier.height(18.dp))
+                    // Description, when the playlist carries one.
+                    if (playlist.subtitle.isNotBlank()) {
+                        Spacer(Modifier.height(CadenceSpacing.Xs))
+                        Text(
+                            text = playlist.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
 
-                    // Hero Action Buttons (Shuffle • Big Play Pill)
+                    Spacer(Modifier.height(CadenceSpacing.Lg))
+
+                    // Key actions: labelled Play (primary) + Shuffle (tonal) pills.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // Circular Shuffle Button with M3 Expressive shape-morphing
-                        FilledTonalIconButton(
+                        Button(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                if (displayTracks.isNotEmpty()) {
+                                    musicPlayer.playQueue(
+                                        displayTracks.map(GeneratedTrack::toPlayableTrack),
+                                        startIndex = 0,
+                                        sourceLabel = currentSourceLabel,
+                                    )
+                                }
+                            },
+                            shape = CadenceRadii.Full,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                        ) {
+                            Icon(
+                                if (isThisPlaylistPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (isThisPlaylistPlaying) stringResource(R.string.pd_playing) else stringResource(R.string.pd_play),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+
+                        FilledTonalButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 if (displayTracks.isNotEmpty()) {
@@ -505,8 +529,8 @@ fun PlaylistDetailScreen(
                                     )
                                 }
                             },
-                            shapes = IconButtonDefaults.shapes(),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            shape = CadenceRadii.Full,
+                            colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = if (isThisPlaylistPlaying && playbackState.shuffleEnabled) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -518,45 +542,78 @@ fun PlaylistDetailScreen(
                                     MaterialTheme.colorScheme.primary
                                 },
                             ),
-                            modifier = Modifier.size(50.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
                         ) {
-                            Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.pd_shuffle_cd), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.pd_shuffle_cd), style = MaterialTheme.typography.labelLarge)
                         }
-                        // Prominent Center Play / Playing Pill Button with M3 Expressive shape-morphing
-                        Button(
+                    }
+
+                    Spacer(Modifier.height(CadenceSpacing.Md))
+
+                    // Utility icon row: pin, download all, export/share, locate.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FilledTonalIconButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                if (displayTracks.isNotEmpty()) {
-                                    musicPlayer.playQueue(
-                                        displayTracks.map(GeneratedTrack::toPlayableTrack),
-                                        startIndex = 0,
-                                        sourceLabel = currentSourceLabel,
-                                    )
-                                }
+                                viewModel.togglePinned(playlistId)
                             },
-                            shapes = ButtonDefaults.shapes(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = if (playlist.isPinned) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                contentColor = if (playlist.isPinned) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                             ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-                            modifier = Modifier
-                                .height(50.dp)
-                                .padding(horizontal = 4.dp),
+                            modifier = Modifier.size(44.dp),
                         ) {
                             Icon(
-                                if (isThisPlaylistPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(26.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                if (isThisPlaylistPlaying) stringResource(R.string.pd_playing) else stringResource(R.string.pd_play),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                Icons.Rounded.PushPin,
+                                contentDescription = stringResource(if (playlist.isPinned) R.string.pd_unpin else R.string.pd_pin_top),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
-                        // Locate current song
+                        FilledTonalIconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                viewModel.downloadPlaylist(playlistId)
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ),
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.pl_download_all), modifier = Modifier.size(20.dp))
+                        }
+                        FilledTonalIconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                viewModel.openExportSheet(playlistId)
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ),
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.pd_export_share), modifier = Modifier.size(20.dp))
+                        }
                         FilledTonalIconButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -573,9 +630,9 @@ fun PlaylistDetailScreen(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 contentColor = MaterialTheme.colorScheme.primary,
                             ),
-                            modifier = Modifier.size(50.dp),
+                            modifier = Modifier.size(44.dp),
                         ) {
-                            Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.pd_locate_cd), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.pd_locate_cd), modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -790,7 +847,6 @@ fun PlaylistDetailScreen(
                     val isDragging = reorderEnabled && index == draggingIndex
                     val origIdx = displayTrackIndices.getOrElse(index) { index }
                     val stableKey = "track_${origIdx}_${track.url.ifBlank { "${track.name}_${track.artist}" }}"
-                    val rowPosition = groupPositionFor(index, displayTracks.size)
 
                     Box(
                         modifier = Modifier
@@ -808,7 +864,6 @@ fun PlaylistDetailScreen(
                         Column {
                         NativeTrackRow(
                             track = track,
-                            position = rowPosition,
                             isPlaying = isPlayingThisSong,
                             selected = selectedKeys?.contains(stableKey),
                             onClick = {
@@ -967,7 +1022,7 @@ fun PlaylistDetailScreen(
             }
         }
 
-        // 2. Floating Top Bar with Frosted Glass styling & Smooth Scrolled Header
+        // 2. Floating top bar: text-style navigation with a scroll-driven title.
         val topBarBg by animateColorAsState(
             targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.background.copy(alpha = 0.98f) else Color.Transparent,
             animationSpec = tween(260),
@@ -989,30 +1044,40 @@ fun PlaylistDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Circular back button
+                // Text-style back affordance (Cadence detail header).
                 IconButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onBack()
                     },
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
+                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.pd_back_cd),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp),
                     )
                 }
 
-                Row(
+                // Centered contextual label; swaps to the playlist title on scroll.
+                Box(
                     modifier = Modifier
                         .weight(1f)
                         .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    contentAlignment = Alignment.Center,
                 ) {
+                    AnimatedVisibility(
+                        visible = !showScrolledHeader,
+                        enter = fadeIn() + scaleIn(initialScale = 0.9f),
+                        exit = fadeOut() + scaleOut(targetScale = 0.9f),
+                    ) {
+                        Text(
+                            text = "Playlist",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     AnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
@@ -1027,8 +1092,6 @@ fun PlaylistDetailScreen(
                                 )
                             }
                             Spacer(Modifier.width(10.dp))
-                            // Removed LocationOn icon
-                            Spacer(Modifier.width(6.dp))
                             Text(
                                 text = playlist.title,
                                 style = MaterialTheme.typography.titleMedium,
@@ -1040,55 +1103,12 @@ fun PlaylistDetailScreen(
                     }
                 }
 
-                AnimatedVisibility(
-                    visible = showScrolledHeader && playlist.tracks.isNotEmpty(),
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
-                ) {
-                    FilledTonalIconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            val playingTrack = playbackState.current
-                            if (playingTrack != null && isThisPlaylistPlaying) {
-                                val index = displayTracks.indexOfFirst { it.name.equals(playingTrack.title, ignoreCase = true) && it.artist.equals(playingTrack.artist, ignoreCase = true) }
-                                if (index >= 0) {
-                                    dragScope.launch { listState.animateScrollToItem(index + 1) }
-                                }
-                            }
-                        },
-                        shape = CircleShape,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
-                        modifier = Modifier.size(38.dp),
-                    ) {
-                        Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.pd_locate_cd), modifier = Modifier.size(16.dp))
-                    }
-                }
-
-                Spacer(Modifier.width(6.dp))
-
-                // Translucent Actions Pill (Search / More Menu)
+                // Translucent Actions Pill (Overflow)
                 Surface(
                     shape = CadenceRadii.Full,
-                    color = if (showScrolledHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Row {
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                isSearchActive = !isSearchActive
-                                if (!isSearchActive) searchQuery = ""
-                            },
-                            modifier = Modifier.size(42.dp),
-                        ) {
-                            Icon(
-                                Icons.Rounded.Search,
-                                contentDescription = stringResource(R.string.pd_search_cd),
-                                tint = if (isSearchActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
                         Box {
                             IconButton(
                                 onClick = {
@@ -1100,7 +1120,7 @@ fun PlaylistDetailScreen(
                                 Icon(
                                     Icons.Rounded.MoreVert,
                                     contentDescription = stringResource(R.string.pd_options_cd),
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
 
@@ -1112,6 +1132,32 @@ fun PlaylistDetailScreen(
                             tonalElevation = 6.dp,
                             shadowElevation = 12.dp,
                         ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.pd_search_cd)) },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    isSearchActive = !isSearchActive
+                                    if (!isSearchActive) searchQuery = ""
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.pd_locate_cd)) },
+                                leadingIcon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    val playingTrack = playbackState.current
+                                    if (playingTrack != null && isThisPlaylistPlaying) {
+                                        val index = displayTracks.indexOfFirst { it.name.equals(playingTrack.title, ignoreCase = true) && it.artist.equals(playingTrack.artist, ignoreCase = true) }
+                                        if (index >= 0) {
+                                            dragScope.launch { listState.animateScrollToItem(index + 1) }
+                                        }
+                                    }
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             if (!playlist.isYouTubeOnly) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.playlist_rearrange_songs)) },
@@ -1519,7 +1565,6 @@ fun PlaylistDetailScreen(
 @Composable
 private fun NativeTrackRow(
     track: GeneratedTrack,
-    position: GroupPosition,
     isPlaying: Boolean,
     onClick: () -> Unit,
     onMenu: () -> Unit,
@@ -1528,44 +1573,74 @@ private fun NativeTrackRow(
     selected: Boolean? = null,
     modifier: Modifier = Modifier,
 ) {
-    ExpressiveGroupTrackRow(
-        title = track.name,
-        subtitle = listOfNotNull(track.artist.takeIf(String::isNotBlank), track.album?.takeIf(String::isNotBlank))
-            .joinToString(" \u2022 ")
-            .ifBlank { track.artist },
-        position = position,
-        isPlaying = isPlaying,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        modifier = modifier,
-        leading = {
-            Box(modifier = Modifier.size(52.dp)) {
-                ArtworkImage(
-                    name = track.name,
-                    artist = track.artist,
-                    embeddedUrl = track.artworkUrl,
-                    fallbackIcon = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote,
-                    modifier = Modifier.fillMaxSize().clip(CadenceRadii.Sm),
+    // Cadence list-two-line row: flat on the canvas, hairline-divided by the
+    // caller, with the active row washed in 12% primary.
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(CadenceRadii.Sm)
+            .background(if (isPlaying) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(48.dp)) {
+            ArtworkImage(
+                name = track.name,
+                artist = track.artist,
+                embeddedUrl = track.artworkUrl,
+                fallbackIcon = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote,
+                modifier = Modifier.fillMaxSize().clip(CadenceRadii.Sm),
+            )
+            if (isPlaying) {
+                PlayingWaveBars(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(24.dp, 18.dp),
                 )
-                if (isPlaying) {
-                    com.olivewave.app.ui.player.PlayingWaveBars(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(24.dp, 18.dp),
-                    )
-                }
             }
-        },
-        trailing = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (selected != null) {
-                    androidx.compose.material3.Checkbox(checked = selected, onCheckedChange = null)
-                } else {
-                    dragHandle?.invoke()
-                    OverflowMenuButton(onClick = onMenu)
-                }
+        }
+
+        Spacer(Modifier.width(CadenceSpacing.Md))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = track.name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = track.artist,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        track.durationMs?.takeIf { it > 0L }?.let { durationMs ->
+            Spacer(Modifier.width(CadenceSpacing.Sm))
+            Text(
+                text = formatTrackDuration(durationMs),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (selected != null) {
+                androidx.compose.material3.Checkbox(checked = selected, onCheckedChange = null)
+            } else {
+                dragHandle?.invoke()
+                OverflowMenuButton(onClick = onMenu)
             }
-        },
-    )
+        }
+    }
 }

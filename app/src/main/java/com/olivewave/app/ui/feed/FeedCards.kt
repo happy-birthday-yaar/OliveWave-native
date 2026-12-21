@@ -3,9 +3,7 @@ package com.olivewave.app.ui.feed
 import androidx.activity.compose.BackHandler
 import com.olivewave.app.playback.toPlayableTrack
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -528,13 +526,9 @@ internal fun ChartTrackCard(
 ) {
     val isTop3 = rank <= 3
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = if (isTop3) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f)
-        else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f),
-        border = BorderStroke(
-            0.5.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = if (isTop3) 0.10f else 0.05f),
-        ),
+        else MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
             .width(304.dp)
             .height(84.dp)
@@ -548,7 +542,10 @@ internal fun ChartTrackCard(
         ) {
             Text(
                 text = String.format("%02d", rank),
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 24.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 fontWeight = FontWeight.Black,
                 color = if (isTop3) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),

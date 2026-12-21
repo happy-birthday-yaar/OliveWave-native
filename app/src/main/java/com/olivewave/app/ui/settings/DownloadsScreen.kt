@@ -248,6 +248,14 @@ fun DownloadsScreen(
     }
 
     val totalSizeText = formatBytes(totalBytes ?: 0L)
+    // Thin usage bar: downloaded bytes as a share of this device's storage.
+    val storageFraction = remember(totalBytes) {
+        runCatching {
+            val stats = android.os.StatFs(context.filesDir.absolutePath)
+            val total = stats.totalBytes.toFloat()
+            if (total > 0f) ((totalBytes ?: 0L) / total).coerceIn(0f, 1f) else 0f
+        }.getOrDefault(0f)
+    }
 
     PredictiveBackScreen(
         enabled = subViewStack.size > 1,
@@ -295,9 +303,22 @@ fun DownloadsScreen(
                 }
             }
 
+            val onRoot = currentSubView is DownloadSubView.Root
+            // Cadence header: a quiet "Downloads" label instead of a second
+            // large title competing with the page H1 below it.
+            val headerLabel: (@Composable () -> Unit)? = if (onRoot) {
+                {
+                    Text(
+                        stringResource(R.string.common_downloads),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else null
             ExpressiveHeader(
                 title = headerTitle,
-                subtitle = headerSubtitle,
+                titleContent = headerLabel,
+                subtitle = headerSubtitle.takeUnless { onRoot },
                 onBack = headerBack,
                 actions = {
                     if (activeDownloads.isNotEmpty()) {
@@ -498,6 +519,37 @@ fun DownloadsScreen(
             // Route content depending on subViewStack depth
             when (currentSubView) {
                 is DownloadSubView.Root -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            "Downloaded",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            "Available to play offline without Wi-Fi or cellular data.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    if (tracks.isNotEmpty()) {
+                        DownloadsStorageSummary(
+                            totalSizeText = totalSizeText,
+                            songCount = tracks.size,
+                            artistCount = artists.size,
+                            albumCount = albums.size,
+                            storageFraction = storageFraction,
+                            onPlayAll = { viewModel.playAll(startShuffled = false) },
+                            onShuffleAll = { viewModel.playAll(startShuffled = true) },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+
                     if (tracks.isEmpty() && activeDownloads.isEmpty()) {
                         EmptyDownloadsState(onOpenFolder = { viewModel.openInFileManager() })
                     } else {

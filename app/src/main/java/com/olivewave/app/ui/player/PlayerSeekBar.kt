@@ -254,8 +254,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.olivewave.app.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -338,6 +341,12 @@ import kotlin.math.roundToInt
 
 
 internal enum class SeekDirection { REWIND, FORWARD }
+
+/** Cadence metadata-sm: Spline Sans Mono, tabular figures for timecodes. */
+private val CadenceMonoFamily = FontFamily(
+    Font(R.font.spline_sans_mono_500_normal, FontWeight.Medium),
+)
+
 
 @Composable
 internal fun PlayerProgressSlider(
@@ -612,6 +621,11 @@ internal fun SeekBar(
     secondaryColor: Color = MaterialTheme.colorScheme.secondary,
     tertiaryColor: Color = MaterialTheme.colorScheme.tertiary,
     telemetry: com.olivewave.app.playback.automix.api.DeckBlendTelemetry = com.olivewave.app.playback.automix.api.DeckBlendTelemetry(),
+    /**
+     * Cadence scrubber caption: sits centred between elapsed and remaining.
+     * The Now Playing screen passes the quality readout here.
+     */
+    centerContent: (@Composable () -> Unit)? = null,
 ) {
     val playerForeground = LocalPlayerForeground.current
     val effectiveStyle = if (seekbarStyle != SeekbarStyle.DEFAULT) seekbarStyle else if (wavyEnabled) SeekbarStyle.WAVY else SeekbarStyle.DEFAULT
@@ -859,23 +873,31 @@ internal fun SeekBar(
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = formattedElapsed,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.sp,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = textColor,
+            val timeStyle = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = CadenceMonoFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 0.sp,
+                fontFeatureSettings = "tnum",
             )
             Text(
+                text = formattedElapsed,
+                style = timeStyle,
+                color = textColor,
+            )
+            if (centerContent != null) {
+                Box(
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    centerContent()
+                }
+            }
+            Text(
                 text = formattedRemaining,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.sp,
-                    fontFeatureSettings = "tnum",
-                ),
+                style = timeStyle,
                 color = textColor,
             )
         }

@@ -5,19 +5,15 @@ import androidx.compose.ui.platform.LocalContext
 import com.olivewave.app.data.local.SeekbarStyle
 import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import kotlinx.coroutines.launch
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 import androidx.compose.material.icons.rounded.Share
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
@@ -54,8 +50,10 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,14 +68,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import com.olivewave.app.ui.theme.LocalLiquidGlass
-import com.olivewave.app.ui.theme.LiquidGlassPreset
-import com.olivewave.app.ui.theme.liquidGlassChrome
-import com.olivewave.app.ui.theme.liquidGlassContainerColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -86,6 +81,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,6 +224,8 @@ internal fun ModernLyricsControls(
     onShareLyrics: () -> Unit = {},
     lyricsStyle: LyricsStyle = LocalLyricsStyleState.current.style,
     onLyricsStyleChange: (LyricsStyle) -> Unit = {},
+    /** Word/line sync type, shown as metadata in the options sheet. */
+    syncLabel: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val textContext = LocalContext.current
@@ -334,84 +332,22 @@ internal fun ModernLyricsControls(
             }
         }
 
-        var showLyricsOptions by remember { mutableStateOf(false) }
+        var showLyricsOptions by rememberSaveable { mutableStateOf(false) }
+        var showStyleDialog by rememberSaveable { mutableStateOf(false) }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer { alpha = buttonsAlpha }
-                .padding(bottom = 2.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onToggleFullscreen != null) {
-                val playerInteraction = remember { MutableInteractionSource() }
-                val isPlayerPressed by playerInteraction.collectIsPressedAsState()
-                val playerScale by animateFloatAsState(
-                    targetValue = if (isPlayerPressed) 0.82f else 1.0f,
-                    animationSpec = ExpressiveMotion.spatialSpring(),
-                    label = "playerTabScale",
-                )
-                IconButton(
-                    onClick = hapticClick(action = onToggleFullscreen),
-                    enabled = controlsVisible,
-                    interactionSource = playerInteraction,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .graphicsLayer {
-                            scaleX = playerScale
-                            scaleY = playerScale
-                        }
-                        .clip(CircleShape)
-                        .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = playerInteraction)
-                        .background(
-                            liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
-                        ),
-                ) {
-                    Icon(
-                        if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                        contentDescription = if (isFullscreen) textContext.getString(R.string.player_exit_fullscreen_lyrics) else textContext.getString(R.string.player_fullscreen_lyrics),
-                        modifier = Modifier.size(24.dp),
-                        tint = if (LocalLiquidGlass.current) playerForeground.copy(alpha = 0.90f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Spacer(Modifier.width(10.dp))
-            }
-
-            // 3-dots button placed right AFTER the fullscreen button
-            val moreInteraction = remember { MutableInteractionSource() }
-            val isMorePressed by moreInteraction.collectIsPressedAsState()
-            val moreScale by animateFloatAsState(
-                targetValue = if (isMorePressed) 0.82f else 1.0f,
-                animationSpec = ExpressiveMotion.spatialSpring(),
-                label = "moreBtnScale",
+        // One quiet icon row: style, fullscreen, offset, share, options.
+        val utilityRow: @Composable () -> Unit = {
+            LyricsUtilityRow(
+                controlsVisible = controlsVisible,
+                alpha = buttonsAlpha,
+                isFullscreen = isFullscreen,
+                onOpenStyle = { showStyleDialog = true },
+                onToggleFullscreen = onToggleFullscreen,
+                onOpenOffset = onOpenLyricsOffset,
+                canShare = canShareLyrics,
+                onShare = onShareLyrics,
+                onOpenOptions = { showLyricsOptions = true },
             )
-            IconButton(
-                onClick = hapticClick { showLyricsOptions = true },
-                enabled = controlsVisible,
-                interactionSource = moreInteraction,
-                modifier = Modifier
-                    .size(44.dp)
-                    .graphicsLayer {
-                        scaleX = moreScale
-                        scaleY = moreScale
-                    }
-                    .clip(CircleShape)
-                    .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = moreInteraction)
-                    .background(
-                        liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
-                    ),
-            ) {
-                Icon(
-                    Icons.Rounded.MoreVert,
-                    contentDescription = textContext.getString(R.string.player_lyrics_options),
-                    modifier = Modifier.size(24.dp),
-                    tint = if (LocalLiquidGlass.current) playerForeground.copy(alpha = 0.90f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
 
         if (showLyricsOptions) {
@@ -431,10 +367,26 @@ internal fun ModernLyricsControls(
                 onToggleRomanization = onToggleRomanization,
                 lyricsOffsetMs = lyricsOffsetMs,
                 onOpenLyricsOffset = onOpenLyricsOffset,
+                syncLabel = syncLabel,
+            )
+        }
+        if (showStyleDialog) {
+            LyricsStyleDialog(
+                currentStyle = lyricsStyle,
+                onSelectStyle = {
+                    onLyricsStyleChange(it)
+                    showStyleDialog = false
+                },
+                onDismiss = { showStyleDialog = false },
             )
         }
 
-        if (isFullscreen) return@Column
+        if (isFullscreen) {
+            utilityRow()
+            return@Column
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
         // Current-gesture value only; null = finger off, show live position.
         // Keyed by track so a previous song's drag can never leak into this
@@ -510,6 +462,12 @@ internal fun ModernLyricsControls(
             if (totalDurationMs > 0L) "\u2212${formatTime(remainingSecond * 1000L)}" else "--:--"
         }
 
+        val metadataStyle = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.sp,
+            fontFeatureSettings = "tnum",
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -519,131 +477,184 @@ internal fun ModernLyricsControls(
         ) {
             Text(
                 formattedElapsed,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.sp,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = playerForeground.copy(alpha = 0.85f),
+                style = metadataStyle,
+                color = playerForeground.copy(alpha = 0.72f),
             )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val transportScope = rememberCoroutineScope()
-                val prevInteraction = remember { MutableInteractionSource() }
-                val prevPressed by prevInteraction.collectIsPressedAsState()
-                val prevScale by animateFloatAsState(if (prevPressed) 0.86f else 1f, ExpressiveMotion.spatialSpring(), label = "lyricsPrevScale")
-                val prevNudge = remember { Animatable(0f) }
-                IconButton(
-                    onClick = hapticClick {
-                        transportScope.launch {
-                            prevNudge.snapTo(-10f)
-                            prevNudge.animateTo(0f, ExpressiveMotion.spatialFast())
-                        }
-                        player.previous()
-                    },
-                    interactionSource = prevInteraction,
-                    modifier = Modifier
-                        .size(46.dp)
-                        .graphicsLayer { scaleX = prevScale; scaleY = prevScale }
-                        .clip(CircleShape)
-                        .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = prevInteraction)
-                        .background(liquidGlassContainerColor(playerForeground.copy(alpha = 0.14f))),
-                ) {
-                    Icon(
-                        Icons.Rounded.SkipPrevious,
-                        textContext.getString(R.string.desc_previous),
-                        Modifier.size(24.dp).graphicsLayer { translationX = prevNudge.value },
-                        tint = playerForeground.copy(alpha = 0.94f),
-                    )
-                }
-
-                val playInteraction = remember { MutableInteractionSource() }
-                val playPressed by playInteraction.collectIsPressedAsState()
-                val playScale by animateFloatAsState(
-                    if (playPressed) 0.88f else 1f,
-                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
-                    label = "lyricsPlayScale",
-                )
-                val playPulse = remember { Animatable(1f) }
-                val playCorner by animateDpAsState(
-                    targetValue = if (state.isPlaying) 16.dp else 28.dp,
-                    animationSpec = ExpressiveMotion.spatialSpring(),
-                    label = "lyricsPlayCorner",
-                )
-                val playShape = RoundedCornerShape(playCorner)
-                IconButton(
-                    onClick = hapticClick(if (state.isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
-                        transportScope.launch {
-                            playPulse.snapTo(1.08f)
-                            playPulse.animateTo(1f, spring(dampingRatio = 0.50f, stiffness = 420f))
-                        }
-                        player.togglePlayPause()
-                    },
-                    interactionSource = playInteraction,
-                    modifier = Modifier
-                        .size(56.dp)
-                        .graphicsLayer {
-                            val s = playScale * playPulse.value
-                            scaleX = s
-                            scaleY = s
-                        }
-                        .clip(playShape)
-                        .liquidGlassChrome(playShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = playInteraction)
-                        .background(liquidGlassContainerColor(playerForeground.copy(alpha = 0.18f))),
-                ) {
-                    if (state.isBuffering) {
-                        ExpressiveInlineLoadingIndicator(
-                            size = 24.dp,
-                            color = playerForeground,
-                            strokeWidth = 2.5.dp,
-                        )
-                    } else {
-                        AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(28.dp))
-                    }
-                }
-
-                val nextInteraction = remember { MutableInteractionSource() }
-                val nextPressed by nextInteraction.collectIsPressedAsState()
-                val nextScale by animateFloatAsState(if (nextPressed) 0.86f else 1f, ExpressiveMotion.spatialSpring(), label = "lyricsNextScale")
-                val nextNudge = remember { Animatable(0f) }
-                IconButton(
-                    onClick = hapticClick {
-                        transportScope.launch {
-                            nextNudge.snapTo(10f)
-                            nextNudge.animateTo(0f, ExpressiveMotion.spatialFast())
-                        }
-                        player.next()
-                    },
-                    interactionSource = nextInteraction,
-                    modifier = Modifier
-                        .size(46.dp)
-                        .graphicsLayer { scaleX = nextScale; scaleY = nextScale }
-                        .clip(CircleShape)
-                        .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = nextInteraction)
-                        .background(liquidGlassContainerColor(playerForeground.copy(alpha = 0.14f))),
-                ) {
-                    Icon(
-                        Icons.Rounded.SkipNext,
-                        textContext.getString(R.string.desc_next),
-                        Modifier.size(24.dp).graphicsLayer { translationX = nextNudge.value },
-                        tint = playerForeground.copy(alpha = 0.94f),
-                    )
-                }
-            }
-
             Text(
                 formattedRemaining,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.sp,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = playerForeground.copy(alpha = 0.85f),
+                style = metadataStyle,
+                color = playerForeground.copy(alpha = 0.72f),
             )
         }
+
+        LyricsTransportRow(state = state, player = player)
+
+        utilityRow()
+    }
+}
+
+@Composable
+private fun LyricsTransportRow(state: MusicPlayerState, player: MusicPlayer) {
+    val textContext = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Xxl, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QuietTransportIcon(Icons.Rounded.SkipPrevious, textContext.getString(R.string.desc_previous)) { player.previous() }
+
+        val playInteraction = remember { MutableInteractionSource() }
+        val playPressed by playInteraction.collectIsPressedAsState()
+        val playScale by animateFloatAsState(
+            targetValue = if (playPressed) 0.92f else 1f,
+            animationSpec = ExpressiveMotion.spatialSpring(),
+            label = "lyricsPlayScale",
+        )
+        IconButton(
+            onClick = hapticClick(if (state.isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
+                player.togglePlayPause()
+            },
+            interactionSource = playInteraction,
+            modifier = Modifier
+                .size(56.dp)
+                .graphicsLayer { scaleX = playScale; scaleY = playScale }
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+        ) {
+            if (state.isBuffering) {
+                ExpressiveInlineLoadingIndicator(
+                    size = 24.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.5.dp,
+                )
+            } else {
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimary) {
+                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(26.dp))
+                }
+            }
+        }
+
+        QuietTransportIcon(Icons.Rounded.SkipNext, textContext.getString(R.string.desc_next)) { player.next() }
+    }
+}
+
+@Composable
+private fun QuietTransportIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = ExpressiveMotion.spatialSpring(),
+        label = "lyricsTransportScale",
+    )
+    IconButton(
+        onClick = hapticClick(action = onClick),
+        interactionSource = interaction,
+        modifier = Modifier
+            .size(48.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale },
+    ) {
+        Icon(
+            icon,
+            contentDescription,
+            Modifier.size(28.dp),
+            tint = LocalPlayerForeground.current,
+        )
+    }
+}
+
+/** Stitch utility bar: quiet icon buttons, evenly spread, fading with the controls. */
+@Composable
+private fun LyricsUtilityRow(
+    controlsVisible: Boolean,
+    alpha: Float,
+    isFullscreen: Boolean,
+    onOpenStyle: () -> Unit,
+    onToggleFullscreen: (() -> Unit)?,
+    onOpenOffset: (() -> Unit)?,
+    canShare: Boolean,
+    onShare: () -> Unit,
+    onOpenOptions: () -> Unit,
+) {
+    val textContext = LocalContext.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { this.alpha = alpha },
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QuietLyricsIcon(
+            Icons.Rounded.Palette,
+            textContext.getString(R.string.common_lyrics_style),
+            controlsVisible,
+            onOpenStyle,
+        )
+        if (onToggleFullscreen != null) {
+            QuietLyricsIcon(
+                if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                textContext.getString(if (isFullscreen) R.string.player_exit_fullscreen_lyrics else R.string.player_fullscreen_lyrics),
+                controlsVisible,
+                onToggleFullscreen,
+            )
+        }
+        if (onOpenOffset != null) {
+            QuietLyricsIcon(
+                Icons.Rounded.Timer,
+                textContext.getString(R.string.player_sync_offset),
+                controlsVisible,
+                onOpenOffset,
+            )
+        }
+        if (canShare) {
+            QuietLyricsIcon(
+                Icons.Rounded.Share,
+                textContext.getString(R.string.lyshare_title),
+                controlsVisible,
+                onShare,
+            )
+        }
+        QuietLyricsIcon(
+            Icons.Rounded.MoreVert,
+            textContext.getString(R.string.player_lyrics_options),
+            controlsVisible,
+            onOpenOptions,
+        )
+    }
+}
+
+@Composable
+private fun QuietLyricsIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = ExpressiveMotion.spatialSpring(),
+        label = "lyricsUtilityScale",
+    )
+    val tint = if (LocalLiquidGlass.current) {
+        LocalPlayerForeground.current.copy(alpha = 0.72f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    IconButton(
+        onClick = hapticClick(action = onClick),
+        enabled = enabled,
+        interactionSource = interaction,
+        modifier = Modifier
+            .size(48.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale },
+    ) {
+        Icon(icon, contentDescription, Modifier.size(22.dp), tint = tint)
     }
 }
 
@@ -664,6 +675,7 @@ internal fun LyricsOptionsMenuDialog(
     onOpenLyricsOffset: (() -> Unit)?,
     lyricsStyle: LyricsStyle = LocalLyricsStyleState.current.style,
     onLyricsStyleChange: (LyricsStyle) -> Unit = LocalLyricsStyleState.current.onStyleChange ?: {},
+    syncLabel: String? = null,
 ) {
     val textContext = LocalContext.current
 
@@ -712,15 +724,25 @@ internal fun LyricsOptionsMenuDialog(
                             )
                         }
                     }
-                    Text(
-                        text = textContext.getString(R.string.player_lyrics_options),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .padding(horizontal = 14.dp),
-                    )
+                    ) {
+                        Text(
+                            text = textContext.getString(R.string.player_lyrics_options),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (syncLabel != null) {
+                            Text(
+                                text = syncLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.size(36.dp),

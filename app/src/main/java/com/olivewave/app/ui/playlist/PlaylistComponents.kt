@@ -73,6 +73,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -156,22 +157,24 @@ internal fun LoadingState() {
     val pulse = rememberSkeletonPulse()
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         repeat(5) { index ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(
-                    Modifier.size(60.dp)
-                        .skeletonTone(pulse, RoundedCornerShape(14.dp)),
+                    Modifier.size(56.dp)
+                        .skeletonTone(pulse, RoundedCornerShape(12.dp)),
                 )
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(12.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Box(
                         Modifier.fillMaxWidth(if (index % 2 == 0) 0.62f else 0.48f)
-                            .height(15.dp)
+                            .height(14.dp)
                             .skeletonTone(pulse, RoundedCornerShape(5.dp)),
                     )
                     Box(
@@ -180,6 +183,9 @@ internal fun LoadingState() {
                             .skeletonTone(pulse, RoundedCornerShape(5.dp)),
                     )
                 }
+            }
+            if (index < 4) {
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }

@@ -79,7 +79,6 @@ import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.theme.LocalUseBoldFont
 import com.olivewave.app.ui.theme.lyricsLeadFontFamily
 import com.olivewave.app.ui.theme.lyricsSubLineFontFamily
-import java.util.Locale
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
@@ -123,9 +122,6 @@ internal fun signatureTitle(title: String): String =
 
 /** How long each loading line stays before the next one rolls in. */
 private const val SIGNATURE_LINE_MS = 2_400L
-
-/** Gold of the provider credit: a light-dark-light run reads as metal, not paint. */
-private val SignatureGold = listOf(Color(0xFFF7E3A6), Color(0xFFD9AE52), Color(0xFFF2D58A))
 
 /** What the card is doing: covering the wait, holding the intro, or apologising. */
 internal enum class SignatureMode { Loading, Intro, NotFound }
@@ -216,8 +212,8 @@ internal fun LyricsSignatureStatus(mode: SignatureMode, onRetry: () -> Unit = {}
 }
 
 /**
- * OliveWave's title card: song, artist, the gold provider credit and the
- * glowing wordmark. One composable for every screen so they never drift.
+ * OliveWave's title card: song, artist and the glowing wordmark. One
+ * composable for every screen so they never drift.
  */
 @Composable
 internal fun LyricsSignatureCard(
@@ -274,24 +270,6 @@ internal fun LyricsSignatureCard(
             )
         }
         Spacer(Modifier.height(22.dp))
-        val provider = signature.provider
-        if (mode == SignatureMode.Intro && provider != null) {
-            Text(
-                text = stringResource(R.string.ly_signature_credit, provider).uppercase(Locale.getDefault()),
-                style = TextStyle(
-                    brush = Brush.horizontalGradient(SignatureGold),
-                    fontFamily = subFont,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    letterSpacing = 2.2.sp,
-                    textAlign = TextAlign.Center,
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(6.dp))
-        }
         SignatureWordmark(
             accent = signature.accent,
             foreground = playerForeground,

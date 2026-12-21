@@ -434,17 +434,11 @@ internal fun AppleMusicQualityBadge(
         else -> QualityGlyphs.Standard
     }
 
-    // Translucent capsule that always contrasts with its own text, whatever
-    // the cover-tinted background is (the bare label used to vanish into art
-    // of a similar colour). The tint pushes away from the text colour: dark
-    // veil under light text, light veil under dark text, plus a hairline edge.
+    // Cadence: the quality readout is informational caption text, not a
+    // button. It keeps its tap route to the signal path sheet, its dynamic
+    // label and its AutoMix morph, but drops the capsule chrome.
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val lightCapsule = !isTranslucent && !darkTheme
-    val baseCapsuleColor = when {
-        isTranslucent -> Color.Black.copy(alpha = 0.30f)
-        darkTheme -> Color.Black.copy(alpha = 0.32f)
-        else -> Color.White.copy(alpha = 0.62f)
-    }
     // One progress value drives the whole AutoMix look (size, colour, neon) so entering and
     // leaving it morphs from/to the quality pill instead of snapping.
     val mixState = animateFloatAsState(
@@ -453,19 +447,19 @@ internal fun AppleMusicQualityBadge(
         label = "AutoMixMorph",
     )
     val mix = mixState.value
-    val capsuleColor = lerp(baseCapsuleColor, Color.Black.copy(alpha = 0.55f), mix)
     val targetTint = when {
         // Two decks are live during a transition, so the signal path report
         // flips between them; keep a neutral tint until it settles.
         (isMixActive || isFadeActive) && isTranslucent -> Color.White.copy(alpha = 0.95f)
-        // The mix capsule is always dark, so its label is white in every theme.
-        isMixActive -> Color.White.copy(alpha = 0.95f)
-        isFadeActive -> MaterialTheme.colorScheme.onSurface
+        // The mix readout is caption text, so it follows the theme's own
+        // foreground instead of the old always-dark capsule's white.
+        isMixActive -> if (isTranslucent) Color.White.copy(alpha = 0.95f) else MaterialTheme.colorScheme.primary
+        isFadeActive -> MaterialTheme.colorScheme.onSurfaceVariant
         signalPath.bitPerfect -> if (lightCapsule) Color(0xFF8A6A00) else Color(0xFFE6C15A)
         signalPath.directToHal -> if (lightCapsule) Color(0xFF1B6E62) else Color(0xFF7FD3C3)
         signalPath.clockFallbackResampled -> if (lightCapsule) Color(0xFFA35200) else Color(0xFFFFB74D)
         isTranslucent -> Color.White.copy(alpha = 0.95f)
-        else -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val tintColor by animateColorAsState(targetTint, tween(380), label = "BadgeTint")
@@ -499,8 +493,6 @@ internal fun AppleMusicQualityBadge(
                         it.positionOnScreen(), Size(it.size.width.toFloat(), it.size.height.toFloat()),
                     )
                 }
-                .clip(CircleShape)
-                .background(capsuleColor)
                 .then(if (neonPhase != null) Modifier.autoMixNeonBorder(neonPhase) { mixState.value } else Modifier)
                 .combinedClickable(
                     onClick = {
@@ -513,10 +505,11 @@ internal fun AppleMusicQualityBadge(
                     },
                 )
                 .padding(
-                    start = androidx.compose.ui.unit.lerp(9.dp, 11.dp, mix),
-                    end = androidx.compose.ui.unit.lerp(8.dp, 10.dp, mix),
-                    top = androidx.compose.ui.unit.lerp(4.dp, 6.dp, mix),
-                    bottom = androidx.compose.ui.unit.lerp(4.dp, 6.dp, mix),
+                    start = androidx.compose.ui.unit.lerp(2.dp, 6.dp, mix),
+                    end = androidx.compose.ui.unit.lerp(2.dp, 6.dp, mix),
+                    // Keeps the caption's touch target at least 24 dp tall.
+                    top = 4.dp,
+                    bottom = 4.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -525,9 +518,9 @@ internal fun AppleMusicQualityBadge(
                 imageVector = badgeIcon,
                 contentDescription = null,
                 tint = tintColor,
-                modifier = Modifier.size(androidx.compose.ui.unit.lerp(13.dp, 15.dp, mix)),
+                modifier = Modifier.size(androidx.compose.ui.unit.lerp(12.dp, 14.dp, mix)),
             )
-            Spacer(Modifier.width(androidx.compose.ui.unit.lerp(4.dp, 5.dp, mix)))
+            Spacer(Modifier.width(4.dp))
             val fullText = when {
                 isMixActive || isFadeActive || switch != null -> displayTitle
                 baseLabel.isNotBlank() && !baseLabel.equals(displayTitle, ignoreCase = true) && !baseLabel.equals("AUDIO", ignoreCase = true) -> "$displayTitle \u2022 $baseLabel"
@@ -541,21 +534,14 @@ internal fun AppleMusicQualityBadge(
                 Text(
                     text = label,
                     style = badgeTextStyle.copy(
-                        fontWeight = FontWeight(androidx.compose.ui.util.lerp(700, 900, mix)),
-                        letterSpacing = 0.4.sp,
+                        fontWeight = FontWeight(androidx.compose.ui.util.lerp(500, 800, mix)),
+                        letterSpacing = 0.1.sp,
                     ),
                     color = tintColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.width(3.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                contentDescription = null,
-                tint = tintColor.copy(alpha = 0.6f),
-                modifier = Modifier.size(9.dp),
-            )
         }
     }
 }

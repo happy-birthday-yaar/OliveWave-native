@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,8 +51,8 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicNote
@@ -62,14 +61,13 @@ import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PersonRemove
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -89,6 +87,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -98,8 +97,10 @@ import com.olivewave.app.R
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -113,10 +114,8 @@ import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ArtworkViewModel
 import com.olivewave.app.ui.common.ExpressiveMotion
 import com.olivewave.app.ui.common.HeaderActionIcon
-import com.olivewave.app.ui.common.GroupGap
 import com.olivewave.app.ui.common.GroupPosition
 import com.olivewave.app.ui.common.groupPositionFor
-import com.olivewave.app.ui.common.groupShape
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
@@ -126,8 +125,10 @@ import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
+import com.olivewave.app.ui.theme.CadenceRadii
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -146,9 +147,19 @@ private val EXPLORE_GENRES = listOf(
     "Anime", "Classical", "Synthwave",
 )
 
+/** Browse tiles carry a small glyph instead of network artwork. */
+private val BROWSE_GENRE_ICONS = listOf(
+    Icons.Rounded.MusicNote,
+    Icons.Rounded.GraphicEq,
+    Icons.Rounded.Headphones,
+    Icons.Rounded.Mic,
+    Icons.Rounded.Album,
+)
+
 /**
- * YouTube Music styled search experience with live auto-complete suggestions,
- * persistent search history, top result card, explore tags, and 4 tabs.
+ * Cadence (Stitch) search experience: large title, 48dp search field with a
+ * Cancel affordance, rich recent-search rows, a two-column browse grid, and
+ * live suggestions, top result card and filter tabs backed by [SearchViewModel].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -216,16 +227,32 @@ fun SearchScreen(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     )
                     .padding(horizontal = 16.dp)
-                    .padding(top = 6.dp, bottom = 10.dp),
+                    .padding(top = 8.dp, bottom = 12.dp),
             ) {
-                // Top Search Input Row
+                // iOS-style large title; Search is a pushed route, so back stays.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     HeaderActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, textContext.getString(R.string.storage_back), onBack)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.search_cd),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
+                Spacer(Modifier.height(12.dp))
+
+                // Apple Music search bar: 48dp field, 12dp radius, Cancel while editing.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     val pillBg = MaterialTheme.colorScheme.surfaceContainerHigh
 
 
@@ -260,9 +287,16 @@ fun SearchScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(CadenceRadii.Default)
                                     .background(pillBg)
-                                    .padding(horizontal = 14.dp),
+                                    .then(
+                                        if (searchFocused) {
+                                            Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CadenceRadii.Default)
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                                    .padding(horizontal = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
@@ -312,6 +346,28 @@ fun SearchScreen(
                             }
                         },
                     )
+
+                    AnimatedVisibility(
+                        visible = searchFocused,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally(),
+                    ) {
+                        TextButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                                viewModel.clearQuery()
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.common_cancel),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
 
                     AnimatedVisibility(
                         visible = !searchFocused,
@@ -483,12 +539,19 @@ fun SearchScreen(
                                 ) {
                                     Text(
                                         stringResource(R.string.search_recent),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onBackground,
                                     )
-                                    TextButton(onClick = viewModel::clearRecentSearches) {
-                                        Text(stringResource(R.string.search_clear_all), style = MaterialTheme.typography.labelMedium)
+                                    TextButton(
+                                        onClick = viewModel::clearRecentSearches,
+                                        contentPadding = PaddingValues(horizontal = 8.dp),
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.search_clear_all),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
                                     }
                                 }
                             }
@@ -513,43 +576,32 @@ fun SearchScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                Text(
+                                    stringResource(R.string.search_explore),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onBackground,
                                     modifier = Modifier.padding(bottom = 12.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Explore,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        stringResource(R.string.search_explore),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    EXPLORE_GENRES.forEach { genre ->
-                                        AssistChip(
-                                            onClick = {
-                                                focusManager.clearFocus()
-                                                viewModel.executeSearch(genre)
-                                            },
-                                            label = { Text(genre, style = MaterialTheme.typography.labelLarge) },
-                                            colors = AssistChipDefaults.assistChipColors(
-                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                            ),
-                                            shape = RoundedCornerShape(12.dp),
-                                            border = null,
-                                        )
+                                )
+                                EXPLORE_GENRES.chunked(2).forEachIndexed { rowIndex, rowGenres ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        rowGenres.forEachIndexed { cellIndex, genre ->
+                                            BrowseCategoryTile(
+                                                genre = genre,
+                                                icon = BROWSE_GENRE_ICONS[(rowIndex * 2 + cellIndex) % BROWSE_GENRE_ICONS.size],
+                                                onClick = {
+                                                    focusManager.clearFocus()
+                                                    viewModel.executeSearch(genre)
+                                                },
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                        }
+                                        if (rowGenres.size == 1) Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
@@ -570,7 +622,10 @@ fun SearchScreen(
                                 com.olivewave.app.ui.common.ExpressiveLoadingIndicator()
                             }
                             SearchStatus.EMPTY -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(horizontal = 32.dp),
+                                ) {
                                     Icon(
                                         Icons.Rounded.Search,
                                         contentDescription = null,
@@ -578,7 +633,20 @@ fun SearchScreen(
                                         modifier = Modifier.size(44.dp),
                                     )
                                     Spacer(Modifier.height(10.dp))
-                                    Text(stringResource(R.string.search_no_results, state.query), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        stringResource(R.string.search_no_results, state.query),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        "Try searching for an artist, album, or track.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                    )
                                 }
                             }
                             SearchStatus.RESULTS -> {
@@ -591,6 +659,30 @@ fun SearchScreen(
                                         bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                                     ),
                                 ) {
+                                    item(key = "results_header", contentType = "results_header") {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = "Top results",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                            )
+                                            Text(
+                                                text = if (state.results.size == 1) "1 result" else "${state.results.size} results",
+                                                style = MaterialTheme.typography.labelMedium.copy(
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontFeatureSettings = "tnum",
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                     if (topResult != null) {
                                         val isTopPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.PODCASTS) && playbackState.isPlaying &&
                                             playbackState.current?.title.equals(topResult.name, ignoreCase = true) &&
@@ -712,11 +804,11 @@ private fun TopResultCard(
 ) {
     val textContext = LocalContext.current
 
-    val shape = groupShape(GroupPosition.SINGLE)
+    val shape = CadenceRadii.Default
     val containerColor = if (isPlaying) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
-        MaterialTheme.colorScheme.surface
+        MaterialTheme.colorScheme.surfaceContainer
     }
     val cardContentColor = MaterialTheme.colorScheme.onSurface
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -757,8 +849,8 @@ private fun TopResultCard(
             }
             Box(
                 modifier = Modifier
-                    .size(if (tab == SearchTab.TRACKS) 72.dp else 68.dp)
-                    .clip(if (tab == SearchTab.ARTISTS) CircleShape else RoundedCornerShape(8.dp)),
+                    .size(64.dp)
+                    .clip(if (tab == SearchTab.ARTISTS) CircleShape else CadenceRadii.Sm),
             ) {
                 ArtworkImage(
                     name = item.name,
@@ -796,7 +888,7 @@ private fun TopResultCard(
                 }
                 Text(
                     item.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -809,9 +901,9 @@ private fun TopResultCard(
                     SearchTab.ARTISTS -> item.subtitle.orEmpty().ifBlank { "Artist" }
                 }
                 if (subtitle.isNotBlank()) {
-                        Text(
+                    Text(
                         subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -957,6 +1049,48 @@ private fun buildHighlightedSuggestion(
     }
 }
 
+/** Cadence browse tile: surface container, 12dp radius, glyph artwork, label-lg. */
+@Composable
+private fun BrowseCategoryTile(
+    genre: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CadenceRadii.Default,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier,
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Text(
+                text = genre,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
 @Composable
 private fun RecentSearchRow(
     text: String,
@@ -966,34 +1100,44 @@ private fun RecentSearchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(CadenceRadii.Sm)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.Rounded.History,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CadenceRadii.Sm)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.History,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 12.dp),
         )
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(40.dp),
         ) {
             Icon(
                 Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.search_remove_cd),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -1012,66 +1156,80 @@ private fun SearchResultRow(
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = if (position == GroupPosition.TOP || position == GroupPosition.MIDDLE) GroupGap else 0.dp)
-            .clip(groupShape(position))
-            .background(
-                if (isPlaying) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceContainer,
-            )
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = if (tab == SearchTab.TRACKS) onLongClick else onMenu,
-            )
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val fallback = when (tab) {
-            SearchTab.TRACKS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote
-            SearchTab.PODCASTS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.Mic
-            SearchTab.ARTISTS -> Icons.Rounded.Person
-            SearchTab.ALBUMS -> Icons.Rounded.Album
-            SearchTab.PLAYLISTS -> Icons.AutoMirrored.Rounded.QueueMusic
-        }
-        Box(modifier = Modifier.size(48.dp)) {
-            ArtworkImage(
-                name = item.name,
-                artist = item.artist.orEmpty(),
-                embeddedUrl = item.artworkUrl,
-                fallbackIcon = fallback,
-                modifier = Modifier.fillMaxSize().clip(if (tab == SearchTab.ARTISTS) CircleShape else RoundedCornerShape(4.dp)),
-            )
-            if (isPlaying) {
-                com.olivewave.app.ui.player.PlayingWaveBars(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(24.dp, 18.dp),
+    val fallback = when (tab) {
+        SearchTab.TRACKS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote
+        SearchTab.PODCASTS -> if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.Mic
+        SearchTab.ARTISTS -> Icons.Rounded.Person
+        SearchTab.ALBUMS -> Icons.Rounded.Album
+        SearchTab.PLAYLISTS -> Icons.AutoMirrored.Rounded.QueueMusic
+    }
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    if (isPlaying) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    else Color.Transparent,
                 )
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = if (tab == SearchTab.TRACKS) onLongClick else onMenu,
+                )
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.size(48.dp)) {
+                ArtworkImage(
+                    name = item.name,
+                    artist = item.artist.orEmpty(),
+                    embeddedUrl = item.artworkUrl,
+                    fallbackIcon = fallback,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(if (tab == SearchTab.ARTISTS) CircleShape else CadenceRadii.Sm),
+                )
+                if (isPlaying) {
+                    com.olivewave.app.ui.player.PlayingWaveBars(
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(24.dp, 18.dp),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(
+                    item.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val subtitle = when (tab) {
+                    SearchTab.TRACKS -> listOfNotNull(item.artist, item.subtitle).joinToString(" \u2022 ")
+                    SearchTab.PODCASTS -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" \u2022 ")
+                    SearchTab.ALBUMS -> item.subtitle ?: item.artist.orEmpty()
+                    SearchTab.PLAYLISTS -> item.subtitle.orEmpty()
+                    SearchTab.ARTISTS -> item.subtitle.orEmpty()
+                }
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (tab != SearchTab.PLAYLISTS) {
+                com.olivewave.app.ui.common.OverflowMenuButton(onClick = onMenu)
             }
         }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(
-                item.name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
-                color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        if (position == GroupPosition.TOP || position == GroupPosition.MIDDLE) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 76.dp, end = 16.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
-            val subtitle = when (tab) {
-                SearchTab.TRACKS -> listOfNotNull(item.artist, item.subtitle).joinToString(" \u2022 ")
-                SearchTab.PODCASTS -> listOfNotNull(item.artist, item.subtitle).distinct().joinToString(" \u2022 ")
-                SearchTab.ALBUMS -> item.subtitle ?: item.artist.orEmpty()
-                SearchTab.PLAYLISTS -> item.subtitle.orEmpty()
-                SearchTab.ARTISTS -> item.subtitle.orEmpty()
-            }
-            if (subtitle.isNotBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (tab != SearchTab.PLAYLISTS) {
-            com.olivewave.app.ui.common.OverflowMenuButton(onClick = onMenu)
         }
     }
 }
@@ -1090,7 +1248,7 @@ private fun SearchFilterPills(
         SearchTab.PLAYLISTS to R.string.search_tab_playlists,
     )
     val colors = FilledTonalToggleButtonDefaults.filledTonalToggleButtonColors(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
         checkedContainerColor = MaterialTheme.colorScheme.primary,
         checkedContentColor = MaterialTheme.colorScheme.onPrimary,

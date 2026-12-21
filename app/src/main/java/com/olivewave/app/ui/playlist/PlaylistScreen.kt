@@ -54,10 +54,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalToggleButton
-import androidx.compose.material3.FilledTonalToggleButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Delete
@@ -101,6 +99,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.olivewave.app.R
 import androidx.compose.ui.text.style.TextAlign
@@ -117,7 +116,6 @@ import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
-import com.olivewave.app.ui.common.GroupPosition
 import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
@@ -125,6 +123,7 @@ import com.olivewave.app.ui.common.TrackMenuTarget
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.shell.FloatingNavDefaults
+import com.olivewave.app.ui.theme.CadenceRadii
 import com.olivewave.app.ui.theme.ExpressivePillShape
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -154,38 +153,21 @@ private val GENERATED_MODES = setOf(
     "similar-tracks", "similar-artists", "tag", "never-heard", "library", "radio"
 )
 
-private fun heroPillShape(
-    index: Int,
-    count: Int,
-    hasItemsBelow: Boolean,
-): RoundedCornerShape {
-    val outer = 24.dp
-    val inner = 6.dp
-    if (count == 1) {
-        return RoundedCornerShape(
-            topStart = outer,
-            topEnd = outer,
-            bottomStart = if (hasItemsBelow) inner else outer,
-            bottomEnd = if (hasItemsBelow) inner else outer,
-        )
-    }
-    return RoundedCornerShape(
-        topStart = if (index == 0) outer else inner,
-        topEnd = if (index == count - 1) outer else inner,
-        bottomStart = if (index == 0 && !hasItemsBelow) outer else inner,
-        bottomEnd = if (index == count - 1 && !hasItemsBelow) outer else inner,
-    )
-}
+/** One row in the Stitch-style divided Library list. */
+private sealed interface LibraryRow {
+    val key: String
 
-private fun connectedShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = 24.dp
-    val inner = 6.dp
-    return RoundedCornerShape(
-        topStart = if (index == 0) outer else inner,
-        bottomStart = if (index == 0) outer else inner,
-        topEnd = if (index == count - 1) outer else inner,
-        bottomEnd = if (index == count - 1) outer else inner,
-    )
+    data object Downloads : LibraryRow {
+        override val key = "downloads_row"
+    }
+
+    data class Spotify(val playlist: com.olivewave.app.data.playlist.SpotifyUserPlaylist) : LibraryRow {
+        override val key = "sp_${playlist.id}"
+    }
+
+    data class Local(val playlist: SavedPlaylist, val pinnedShortcut: Boolean = false) : LibraryRow {
+        override val key = "pl_${playlist.id}_${playlist.remotePlaylistId ?: "local"}"
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -240,15 +222,7 @@ fun PlaylistScreen(
             var sortMenuExpanded by remember { mutableStateOf(false) }
             ExpressiveHeader(
                 title = if (selectedPlaylists.isNotEmpty()) stringResource(R.string.pl_selected_count, selectedPlaylists.size) else stringResource(R.string.pl_title),
-                subtitle = if (selectedPlaylists.isNotEmpty()) {
-                    stringResource(R.string.pl_select_more_hint)
-                } else {
-                    val totalPlaylistsCount = state.playlists.size + (if (state.isSpotifySyncEnabled) state.spotifyPlaylists.size else 0)
-                    // A playlist whose remote count is still unknown adds 0 rather than hiding the whole total.
-                    val totalTracks = state.playlists.sumOf { it.remoteTrackCount ?: it.tracks.size } +
-                        (if (state.isSpotifySyncEnabled) state.spotifyPlaylists.sumOf { it.trackCount ?: 0 } else 0)
-                    stringResource(R.string.pl_count_tracks, totalPlaylistsCount, totalTracks)
-                },
+                subtitle = if (selectedPlaylists.isNotEmpty()) stringResource(R.string.pl_select_more_hint) else null,
                 actions = {
                     if (selectedPlaylists.isNotEmpty()) {
                         IconButton(
@@ -264,130 +238,32 @@ fun PlaylistScreen(
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.pl_clear_selection_cd))
                         }
                     } else {
-                        IconButton(
+                        // Cadence: a 40dp circular icon button on the surface step.
+                        Surface(
                             onClick = viewModel::openCreateDialog,
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp),
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.pl_create_cd))
-                        }
-                        Box {
-                            Surface(
-                                onClick = { sortMenuExpanded = true },
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                tonalElevation = 1.dp,
-                                modifier = Modifier.heightIn(min = 34.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Rounded.Sort,
-                                        contentDescription = stringResource(R.string.pl_sort_cd),
-                                        modifier = Modifier.size(15.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        stringResource(R.string.pl_sort_label),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                            }
-                            DropdownMenu(
-                                expanded = sortMenuExpanded,
-                                onDismissRequest = { sortMenuExpanded = false },
-                                shape = RoundedCornerShape(22.dp),
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                tonalElevation = 4.dp,
-                                shadowElevation = 10.dp,
-                                modifier = Modifier.padding(vertical = 4.dp),
-                            ) {
-                                val sortOptions = listOf(
-                                    PlaylistSortMode.DATE_DESC to R.string.pl_sort_newest,
-                                    PlaylistSortMode.DATE_ASC to R.string.pl_sort_oldest,
-                                    PlaylistSortMode.NAME to R.string.pl_sort_name,
-                                    PlaylistSortMode.TRACK_COUNT to R.string.pl_sort_track_count,
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Rounded.Add,
+                                    contentDescription = stringResource(R.string.pl_create_cd),
+                                    modifier = Modifier.size(22.dp),
                                 )
-                                sortOptions.forEach { (mode, labelRes) ->
-                                    val selected = state.sortMode == mode
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(labelRes),
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                            )
-                                        },
-                                        trailingIcon = if (selected) {
-                                            {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Check,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(18.dp),
-                                                )
-                                            }
-                                        } else null,
-                                        onClick = {
-                                            viewModel.setSortMode(mode)
-                                            sortMenuExpanded = false
-                                        },
-                                    )
-                                }
                             }
                         }
                     }
                 },
             )
 
-            // Material 3 Expressive connected toggle button group for playlist filters
-            val filterEntries = PlaylistFilter.entries
-            val filterColors = FilledTonalToggleButtonDefaults.filledTonalToggleButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            )
+            // Search within the library, then the category pills, then the
+            // sort/count row - the Stitch Library order.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 0.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                filterEntries.forEachIndexed { index, filter ->
-                    val isSelected = selectedFilter == filter
-                    FilledTonalToggleButton(
-                        checked = isSelected,
-                        onCheckedChange = {
-                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                            selectedFilter = filter
-                        },
-                        shapes = androidx.compose.material3.ToggleButtonDefaults.shapesFor(36.dp),
-                        colors = filterColors,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        modifier = Modifier.height(36.dp),
-                    ) {
-                        Text(
-                            text = stringResource(filter.labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-
-            // Search Bar + Generator button matching Downloads tab design
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -412,7 +288,7 @@ fun PlaylistScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CadenceRadii.Default,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -421,14 +297,14 @@ fun PlaylistScreen(
                     ),
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 52.dp),
+                        .heightIn(min = 48.dp),
                 )
 
                 FilledTonalButton(
                     onClick = onOpenGenerator,
-                    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
+                    shapes = ButtonDefaults.shapes(shape = CadenceRadii.Default),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier.heightIn(min = 52.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(
                         Icons.Rounded.AutoAwesome,
@@ -443,6 +319,141 @@ fun PlaylistScreen(
                         fontWeight = FontWeight.Bold,
                     )
                 }
+            }
+
+            // Cadence filter pills: full-round chips, primary when active.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlaylistFilter.entries.forEach { filter ->
+                    val isSelected = selectedFilter == filter
+                    Surface(
+                        onClick = {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            selectedFilter = filter
+                        },
+                        shape = CadenceRadii.Full,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.height(32.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Text(
+                                text = stringResource(filter.labelRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Sort + item count, mirroring Stitch's "Recently played / 11 items" row.
+            val totalPlaylistsCount = state.playlists.size + (if (state.isSpotifySyncEnabled) state.spotifyPlaylists.size else 0)
+            // A playlist whose remote count is still unknown adds 0 rather than hiding the whole total.
+            val totalTracks = state.playlists.sumOf { it.remoteTrackCount ?: it.tracks.size } +
+                (if (state.isSpotifySyncEnabled) state.spotifyPlaylists.sumOf { it.trackCount ?: 0 } else 0)
+            val sortLabel = stringResource(
+                when (state.sortMode) {
+                    PlaylistSortMode.DATE_DESC -> R.string.pl_sort_newest
+                    PlaylistSortMode.DATE_ASC -> R.string.pl_sort_oldest
+                    PlaylistSortMode.NAME -> R.string.pl_sort_name
+                    PlaylistSortMode.TRACK_COUNT -> R.string.pl_sort_track_count
+                },
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { sortMenuExpanded = true }
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.Sort,
+                                contentDescription = stringResource(R.string.pl_sort_cd),
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                sortLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = sortMenuExpanded,
+                            onDismissRequest = { sortMenuExpanded = false },
+                            shape = CadenceRadii.Default,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 4.dp,
+                            shadowElevation = 10.dp,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        ) {
+                            val sortOptions = listOf(
+                                PlaylistSortMode.DATE_DESC to R.string.pl_sort_newest,
+                                PlaylistSortMode.DATE_ASC to R.string.pl_sort_oldest,
+                                PlaylistSortMode.NAME to R.string.pl_sort_name,
+                                PlaylistSortMode.TRACK_COUNT to R.string.pl_sort_track_count,
+                            )
+                            sortOptions.forEach { (mode, labelRes) ->
+                                val selected = state.sortMode == mode
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(labelRes),
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    },
+                                    trailingIcon = if (selected) {
+                                        {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                    } else null,
+                                    onClick = {
+                                        viewModel.setSortMode(mode)
+                                        sortMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = stringResource(R.string.pl_count_tracks, totalPlaylistsCount, totalTracks),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
 
             val filteredPlaylists = remember(state.playlists, searchQuery, selectedFilter) {
@@ -483,9 +494,20 @@ fun PlaylistScreen(
                 "downloads".contains(searchQuery.trim(), ignoreCase = true)) &&
                 (selectedFilter == PlaylistFilter.ALL || selectedFilter == PlaylistFilter.IMPORTED)
 
-            val hasHeroRow = showDownloadsCard
-            val totalPlaylistCount = effectiveSpotify.size + filteredPlaylists.size
-            val hasItemsBelow = totalPlaylistCount > 0
+            // Stitch pins Liked Songs above the rest of the library. The row
+            // keeps the full playlist actions by reusing PlaylistCard.
+            val pinnedLikedPlaylist = filteredPlaylists.firstOrNull { it.mode == LIKED_SONGS_MODE }
+            val regularPlaylists = if (pinnedLikedPlaylist == null) {
+                filteredPlaylists
+            } else {
+                filteredPlaylists.filterNot { it.id == pinnedLikedPlaylist.id }
+            }
+            val libraryRows = buildList {
+                if (pinnedLikedPlaylist != null) add(LibraryRow.Local(pinnedLikedPlaylist, pinnedShortcut = true))
+                if (showDownloadsCard) add(LibraryRow.Downloads)
+                effectiveSpotify.forEach { add(LibraryRow.Spotify(it)) }
+                regularPlaylists.forEach { add(LibraryRow.Local(it)) }
+            }
 
             Box(
                 modifier = Modifier
@@ -494,47 +516,23 @@ fun PlaylistScreen(
             ) {
                 when {
                     state.isLoading && state.playlists.isEmpty() && !state.isGenerating -> LoadingState()
-                    !hasHeroRow && filteredPlaylists.isEmpty() && !state.isGenerating &&
+                    !showDownloadsCard && filteredPlaylists.isEmpty() && !state.isGenerating &&
                         effectiveSpotify.isEmpty() -> EmptyState()
                     else -> LazyColumn(
                         // Keep the header gap fixed instead of scrolling extra top padding away.
-                        contentPadding = PaddingValues(bottom = FloatingNavDefaults.contentBottomPadding()),
-                        verticalArrangement = Arrangement.spacedBy(com.olivewave.app.ui.common.GroupGap),
+                        contentPadding = PaddingValues(top = 4.dp, bottom = FloatingNavDefaults.contentBottomPadding()),
+                        // One continuous Stitch list: rows sit on the canvas and
+                        // hairline dividers do the separation.
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            // A rounded rect, not a path: Skia GL masks every row in software under a path clip.
-                            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+                            .padding(horizontal = 16.dp),
                     ) {
-                        if (hasHeroRow) {
-                            item(key = "heroes_side_by_side", contentType = "heroes_side_by_side") {
-                                Box(modifier = Modifier.animateItem()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        if (showDownloadsCard) {
-                                            Box(Modifier.weight(1f)) {
-                                                DownloadsHeroCard(
-                                                    downloadedCount = downloadedCount,
-                                                    shape = heroPillShape(
-                                                        index = 0,
-                                                        count = 1,
-                                                        hasItemsBelow = hasItemsBelow,
-                                                    ),
-                                                    onClick = viewModel::openDownloads,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
                         if (state.isGenerating) {
                             item(key = "generationProgress", contentType = "generationProgress") {
-                                com.olivewave.app.ui.common.GenerationProgressCard(message = state.generatingMessage)
+                                Box(Modifier.padding(vertical = 6.dp)) {
+                                    com.olivewave.app.ui.common.GenerationProgressCard(message = state.generatingMessage)
+                                }
                             }
                         }
 
@@ -547,7 +545,9 @@ fun PlaylistScreen(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 6.dp),
                                 ) {
                                     Text(
                                         textContext.getString(R.string.pl_playlist_saved),
@@ -559,75 +559,76 @@ fun PlaylistScreen(
                             }
                         }
 
-                        fun playlistGroupPosition(index: Int): GroupPosition = when {
-                            hasHeroRow -> if (index == totalPlaylistCount - 1) GroupPosition.BOTTOM else GroupPosition.MIDDLE
-                            else -> com.olivewave.app.ui.common.groupPositionFor(index, totalPlaylistCount)
-                        }
-
-                        if (effectiveSpotify.isNotEmpty()) {
-                            itemsIndexed(
-                                items = effectiveSpotify,
-                                key = { _, pl -> "sp_${pl.id}" },
-                            ) { index, pl ->
-                                Box(Modifier.animateItem().staggeredEntrance(index)) {
-                                    SpotifyPlaylistCard(
-                                        playlist = pl,
-                                        position = playlistGroupPosition(index),
-                                        onClick = {
-                                            val routeId = if (pl.id == "liked") "sp_liked" else "sp_${pl.id}"
-                                            onOpenFeedPlaylist(routeId)
-                                        },
+                        itemsIndexed(
+                            items = libraryRows,
+                            key = { _, row -> row.key },
+                        ) { index, row ->
+                            val showDivider = index < libraryRows.lastIndex
+                            when (row) {
+                                LibraryRow.Downloads -> Box(Modifier.animateItem()) {
+                                    DownloadsHeroCard(
+                                        downloadedCount = downloadedCount,
+                                        onClick = viewModel::openDownloads,
+                                        showDivider = showDivider,
                                     )
                                 }
-                            }
-                        }
 
-                        itemsIndexed(
-                            items = filteredPlaylists,
-                            key = { _, playlist -> "pl_${playlist.id}_${playlist.remotePlaylistId ?: "local"}" },
-                        ) { index, playlist ->
-                            val isNewest = playlist.id == state.newestId
-                            val globalIndex = effectiveSpotify.size + index
-                            Box(Modifier.animateItem().staggeredEntrance(globalIndex)) {
-                                PlaylistCard(
-                                    playlist = playlist,
-                                    isNewest = isNewest,
-                                    position = playlistGroupPosition(globalIndex),
-                                    isRegenerating = state.regeneratingId == playlist.id,
-                                    currentTrack = playbackState.current,
-                                    isPlaying = playbackState.isPlaying,
-                                    playbackSource = playbackState.sourceLabel,
-                                    onClick = {
-                                        if (selectedPlaylists.isNotEmpty()) {
-                                            selectedPlaylists = if (selectedPlaylists.contains(playlist.id)) selectedPlaylists - playlist.id else selectedPlaylists + playlist.id
-                                        } else {
-                                            onOpenPlaylist(playlist.id)
-                                        }
-                                    },
-                                    onExport = { viewModel.openExportSheet(playlist.id) },
-                                    onRename = { viewModel.requestRename(playlist.id) },
-                                    onEditCover = { coverEditorPlaylistId = playlist.id },
-                                    onTogglePin = { viewModel.togglePinned(playlist.id) },
-                                    onDownload = { viewModel.downloadPlaylist(playlist.id) },
-                                    onRegenerate = {
-                                        viewModel.regenerate(playlist.id) { newId ->
-                                            onOpenPlaylist(newId)
-                                        }
-                                    },
-                                    onDelete = { viewModel.requestDelete(playlist.id) },
-                                    onMakeLocal = { viewModel.makeLocal(playlist.id) },
-                                    onPlay = {
-                                        musicPlayer.playQueue(
-                                            playlist.tracks.map(GeneratedTrack::toPlayableTrack),
-                                            startIndex = 0,
-                                            sourceLabel = playlist.title,
+                                is LibraryRow.Spotify -> Box(Modifier.animateItem().staggeredEntrance(index)) {
+                                    SpotifyPlaylistCard(
+                                        playlist = row.playlist,
+                                        onClick = {
+                                            val routeId = if (row.playlist.id == "liked") "sp_liked" else "sp_${row.playlist.id}"
+                                            onOpenFeedPlaylist(routeId)
+                                        },
+                                        showDivider = showDivider,
+                                    )
+                                }
+
+                                is LibraryRow.Local -> {
+                                    val playlist = row.playlist
+                                    Box(Modifier.animateItem().staggeredEntrance(index)) {
+                                        PlaylistCard(
+                                            playlist = playlist,
+                                            isNewest = playlist.id == state.newestId,
+                                            isRegenerating = state.regeneratingId == playlist.id,
+                                            currentTrack = playbackState.current,
+                                            isPlaying = playbackState.isPlaying,
+                                            playbackSource = playbackState.sourceLabel,
+                                            onClick = {
+                                                if (selectedPlaylists.isNotEmpty()) {
+                                                    selectedPlaylists = if (selectedPlaylists.contains(playlist.id)) selectedPlaylists - playlist.id else selectedPlaylists + playlist.id
+                                                } else {
+                                                    onOpenPlaylist(playlist.id)
+                                                }
+                                            },
+                                            onExport = { viewModel.openExportSheet(playlist.id) },
+                                            onRename = { viewModel.requestRename(playlist.id) },
+                                            onEditCover = { coverEditorPlaylistId = playlist.id },
+                                            onTogglePin = { viewModel.togglePinned(playlist.id) },
+                                            onDownload = { viewModel.downloadPlaylist(playlist.id) },
+                                            onRegenerate = {
+                                                viewModel.regenerate(playlist.id) { newId ->
+                                                    onOpenPlaylist(newId)
+                                                }
+                                            },
+                                            onDelete = { viewModel.requestDelete(playlist.id) },
+                                            onMakeLocal = { viewModel.makeLocal(playlist.id) },
+                                            onPlay = {
+                                                musicPlayer.playQueue(
+                                                    playlist.tracks.map(GeneratedTrack::toPlayableTrack),
+                                                    startIndex = 0,
+                                                    sourceLabel = playlist.title,
+                                                )
+                                            },
+                                            isSelected = selectedPlaylists.contains(playlist.id),
+                                            onLongClick = {
+                                                selectedPlaylists = if (selectedPlaylists.contains(playlist.id)) selectedPlaylists - playlist.id else selectedPlaylists + playlist.id
+                                            },
+                                            pinnedShortcut = row.pinnedShortcut,
+                                            showDivider = showDivider,
                                         )
-                                    },
-                                    isSelected = selectedPlaylists.contains(playlist.id),
-                                    onLongClick = {
-                                        selectedPlaylists = if (selectedPlaylists.contains(playlist.id)) selectedPlaylists - playlist.id else selectedPlaylists + playlist.id
-                                    },
-                                )
+                                    }
+                                }
                             }
                         }
                     }

@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +103,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -197,8 +197,8 @@ internal fun ExpressiveGreetingHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (formattedDate.isNotBlank()) {
             Text(
@@ -209,8 +209,7 @@ internal fun ExpressiveGreetingHeader(
         }
         Text(
             text = greeting,
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -245,7 +244,7 @@ internal fun TasteStrip(
                         onTagClick(tag)
                     },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier,
                 ) {
                     Row(
@@ -253,15 +252,9 @@ internal fun TasteStrip(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
                         Text(
                             tag.displayName(),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -332,7 +325,7 @@ private fun FeedChip(
 ) {
     val background by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surface,
+        else MaterialTheme.colorScheme.surfaceContainer,
         label = "chipBg",
     )
     val textColor by androidx.compose.animation.animateColorAsState(
@@ -403,8 +396,8 @@ internal fun QuickTilesLoadingSkeleton() {
         userScrollEnabled = false,
     ) {
         items(3) {
-            Column(Modifier.width(152.dp)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(16.dp), placeholderColor))
+            Column(Modifier.width(CardTokens.shelfCardWidth)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).skeletonTone(pulse, RoundedCornerShape(CardTokens.coverCornerRadius), placeholderColor))
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.width(96.dp).height(14.dp).skeletonTone(pulse, RoundedCornerShape(4.dp), placeholderColor))
                 Spacer(Modifier.height(6.dp))
@@ -441,7 +434,7 @@ internal fun QuickTileCard(
 
     Column(
         modifier = modifier
-            .width(152.dp)
+            .width(CardTokens.shelfCardWidth)
             .cardPressable(onClick = onClick),
     ) {
         Box(
@@ -449,7 +442,7 @@ internal fun QuickTileCard(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(tileShape)
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -480,7 +473,7 @@ internal fun QuickTileCard(
         if (finalSubtitle.isNotEmpty()) {
             Text(
                 text = finalSubtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -488,6 +481,12 @@ internal fun QuickTileCard(
             )
         }
     }
+}
+
+/** m:ss for the mono metadata column; nothing is shown when the track has no duration. */
+private fun formatTrackDuration(seconds: Int): String {
+    val safe = seconds.coerceAtLeast(0)
+    return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -509,90 +508,99 @@ internal fun QuickPicksRows(
     val columns = remember(tracks) { tracks.chunked(3) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.padding(top = 4.dp),
     ) {
         itemsIndexed(columns) { columnIndex, column ->
             Column(
                 modifier = Modifier
                     .fillParentMaxWidth(widthFraction)
                     .staggeredEntrance(columnIndex),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 column.forEachIndexed { rowIndex, track ->
                     val overallIndex = columnIndex * 3 + rowIndex
                     val isCurrent = track.videoId.isNotBlank() && track.videoId == currentPlayingVideoId
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        else Color.Transparent,
-                        border = null,
+                    // Cadence track list: rows sit on the canvas, separated by a
+                    // hairline, with the duration in mono tabular figures. The
+                    // now-playing cue is the primary title + wave bars, not a
+                    // filled card.
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .cardPressable(
                                 onClick = { onTrackClick(overallIndex) },
                                 onLongClick = { onLongClick(track, overallIndex) },
-                            ),
+                            )
+                            .padding(horizontal = 4.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(modifier = Modifier.size(64.dp)) {
-                                ArtworkImage(
-                                    name = track.title,
-                                    artist = ArtistHelper.primaryArtist(track.artist),
-                                    embeddedUrl = track.artworkUrl,
-                                    fallbackIcon = Icons.Rounded.MusicNote,
-                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(CardTokens.coverCornerRadius)),
-                                )
-                                if (isCurrent && isPlaying) {
-                                    PlayingWaveBars(
-                                        modifier = Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .padding(2.dp)
-                                            .size(24.dp, 18.dp),
-                                    )
-                                }
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    track.title,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                                    fontWeight = FontWeight.SemiBold,
-                                    // One line keeps every row the same height; a long
-                                    // title wrapping to two made its row taller than the rest.
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(start = 2.dp),
-                                )
-                                Text(
-                                    ArtistHelper.primaryArtist(track.artist),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(start = 2.dp),
-                                )
-                            }
-                            IconButton(
-                                onClick = { onMenuClick(track) },
-                                // 48dp keeps the menu's touch target accessible; the
-                                // glyph stays 20dp so the row still reads as a row.
-                                modifier = Modifier.size(48.dp),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.MoreVert,
-                                    contentDescription = stringResource(R.string.feed_more_cd, track.title),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(20.dp),
+                        Box(modifier = Modifier.size(48.dp)) {
+                            ArtworkImage(
+                                name = track.title,
+                                artist = ArtistHelper.primaryArtist(track.artist),
+                                embeddedUrl = track.artworkUrl,
+                                fallbackIcon = Icons.Rounded.MusicNote,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                            )
+                            if (isCurrent && isPlaying) {
+                                PlayingWaveBars(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(2.dp)
+                                        .size(20.dp, 15.dp),
                                 )
                             }
                         }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text(
+                                track.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                // One line keeps every row the same height; a long
+                                // title wrapping to two made its row taller than the rest.
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                ArtistHelper.primaryArtist(track.artist),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        track.durationSeconds?.let { seconds ->
+                            Text(
+                                text = formatTrackDuration(seconds),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                        IconButton(
+                            onClick = { onMenuClick(track) },
+                            // 48dp keeps the menu's touch target accessible; the
+                            // glyph stays 20dp so the row still reads as a row.
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Rounded.MoreVert,
+                                contentDescription = stringResource(R.string.feed_more_cd, track.title),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    if (rowIndex < column.lastIndex) {
+                        HorizontalDivider(
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.padding(start = 64.dp, end = 4.dp),
+                        )
                     }
                 }
             }

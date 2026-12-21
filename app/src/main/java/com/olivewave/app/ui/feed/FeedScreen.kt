@@ -803,7 +803,7 @@ fun FeedScreen(
                                             artist = track.artist,
                                             embeddedUrl = track.artworkUrl,
                                             fallbackIcon = Icons.Rounded.MusicNote,
-                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)),
+                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
                                         )
                                     },
                                 )
@@ -1155,7 +1155,7 @@ fun FeedScreen(
                                                                 modifier = Modifier
                                                                     .weight(1f)
                                                                     .clip(RoundedCornerShape(12.dp))
-                                                                    .background(MaterialTheme.colorScheme.surface)
+                                                                    .background(MaterialTheme.colorScheme.surfaceContainer)
                                                                     .clickable { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) }
                                                                     .padding(4.dp),
                                                                 verticalAlignment = Alignment.CenterVertically,
@@ -1178,12 +1178,13 @@ fun FeedScreen(
                                                                         track.name,
                                                                         style = MaterialTheme.typography.labelMedium,
                                                                         fontWeight = FontWeight.SemiBold,
+                                                                        color = MaterialTheme.colorScheme.onSurface,
                                                                         maxLines = 1,
                                                                         overflow = TextOverflow.Ellipsis,
                                                                     )
                                                                     Text(
                                                                         track.artist.displayName,
-                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                         maxLines = 1,
                                                                         overflow = TextOverflow.Ellipsis,
@@ -1241,11 +1242,11 @@ fun FeedScreen(
                                             // three-column portrait grid, not a row.
                                             Column(
                                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                                verticalArrangement = Arrangement.spacedBy(20.dp),
+                                                verticalArrangement = Arrangement.spacedBy(12.dp),
                                             ) {
                                                 individualTopArtists.take(6).chunked(3).forEach { rowArtists ->
                                                     Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                     ) {
                                                         rowArtists.forEach { artist ->
                                                             ArtistAvatarGridItem(

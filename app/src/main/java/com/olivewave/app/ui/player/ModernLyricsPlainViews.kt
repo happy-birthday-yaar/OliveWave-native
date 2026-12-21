@@ -57,7 +57,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
@@ -71,14 +70,12 @@ import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.SyncDisabled
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -200,37 +197,8 @@ internal fun ModernPlainLyricsView(
                         )
                     } else Modifier,
                 )
-                .padding(top = 24.dp, bottom = 90.dp, start = 16.dp, end = 16.dp),
+                .padding(top = 24.dp, bottom = 90.dp, start = 20.dp, end = 20.dp),
         ) {
-            Row(
-                modifier = Modifier.padding(bottom = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // Cadence chip: pill on surface, 12 sp label, muted glyph.
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.SyncDisabled,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            stringResource(R.string.ly_not_synced),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                }
-            }
-
             Text(
                 text = plainLyrics,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -239,13 +207,13 @@ internal fun ModernPlainLyricsView(
                     } else {
                         androidx.compose.ui.text.font.FontFamily.Default
                     },
-                    fontSize = (28f * lyricsFontScale).sp,
-                    lineHeight = (40f * lyricsFontScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.3).sp,
+                    fontSize = (20f * lyricsFontScale).sp,
+                    lineHeight = (28f * lyricsFontScale).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.2).sp,
                 ),
                 textAlign = if (LocalLyricsAlignment.current.centered) TextAlign.Center else TextAlign.Start,
-                color = playerForeground.copy(alpha = 0.94f),
+                color = playerForeground.copy(alpha = 0.86f),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

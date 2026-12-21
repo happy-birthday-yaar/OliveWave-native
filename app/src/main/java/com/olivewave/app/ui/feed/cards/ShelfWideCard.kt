@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 
@@ -54,10 +53,6 @@ fun ShelfWideCard(
         Surface(
             shape = RoundedCornerShape(CardTokens.coverCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = androidx.compose.foundation.BorderStroke(
-                0.5.dp,
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-            ),
             modifier = Modifier.width(art.width).height(coverHeight),
         ) {
             // Album-art enrichment would replace this provider thumbnail with a square cover.

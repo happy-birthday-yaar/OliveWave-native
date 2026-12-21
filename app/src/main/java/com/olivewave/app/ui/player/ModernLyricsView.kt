@@ -23,6 +23,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.olivewave.app.ui.common.ArtworkImage
+import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Share
 import com.olivewave.app.ui.player.lyricsshare.ShareLyricsDialog
@@ -56,7 +59,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
@@ -77,7 +79,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,7 +111,6 @@ import com.olivewave.app.ui.theme.LocalLiquidGlass
 import com.olivewave.app.ui.theme.LiquidGlassPreset
 import com.olivewave.app.ui.theme.LiquidGlassSurface
 import com.olivewave.app.ui.theme.liquidGlassChrome
-import com.olivewave.app.ui.theme.liquidGlassContainerColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
@@ -136,6 +136,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -195,6 +196,15 @@ fun ModernLyricsPanel(
 ) {
     val playerForeground = LocalPlayerForeground.current
     val track = state.current ?: return
+
+    // Sync type is technical chrome: the stream no longer labels itself, but
+    // the options sheet still says whether words or whole lines are timed.
+    val syncTypeLabel = (lyricsState as? LyricsUiState.Success)
+        ?.takeIf { it.isSynced && it.lines.isNotEmpty() && !it.isInstrumental }
+        ?.let { synced ->
+            val wordSynced = synced.isWordSynced || synced.lines.any { it.hasSyllables }
+            stringResource(if (wordSynced) R.string.ly_word_sync else R.string.ly_line_sync)
+        }
 
     var showShareDialog by rememberSaveable { mutableStateOf(false) }
     var shareLineIndex by rememberSaveable { mutableIntStateOf(-1) }
@@ -394,6 +404,16 @@ fun ModernLyricsPanel(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
+        // Compact track context: the lyrics panel owns the song it is showing.
+        LyricsTrackHeader(
+            title = track.title,
+            artist = track.artist,
+            artworkUrl = track.artworkUrl,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CadenceSpacing.Lg)
+                .padding(top = CadenceSpacing.Xs, bottom = CadenceSpacing.Sm),
+        )
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             LyricsStateContent(
                 lyricsState = lyricsState,
@@ -450,8 +470,12 @@ fun ModernLyricsPanel(
                             val chosenLeadFont = themeSpec.fontFamily ?: if (useAppFont) com.olivewave.app.ui.theme.lyricsLeadFontFamily(boldFont) else androidx.compose.ui.text.font.FontFamily.Default
                             val chosenBackingFont = themeSpec.fontFamily ?: if (useAppFont) com.olivewave.app.ui.theme.lyricsBackingFontFamily(boldFont) else androidx.compose.ui.text.font.FontFamily.Default
                             val karaokeNormalStyle = remember(currentTextStyle, isAppleMusic, isWordSynced, effectiveFontScale, useAppFont, boldFont, lyricsStyle) {
-                                // Cadence lead lyric scale: 28-30 sp bold.
-                                val baseSize = (if (isAppleMusic) 28f else 30f) * effectiveFontScale * themeSpec.fontSizeMultiplier
+                                // Cadence lyrics: the resting line is heading-md
+                                // (20 sp); the focused line lifts to
+                                // heading-lg-mobile (22 sp) in the row scale.
+                                val cadenceBaseSize = 22f
+                                val baseSize = (if (lyricsStyle == LyricsStyle.WAVE) cadenceBaseSize else if (isAppleMusic) 28f else 30f) *
+                                    effectiveFontScale * themeSpec.fontSizeMultiplier
                                 currentTextStyle.copy(
                                     fontFamily = chosenLeadFont,
                                     fontSize = baseSize.sp,
@@ -463,7 +487,8 @@ fun ModernLyricsPanel(
                             }
                             val karaokeAccompanimentStyle = remember(currentTextStyle, isAppleMusic, isWordSynced, effectiveFontScale, useAppFont, boldFont, lyricsStyle) {
                                 // Backing vocals: 0.65x of the lead row.
-                                val baseSize = (if (isAppleMusic) 28f else 30f) * 0.65f * effectiveFontScale * themeSpec.fontSizeMultiplier
+                                val leadBaseSize = if (lyricsStyle == LyricsStyle.WAVE) 22f else if (isAppleMusic) 28f else 30f
+                                val baseSize = leadBaseSize * 0.65f * effectiveFontScale * themeSpec.fontSizeMultiplier
                                 currentTextStyle.copy(
                                     fontFamily = chosenBackingFont,
                                     fontSize = baseSize.sp,
@@ -487,40 +512,12 @@ fun ModernLyricsPanel(
                             }
 
                             val layoutDirection = if (isOverallRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                            // Sync-type badge: makes it visible why words animate
-                            // (word-sync) or just scroll (line-sync). The provider
-                            // is credited only on the signature intro card.
-                            val wordSyncLabel = stringResource(R.string.ly_word_sync)
-                            val lineSyncLabel = stringResource(R.string.ly_line_sync)
-                            val syncLabel = if (isWordSynced) wordSyncLabel else lineSyncLabel
                             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(top = 8.dp),
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(bottom = 6.dp),
-                                        horizontalArrangement = Arrangement.Center,
-                                    ) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            // Cadence chip: a pill on the surface tier, 12 sp label.
-                                            color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        ) {
-                                            Text(
-                                                text = syncLabel,
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    letterSpacing = 0.1.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                ),
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                            )
-                                        }
-                                    }
                                     SyncedLyricsProgressHost(
                                         lines = targetState.lines,
                                         isOverallRtl = isOverallRtl,
@@ -620,6 +617,7 @@ fun ModernLyricsPanel(
                 shareLineIndex = -1
                 showShareDialog = true
             },
+            syncLabel = syncTypeLabel,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
@@ -675,6 +673,49 @@ fun ModernLyricsPanel(
                     shareLineIndex = -1
                 },
                 primaryColor = primaryColor,
+            )
+        }
+    }
+}
+
+/** Compact track header: 8 dp artwork, label-lg title and a caption artist. */
+@Composable
+private fun LyricsTrackHeader(
+    title: String,
+    artist: String,
+    artworkUrl: String?,
+    modifier: Modifier = Modifier,
+) {
+    val playerForeground = LocalPlayerForeground.current
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+    ) {
+        ArtworkImage(
+            name = title,
+            artist = artist,
+            embeddedUrl = artworkUrl,
+            fallbackIcon = Icons.Rounded.MusicNote,
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CadenceRadii.Sm)
+                .background(MaterialTheme.colorScheme.surface),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = playerForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = artist,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+                color = playerForeground.copy(alpha = 0.62f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

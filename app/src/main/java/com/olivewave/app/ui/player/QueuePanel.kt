@@ -251,6 +251,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -315,6 +316,35 @@ internal var isQueueLockedState by mutableStateOf(false)
 
 /** The bottom popup: "removed / Undo" or "Added to <playlist> / Change". */
 private class QueueNotice(val text: String, val action: String, val onAction: () -> Unit)
+
+/** Compact 40 dp queue-mode toggle: tonal fill when active, surface when idle. */
+@Composable
+private fun QueueModeButton(
+    icon: ImageVector,
+    description: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CadenceRadii.Default)
+            .background(
+                if (active) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surface,
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = if (active) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -439,8 +469,22 @@ internal fun QueuePanel(
 
     Box(modifier = modifier) {
         Column(Modifier.fillMaxSize()) {
+        // Sheet grabber: the panel reads as a draggable surface even when the
+        // sheet itself owns the drag gesture.
+        Box(
+            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Spacer(
+                Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(CadenceRadii.Full)
+                    .background(MaterialTheme.colorScheme.outlineVariant),
+            )
+        }
         Row(
-            Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 14.dp),
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -482,17 +526,6 @@ internal fun QueuePanel(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 Row(Modifier.padding(horizontal = 2.dp)) {
-                    IconButton(
-                        onClick = hapticClick { showClearQueueDialog = true },
-                        enabled = state.queue.size > 1 && !isQueueLocked,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.DeleteOutline,
-                            contentDescription = "Clear queue except playing song",
-                            modifier = Modifier.size(21.dp),
-                        )
-                    }
                     IconToggleButton(
                         checked = isQueueLocked,
                         onCheckedChange = {
@@ -515,6 +548,96 @@ internal fun QueuePanel(
             }
 
         }
+        // Compact now-playing line: the queue stays anchored to what is on.
+        state.current?.let { current ->
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlayerArtwork(current, Modifier.size(28.dp), 8.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                    Text(
+                        current.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        current.artist,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        // Queue modes, straight from the player state. "Clear" keeps the
+        // confirm dialog rather than dropping the queue on one tap.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Sm),
+        ) {
+            QueueModeButton(
+                icon = Icons.Rounded.Shuffle,
+                description = stringResource(
+                    if (state.shuffleEnabled) com.olivewave.app.R.string.player_shuffle_on
+                    else com.olivewave.app.R.string.player_shuffle_off,
+                ),
+                active = state.shuffleEnabled,
+                onClick = hapticClick { player.toggleShuffle() },
+            )
+            QueueModeButton(
+                icon = if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne
+                else Icons.Rounded.Repeat,
+                description = stringResource(
+                    when (state.repeatMode) {
+                        Player.REPEAT_MODE_ONE -> com.olivewave.app.R.string.player_repeat_one
+                        Player.REPEAT_MODE_ALL -> com.olivewave.app.R.string.player_repeat_all
+                        else -> com.olivewave.app.R.string.player_repeat_off
+                    },
+                ),
+                active = state.repeatMode != Player.REPEAT_MODE_OFF,
+                onClick = hapticClick { player.cycleRepeatMode() },
+            )
+            Spacer(Modifier.weight(1f))
+            TextButton(
+                onClick = hapticClick { showClearQueueDialog = true },
+                enabled = state.queue.size > 1 && !isQueueLocked,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text("Clear", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+
+        // Section label: what follows, and where the queue came from.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Playing Next",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(12.dp))
+            if (state.sourceLabel.isNotBlank()) {
+                Text(
+                    "From ${state.sourceLabel}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -638,8 +761,9 @@ internal fun QueuePanel(
                                 onClick = { player.seekToQueueItem(currentQueueKeys.indexOf(stableKey).takeIf { it >= 0 } ?: currentIndex) },
                                 shape = itemShape,
                                 // Cadence rows sit on the canvas: only the playing
-                                // track is lifted, by a quiet tonal highlight.
-                                color = if (isCurrent) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
+                                // track is lifted, by a 12 % primary wash.
+                                color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                else Color.Transparent,
                                 contentColor = if (isCurrent) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
@@ -668,21 +792,21 @@ internal fun QueuePanel(
                                             )
                                         }
                                     }
-                                    PlayerArtwork(item, Modifier.size(48.dp), 12.dp)
+                                    PlayerArtwork(item, Modifier.size(48.dp), 8.dp)
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                         Text(
                                             item.title,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            style = MaterialTheme.typography.titleSmall,
+                                            // Cadence label-lg.
+                                            style = MaterialTheme.typography.labelLarge,
                                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
                                             item.artist,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
-                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.80f),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -690,7 +814,11 @@ internal fun QueuePanel(
                                     item.durationMs?.takeIf { it > 0L }?.let { duration ->
                                         Text(
                                             formatTime(duration),
-                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            // Cadence metadata-sm: mono, tabular, right-aligned.
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontFeatureSettings = "tnum",
+                                            ),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                                             modifier = Modifier.padding(start = 4.dp),
                                         )

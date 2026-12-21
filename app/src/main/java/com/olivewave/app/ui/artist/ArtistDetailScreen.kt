@@ -30,22 +30,18 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
@@ -64,15 +60,11 @@ import com.olivewave.app.ui.player.CanvasArtworkPlayer
 import com.olivewave.app.ui.player.CanvasContentMode
 import com.olivewave.app.ui.player.CanvasVideoPlayer
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -91,11 +83,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -119,7 +109,6 @@ import com.olivewave.app.playback.PlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveGroupTrackRow
 import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
-import com.olivewave.app.ui.common.GroupGap
 import com.olivewave.app.ui.common.groupPositionFor
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
@@ -164,17 +153,10 @@ fun ArtistDetailScreen(
     var showAllSongs by rememberSaveable { mutableStateOf(false) }
     var songSortOption by rememberSaveable { mutableStateOf(ArtistSongSortOption.MOST_PLAYED) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var overflowMenuExpanded by remember { mutableStateOf(false) }
     var showHeaderVideo by rememberSaveable(artistName, settings.canvasEnabled) { mutableStateOf(settings.canvasEnabled) }
     var showFullscreenMotion by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-
-    val scrollOffset by remember {
-        derivedStateOf {
-            if (listState.firstVisibleItemIndex == 0) {
-                listState.firstVisibleItemScrollOffset.toFloat()
-            } else 600f
-        }
-    }
 
     val showScrolledHeader by remember {
         derivedStateOf {
@@ -184,8 +166,8 @@ fun ArtistDetailScreen(
 
     val artistData = (uiState as? ArtistUiState.Success)?.data
     val isAppleMotion = artistCanvas?.source == CanvasSource.APPLE
-    val headerWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val motionVideoUrl = if (isAppleMotion) artistCanvas?.motionUrlFor(containerAspect = headerWidthDp / 440f) else null
+    // The hero is a square circular portrait, so the tall motion clip fits it.
+    val motionVideoUrl = if (isAppleMotion) artistCanvas?.motionUrlFor(containerAspect = 1f) else null
     val hasVideoAnimation = isAppleMotion && showHeaderVideo && !motionVideoUrl.isNullOrBlank()
     val activeArtistCanvas = remember(artistCanvas, motionVideoUrl, isAppleMotion) {
         if (isAppleMotion) {
@@ -234,87 +216,6 @@ fun ArtistDetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        // 1. Full-Bleed Cover Art Background at Top with smooth parallax physics
-        if (artistData != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(440.dp)
-                    .graphicsLayer {
-                        translationY = -scrollOffset * 0.45f
-                        alpha = (1f - (scrollOffset / 520f)).coerceIn(0.1f, 1f)
-                        val zoom = 1f + (-scrollOffset.coerceAtMost(0f) / 600f)
-                        scaleX = zoom
-                        scaleY = zoom
-                    }
-                    .then(
-                        if (hasVideoAnimation) {
-                            Modifier.clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                showFullscreenMotion = true
-                            }
-                        } else Modifier
-                    ),
-            ) {
-                if (artistArtwork != null) {
-                    AsyncImage(
-                        model = artistArtwork,
-                        contentDescription = artistData.name,
-                        contentScale = ContentScale.Crop,
-                        alignment = Alignment.TopCenter,
-                        modifier = Modifier.fillMaxSize(),
-                        onError = { artworkIndex++ },
-                    )
-                } else {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.Person,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(112.dp),
-                            )
-                        }
-                    }
-                }
-
-                // Apple Music Artist Motion animated looping video
-                if (hasVideoAnimation && activeArtistCanvas != null) {
-                    CanvasArtworkPlayer(
-                        canvas = activeArtistCanvas,
-                        isPlaying = true,
-                        contentMode = CanvasContentMode.CROP,
-                        alignPortraitTop = true,
-                        bottomFade = 0f,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clipToBounds(),
-                    )
-                }
-
-                // Cadence scrim: a light artwork veil that dissolves into the
-                // canvas instead of a heavy black cinematic gradient.
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.30f),
-                                    0.25f to Color.Black.copy(alpha = 0.08f),
-                                    0.50f to MaterialTheme.colorScheme.background.copy(alpha = 0.62f),
-                                    0.75f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
-                                    1.0f to MaterialTheme.colorScheme.background,
-                                ),
-                            ),
-                        ),
-                )
-            }
-        }
-
         when (val state = uiState) {
             is ArtistUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -341,6 +242,8 @@ fun ArtistDetailScreen(
                 val data = state.data
                 val isArtistPlaying = playbackState.isPlaying &&
                     (playbackState.sourceLabel == data.name || playbackState.current?.artist.equals(data.name, ignoreCase = true))
+                // Newest album in the discography list drives the wide "Latest release" card.
+                val latestRelease = data.albums.maxByOrNull { it.year?.toIntOrNull() ?: 0 } ?: data.albums.firstOrNull()
 
                 LazyColumn(
                     state = listState,
@@ -350,235 +253,328 @@ fun ArtistDetailScreen(
                         top = 0.dp,
                         bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                     ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(CadenceSpacing.Base),
                     modifier = Modifier
                         .fillMaxSize()
                         .align(Alignment.TopCenter),
                 ) {
-                    // 1. Artist Hero Section (Edge-to-Edge Full Bleed Overlaid Header)
+                    // 1. Artist Hero: centered circular portrait, name, metadata, actions.
                     item(key = "artist_hero") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .adaptiveContentWidth(maxWidth = 860.dp)
-                                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 150.dp)
+                                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp)
                                 .padding(horizontal = CadenceSpacing.Base),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Bottom,
+                            Box(
+                                modifier = Modifier
+                                    .size(160.dp)
+                                    .clip(CircleShape)
+                                    .then(
+                                        if (hasVideoAnimation) {
+                                            Modifier.clickable {
+                                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                showFullscreenMotion = true
+                                            }
+                                        } else Modifier
+                                    ),
                             ) {
-                                Column(modifier = Modifier.weight(1f, fill = false)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = com.olivewave.app.util.ArtistHelper.primaryArtist(data.name),
-                                            style = MaterialTheme.typography.headlineLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 28.sp,
-                                            letterSpacing = (-0.4).sp,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Spacer(Modifier.width(CadenceSpacing.Sm))
-                                        Icon(
-                                            Icons.Rounded.Verified,
-                                            contentDescription = stringResource(R.string.art_verified_cd),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                    }
-
-                                    if (!data.subscribers.isNullOrBlank() || !data.monthlyListeners.isNullOrBlank()) {
-                                        Spacer(Modifier.height(CadenceSpacing.Xs))
-                                        Text(
-                                            text = data.subscribers ?: data.monthlyListeners.orEmpty(),
-                                            style = MaterialTheme.typography.labelMedium.copy(
-                                                fontFamily = FontFamily.Monospace,
-                                                fontFeatureSettings = "tnum",
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                if (artistArtwork != null) {
+                                    AsyncImage(
+                                        model = artistArtwork,
+                                        contentDescription = data.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                        onError = { artworkIndex++ },
+                                    )
+                                } else {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        modifier = Modifier.fillMaxSize(),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.Person,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(64.dp),
+                                            )
+                                        }
                                     }
                                 }
 
-                                if (isArtistPlaying) {
-                                    Surface(
-                                        shape = CadenceRadii.Default,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-                                        modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
-                                    ) {
-                                        PlayingWaveBars(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                            containerColor = Color.Transparent,
-                                            waveColor = MaterialTheme.colorScheme.primary,
-                                        )
+                                // Apple Music Artist Motion animated looping video,
+                                // now masked into the circular portrait.
+                                if (hasVideoAnimation && activeArtistCanvas != null) {
+                                    CanvasArtworkPlayer(
+                                        canvas = activeArtistCanvas,
+                                        isPlaying = true,
+                                        contentMode = CanvasContentMode.CROP,
+                                        alignPortraitTop = true,
+                                        bottomFade = 0f,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clipToBounds(),
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(CadenceSpacing.Base))
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    text = com.olivewave.app.util.ArtistHelper.primaryArtist(data.name),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 28.sp,
+                                    letterSpacing = (-0.4).sp,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                Spacer(Modifier.width(CadenceSpacing.Sm))
+                                Icon(
+                                    Icons.Rounded.Verified,
+                                    contentDescription = stringResource(R.string.art_verified_cd),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+
+                            if (isArtistPlaying) {
+                                Spacer(Modifier.height(CadenceSpacing.Sm))
+                                Surface(
+                                    shape = CadenceRadii.Full,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ) {
+                                    PlayingWaveBars(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        containerColor = Color.Transparent,
+                                        waveColor = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+
+                            val stats = data.subscribers ?: data.monthlyListeners
+                            if (!stats.isNullOrBlank()) {
+                                Spacer(Modifier.height(CadenceSpacing.Xs))
+                                Text(
+                                    text = stats,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                        fontFeatureSettings = "tnum",
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+
+                            if (data.tags.isNotEmpty()) {
+                                Spacer(Modifier.height(CadenceSpacing.Sm))
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    data.tags.take(6).forEach { tag ->
+                                        Surface(
+                                            onClick = { genreBridge.genreExplorer.explore(tag) },
+                                            shape = CadenceRadii.Full,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            modifier = Modifier.height(32.dp),
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.padding(horizontal = 12.dp),
+                                            ) {
+                                                Text(
+                                                    text = tag,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
 
-                            Spacer(Modifier.height(18.dp))
+                            Spacer(Modifier.height(CadenceSpacing.Lg))
 
-                            // Hero Action Buttons (Shuffle • Radio • Primary Play FAB)
+                            // Action row: labelled primary Play pill plus tonal
+                            // Shuffle / Radio pills mapped to the existing actions.
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Sm),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    FilledTonalIconButton(
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                            viewModel.playShuffle()
-                                        },
-                                        enabled = data.topSongs.isNotEmpty(),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.primary,
-                                        ),
-                                        modifier = Modifier.size(48.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Shuffle,
-                                            contentDescription = stringResource(R.string.art_shuffle_cd),
-                                            modifier = Modifier.size(22.dp),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-
-                                    FilledTonalIconButton(
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                            viewModel.startArtistMix()
-                                        },
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.primary,
-                                        ),
-                                        modifier = Modifier.size(48.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Radio,
-                                            contentDescription = stringResource(R.string.art_radio_cd),
-                                            modifier = Modifier.size(22.dp),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                }
-
-                                // Large Floating Primary Play Button (56dp) with M3 Expressive morphing shapes
-                                FilledIconButton(
+                                Button(
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                         viewModel.playAll()
                                     },
                                     enabled = data.topSongs.isNotEmpty(),
-                                    shapes = IconButtonDefaults.shapes(),
-                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                    shape = CadenceRadii.Full,
+                                    colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
                                     ),
-                                    modifier = Modifier.size(56.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                                    modifier = Modifier.weight(1.3f),
                                 ) {
                                     Icon(
                                         if (isArtistPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                         contentDescription = stringResource(R.string.art_play_cd),
-                                        modifier = Modifier.size(30.dp),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "Play",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                    )
+                                }
+
+                                FilledTonalButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        viewModel.playShuffle()
+                                    },
+                                    enabled = data.topSongs.isNotEmpty(),
+                                    shape = CadenceRadii.Full,
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Shuffle,
+                                        contentDescription = stringResource(R.string.art_shuffle_cd),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = "Shuffle",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                    )
+                                }
+
+                                FilledTonalButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        viewModel.startArtistMix()
+                                    },
+                                    enabled = data.topSongs.isNotEmpty(),
+                                    shape = CadenceRadii.Full,
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Radio,
+                                        contentDescription = stringResource(R.string.art_radio_cd),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = "Radio",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
                                     )
                                 }
                             }
                         }
                     }
 
-
-                    // 2. Genre Tags & Bio
-                    if (data.tags.isNotEmpty() || !data.bio.isNullOrBlank()) {
-                        item(key = "artist_tags_bio") {
+                    // 2. Latest release: newest album as one wide card.
+                    latestRelease?.let { latest ->
+                        item(key = "latest_release") {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
                                     .padding(horizontal = CadenceSpacing.Base),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                if (data.tags.isNotEmpty()) {
-                                    val tags = data.tags.take(6)
+                                Text(
+                                    text = "Latest release",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Spacer(Modifier.height(CadenceSpacing.Md))
+                                Surface(
+                                    onClick = {
+                                        onOpenAlbum(
+                                            latest.title,
+                                            com.olivewave.app.util.ArtistHelper.primaryArtist(data.name),
+                                            latest.browseId,
+                                        )
+                                    },
+                                    shape = CadenceRadii.Default,
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .horizontalScroll(rememberScrollState()),
+                                        modifier = Modifier.padding(CadenceSpacing.Md),
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        tags.forEachIndexed { index, tag ->
-                                            val shape = connectedShape(index, tags.size)
-                                            Surface(
-                                                onClick = { genreBridge.genreExplorer.explore(tag) },
-                                                shape = shape,
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                modifier = Modifier.height(38.dp),
-                                            ) {
-                                                Box(
-                                                    contentAlignment = Alignment.Center,
-                                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                                ) {
-                                                    Text(
-                                                        text = tag,
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        fontWeight = FontWeight.Medium,
-                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (!data.bio.isNullOrBlank()) {
-                                    var isBioExpanded by remember { mutableStateOf(false) }
-                                    Card(
-                                        shape = CadenceRadii.Lg,
-                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Column(Modifier.padding(CadenceSpacing.Base)) {
-                                            Text(
-                                                text = stringResource(R.string.art_about),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary,
+                                        Box(
+                                            modifier = Modifier
+                                                .size(64.dp)
+                                                .clip(CadenceRadii.Sm),
+                                        ) {
+                                            ArtworkImage(
+                                                name = latest.title,
+                                                artist = com.olivewave.app.util.ArtistHelper.primaryArtist(data.name),
+                                                embeddedUrl = latest.artworkUrl,
+                                                fallbackIcon = Icons.Rounded.Album,
+                                                modifier = Modifier.fillMaxSize(),
                                             )
-                                            Spacer(Modifier.height(6.dp))
+                                        }
+                                        Spacer(Modifier.width(CadenceSpacing.Md))
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = data.bio,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
-                                                maxLines = if (isBioExpanded) Int.MAX_VALUE else 4,
+                                                text = latest.title,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
-                                            if (data.bio.length > 120) {
-                                                Spacer(Modifier.height(6.dp))
+                                            val meta = listOfNotNull(
+                                                latest.type?.takeIf { it.isNotBlank() }
+                                                    ?: stringResource(R.string.art_type_album),
+                                                latest.year?.takeIf { it.isNotBlank() },
+                                            ).joinToString(" \u2022 ")
+                                            if (meta.isNotBlank()) {
+                                                Spacer(Modifier.height(2.dp))
                                                 Text(
-                                                    text = if (isBioExpanded) stringResource(R.string.details_show_less) else stringResource(R.string.art_read_more),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier
-                                                        .clip(CadenceRadii.Sm)
-                                                        .clickable {
-                                                            isBioExpanded = !isBioExpanded
-                                                        }
-                                                        .padding(vertical = 2.dp),
+                                                    text = meta,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
                                                 )
                                             }
                                         }
+                                        Icon(
+                                            Icons.Rounded.ChevronRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp),
+                                        )
                                     }
                                 }
                             }
@@ -592,92 +588,114 @@ fun ArtistDetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
-                                    .padding(start = CadenceSpacing.Base, end = CadenceSpacing.Base, top = CadenceSpacing.Sm, bottom = CadenceSpacing.Xs),
+                                    .padding(horizontal = CadenceSpacing.Base, vertical = CadenceSpacing.Xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Songs (${data.topSongs.size})",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = "Top songs",
+                                    style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                Box {
-                                    Surface(
-                                        onClick = { sortMenuExpanded = true },
-                                        shape = CadenceRadii.Full,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        tonalElevation = 2.dp,
-                                        modifier = Modifier.height(34.dp),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Sm),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box {
+                                        Surface(
+                                            onClick = { sortMenuExpanded = true },
+                                            shape = CadenceRadii.Full,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            tonalElevation = 2.dp,
+                                            modifier = Modifier.height(32.dp),
                                         ) {
-                                            Icon(
-                                                Icons.AutoMirrored.Rounded.Sort,
-                                                contentDescription = "Sort songs",
-                                                modifier = Modifier.size(16.dp),
-                                                tint = MaterialTheme.colorScheme.primary,
-                                            )
-                                            Text(
-                                                text = when (songSortOption) {
-                                                    ArtistSongSortOption.MOST_PLAYED -> "Most played"
-                                                    ArtistSongSortOption.RECENT -> "Recent"
-                                                    ArtistSongSortOption.KNOWN -> "Known"
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                Icon(
+                                                    Icons.AutoMirrored.Rounded.Sort,
+                                                    contentDescription = "Sort songs",
+                                                    modifier = Modifier.size(16.dp),
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                )
+                                                Text(
+                                                    text = when (songSortOption) {
+                                                        ArtistSongSortOption.MOST_PLAYED -> "Most played"
+                                                        ArtistSongSortOption.RECENT -> "Recent"
+                                                        ArtistSongSortOption.KNOWN -> "Known"
+                                                    },
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                Icon(
+                                                    Icons.Rounded.ExpandMore,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
+                                        DropdownMenu(
+                                            expanded = sortMenuExpanded,
+                                            onDismissRequest = { sortMenuExpanded = false },
+                                            shape = CadenceRadii.Lg,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("Most played", fontWeight = if (songSortOption == ArtistSongSortOption.MOST_PLAYED) FontWeight.Bold else FontWeight.Normal) },
+                                                onClick = {
+                                                    songSortOption = ArtistSongSortOption.MOST_PLAYED
+                                                    sortMenuExpanded = false
                                                 },
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface,
                                             )
-                                            Icon(
-                                                Icons.Rounded.ExpandMore,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            DropdownMenuItem(
+                                                text = { Text("Recent", fontWeight = if (songSortOption == ArtistSongSortOption.RECENT) FontWeight.Bold else FontWeight.Normal) },
+                                                onClick = {
+                                                    songSortOption = ArtistSongSortOption.RECENT
+                                                    sortMenuExpanded = false
+                                                },
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("Songs that I know", fontWeight = if (songSortOption == ArtistSongSortOption.KNOWN) FontWeight.Bold else FontWeight.Normal) },
+                                                onClick = {
+                                                    songSortOption = ArtistSongSortOption.KNOWN
+                                                    sortMenuExpanded = false
+                                                },
                                             )
                                         }
                                     }
-                                    DropdownMenu(
-                                        expanded = sortMenuExpanded,
-                                        onDismissRequest = { sortMenuExpanded = false },
-                                        shape = CadenceRadii.Lg,
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text("Most played", fontWeight = if (songSortOption == ArtistSongSortOption.MOST_PLAYED) FontWeight.Bold else FontWeight.Normal) },
-                                            onClick = {
-                                                songSortOption = ArtistSongSortOption.MOST_PLAYED
-                                                sortMenuExpanded = false
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Recent", fontWeight = if (songSortOption == ArtistSongSortOption.RECENT) FontWeight.Bold else FontWeight.Normal) },
-                                            onClick = {
-                                                songSortOption = ArtistSongSortOption.RECENT
-                                                sortMenuExpanded = false
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Songs that I know", fontWeight = if (songSortOption == ArtistSongSortOption.KNOWN) FontWeight.Bold else FontWeight.Normal) },
-                                            onClick = {
-                                                songSortOption = ArtistSongSortOption.KNOWN
-                                                sortMenuExpanded = false
-                                            },
+
+                                    // Show-all toggle, presented as the design's
+                                    // "See all" header link.
+                                    if (sortedSongs.size > initialDisplayLimit) {
+                                        Text(
+                                            text = if (showAllSongs) stringResource(R.string.art_show_less_songs) else "See all",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clip(CadenceRadii.Full)
+                                                .clickable {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                    showAllSongs = !showAllSongs
+                                                }
+                                                .padding(horizontal = 4.dp, vertical = 8.dp),
                                         )
                                     }
                                 }
                             }
                         }
 
-                        // Top Songs List with small 2.dp gap
+                        // Top Songs List with hairline dividers
                         item(key = "top_songs_list") {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .adaptiveContentWidth(maxWidth = 860.dp)
                                     .padding(horizontal = CadenceSpacing.Base),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 visibleSongs.forEachIndexed { index, track ->
                                     val isPlayingThis = playbackState.isPlaying &&
@@ -686,105 +704,81 @@ fun ArtistDetailScreen(
 
                                     val position = groupPositionFor(index, visibleSongs.size)
                                     Column {
-                                    ExpressiveGroupTrackRow(
-                                        title = track.title,
-                                        subtitle = track.album ?: com.olivewave.app.util.ArtistHelper.primaryArtist(track.artist).ifBlank { com.olivewave.app.util.ArtistHelper.primaryArtist(data.name) },
-                                        position = position,
-                                        isPlaying = isPlayingThis,
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                            val fullIndex = data.topSongs.indexOf(track).takeIf { it >= 0 } ?: index
-                                            viewModel.playAll(startIndex = fullIndex)
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(bottom = CadenceSpacing.Xs),
-                                        leading = {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(48.dp)
-                                                    .clip(CadenceRadii.Sm),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                ArtworkImage(
-                                                    name = track.title,
-                                                    artist = com.olivewave.app.util.ArtistHelper.primaryArtist(track.artist),
-                                                    embeddedUrl = track.artworkUrl,
-                                                    fallbackIcon = Icons.Rounded.MusicNote,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                )
-                                                if (isPlayingThis) {
-                                                    PlayingWaveBars(
-                                                        modifier = Modifier
-                                                            .align(Alignment.BottomEnd)
-                                                            .padding(2.dp)
-                                                            .size(24.dp, 18.dp),
+                                        ExpressiveGroupTrackRow(
+                                            title = track.title,
+                                            subtitle = trackSubtitle(track, data),
+                                            position = position,
+                                            isPlaying = isPlayingThis,
+                                            onClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                val fullIndex = data.topSongs.indexOf(track).takeIf { it >= 0 } ?: index
+                                                viewModel.playAll(startIndex = fullIndex)
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(bottom = CadenceSpacing.Xs),
+                                            leading = {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(48.dp)
+                                                        .clip(CadenceRadii.Sm),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    ArtworkImage(
+                                                        name = track.title,
+                                                        artist = com.olivewave.app.util.ArtistHelper.primaryArtist(track.artist),
+                                                        embeddedUrl = track.artworkUrl,
+                                                        fallbackIcon = Icons.Rounded.MusicNote,
+                                                        modifier = Modifier.fillMaxSize(),
                                                     )
+                                                    if (isPlayingThis) {
+                                                        PlayingWaveBars(
+                                                            modifier = Modifier
+                                                                .align(Alignment.BottomEnd)
+                                                                .padding(2.dp)
+                                                                .size(24.dp, 18.dp),
+                                                        )
+                                                    }
                                                 }
-                                            }
-                                        },
-                                        trailing = {
-                                            IconButton(
-                                                onClick = {
-                                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                                    selectedTrackMenu = track
-                                                },
-                                                modifier = Modifier.size(36.dp),
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.MoreVert,
-                                                    contentDescription = stringResource(R.string.dl_options_cd),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(20.dp),
-                                                )
-                                            }
-                                        },
-                                    )
-                                    if (index != visibleSongs.lastIndex) {
-                                        HorizontalDivider(
-                                            thickness = 0.5.dp,
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                            modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
+                                            },
+                                            trailing = {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                                ) {
+                                                    val duration = formatTrackDuration(track.durationMs)
+                                                    if (duration != null) {
+                                                        Text(
+                                                            text = duration,
+                                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                                fontFamily = FontFamily.Monospace,
+                                                                fontFeatureSettings = "tnum",
+                                                            ),
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        )
+                                                    }
+                                                    IconButton(
+                                                        onClick = {
+                                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                                            selectedTrackMenu = track
+                                                        },
+                                                        modifier = Modifier.size(36.dp),
+                                                    ) {
+                                                        Icon(
+                                                            Icons.Rounded.MoreVert,
+                                                            contentDescription = stringResource(R.string.dl_options_cd),
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.size(20.dp),
+                                                        )
+                                                    }
+                                                }
+                                            },
                                         )
-                                    }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (data.topSongs.size > initialDisplayLimit) {
-                            item(key = "top_songs_toggle_button") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .adaptiveContentWidth(maxWidth = 860.dp)
-                                        .padding(horizontal = CadenceSpacing.Base, vertical = CadenceSpacing.Sm),
-                                    horizontalArrangement = Arrangement.Center,
-                                ) {
-                                    Surface(
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                            showAllSongs = !showAllSongs
-                                        },
-                                        shape = CadenceRadii.Full,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            Text(
-                                                text = if (showAllSongs) stringResource(R.string.art_show_less_songs) else stringResource(R.string.art_show_all_songs),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
-                                            Icon(
-                                                imageVector = if (showAllSongs) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp),
+                                        if (index != visibleSongs.lastIndex) {
+                                            HorizontalDivider(
+                                                thickness = 0.5.dp,
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
                                             )
                                         }
                                     }
@@ -798,7 +792,7 @@ fun ArtistDetailScreen(
                         item(key = "albums_header") {
                             Text(
                                 text = stringResource(R.string.art_albums),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -837,7 +831,7 @@ fun ArtistDetailScreen(
                         item(key = "singles_header") {
                             Text(
                                 text = "Singles & EPs",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -875,8 +869,8 @@ fun ArtistDetailScreen(
                     if (data.similarArtists.isNotEmpty()) {
                         item(key = "similar_artists_header") {
                             Text(
-                                text = stringResource(R.string.art_fans_like),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = "Similar artists",
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -917,6 +911,55 @@ fun ArtistDetailScreen(
                             }
                         }
                     }
+
+                    // 7. Bio card (16dp radius)
+                    if (!data.bio.isNullOrBlank()) {
+                        item(key = "artist_bio") {
+                            var isBioExpanded by remember { mutableStateOf(false) }
+                            Card(
+                                shape = CadenceRadii.Lg,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .adaptiveContentWidth(maxWidth = 860.dp)
+                                    .padding(horizontal = CadenceSpacing.Base),
+                            ) {
+                                Column(Modifier.padding(CadenceSpacing.Base)) {
+                                    Text(
+                                        text = stringResource(R.string.art_about),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = data.bio,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                                        maxLines = if (isBioExpanded) Int.MAX_VALUE else 4,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (data.bio.length > 120) {
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            text = if (isBioExpanded) stringResource(R.string.details_show_less) else stringResource(R.string.art_read_more),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clip(CadenceRadii.Sm)
+                                                .clickable {
+                                                    isBioExpanded = !isBioExpanded
+                                                }
+                                                .padding(vertical = 2.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -927,6 +970,9 @@ fun ArtistDetailScreen(
             label = "topBarBg",
         )
 
+        // Text-style contextual top bar: back arrow, "Artist" label (which
+        // swaps to the scroll-driven artist title), and an overflow menu that
+        // keeps the canvas/motion toggles and quick play available.
         Surface(
             color = topBarBg,
             modifier = Modifier
@@ -939,7 +985,7 @@ fun ArtistDetailScreen(
                     .fillMaxWidth()
                     .adaptiveContentWidth(maxWidth = 860.dp)
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -948,24 +994,34 @@ fun ArtistDetailScreen(
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onBack()
                     },
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
+                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.pd_back_cd),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(22.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
 
-                Row(
+                Box(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = CadenceSpacing.Sm),
+                    contentAlignment = Alignment.Center,
                 ) {
+                    AnimatedVisibility(
+                        visible = !showScrolledHeader,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        Text(
+                            text = "Artist",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
                     AnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
@@ -1001,69 +1057,62 @@ fun ArtistDetailScreen(
                     }
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    // Translucent Actions Pill for Canvas motion when available
-                    if (isAppleMotion && !motionVideoUrl.isNullOrBlank()) {
-                        Surface(
-                            shape = CadenceRadii.Full,
-                            color = if (showScrolledHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
-                        ) {
-                            Row {
-                                if (hasVideoAnimation) {
-                                    IconButton(
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                            showFullscreenMotion = true
-                                        },
-                                        modifier = Modifier.size(42.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Fullscreen,
-                                            contentDescription = "Expand Fullscreen",
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                    }
-                                }
-                                IconButton(
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                        showHeaderVideo = !showHeaderVideo
-                                    },
-                                    modifier = Modifier.size(42.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = if (showHeaderVideo) Icons.Rounded.SmartDisplay else Icons.Rounded.Image,
-                                        contentDescription = if (showHeaderVideo) "Show Photo" else "Show Motion Video",
-                                        tint = if (showHeaderVideo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Quick Play Button on Scroll
-                    AnimatedVisibility(
-                        visible = showScrolledHeader && artistData?.topSongs?.isNotEmpty() == true,
-                        enter = fadeIn() + scaleIn(),
-                        exit = fadeOut() + scaleOut(),
+                Box {
+                    IconButton(
+                        onClick = { overflowMenuExpanded = true },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
                     ) {
-                        FilledTonalIconButton(
+                        Icon(
+                            Icons.Rounded.MoreVert,
+                            contentDescription = "Artist options",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = overflowMenuExpanded,
+                        onDismissRequest = { overflowMenuExpanded = false },
+                        shape = CadenceRadii.Lg,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Play top songs") },
+                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
+                            enabled = artistData?.topSongs?.isNotEmpty() == true,
                             onClick = {
+                                overflowMenuExpanded = false
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 viewModel.playAll()
                             },
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.dl_play_cd), modifier = Modifier.size(22.dp))
+                        )
+                        if (isAppleMotion && !motionVideoUrl.isNullOrBlank()) {
+                            DropdownMenuItem(
+                                text = { Text(if (showHeaderVideo) "Show photo" else "Show motion video") },
+                                leadingIcon = {
+                                    Icon(
+                                        if (showHeaderVideo) Icons.Rounded.Image else Icons.Rounded.SmartDisplay,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    overflowMenuExpanded = false
+                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    showHeaderVideo = !showHeaderVideo
+                                },
+                            )
+                            if (hasVideoAnimation) {
+                                DropdownMenuItem(
+                                    text = { Text("Expand motion") },
+                                    leadingIcon = { Icon(Icons.Rounded.Fullscreen, contentDescription = null) },
+                                    onClick = {
+                                        overflowMenuExpanded = false
+                                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        showFullscreenMotion = true
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -1272,15 +1321,29 @@ private enum class ArtistSongSortOption {
     KNOWN,
 }
 
-private fun connectedShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = 24.dp
-    val inner = 6.dp
-    return RoundedCornerShape(
-        topStart = if (index == 0) outer else inner,
-        bottomStart = if (index == 0) outer else inner,
-        topEnd = if (index == count - 1) outer else inner,
-        bottomEnd = if (index == count - 1) outer else inner,
+/**
+ * Secondary line for a top-song row: album and/or play count when the source
+ * put one in the artist field, otherwise the track's primary artist.
+ */
+private fun trackSubtitle(track: PlayableTrack, data: ArtistPageData): String {
+    val playCount = track.artist.takeIf { com.olivewave.app.util.ArtistHelper.isPlayCountOrStat(it) }
+    val parts = listOfNotNull(
+        track.album?.takeIf { it.isNotBlank() },
+        playCount,
     )
+    if (parts.isNotEmpty()) return parts.joinToString(" \u2022 ")
+    return com.olivewave.app.util.ArtistHelper.primaryArtist(track.artist)
+        .ifBlank { com.olivewave.app.util.ArtistHelper.primaryArtist(data.name) }
+}
+
+/** `m:ss` for the mono tabular duration slot, or null when unknown. */
+private fun formatTrackDuration(durationMs: Long?): String? {
+    val ms = durationMs ?: return null
+    if (ms <= 0L) return null
+    val totalSeconds = ms / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
 @Composable
@@ -1292,14 +1355,14 @@ private fun ArtistAlbumCard(
     Card(
         onClick = onClick,
         shape = CadenceRadii.Default,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.width(144.dp),
     ) {
-        Column(Modifier.padding(CadenceSpacing.Sm)) {
+        Column {
             Box(
                 modifier = Modifier
-                    .size(128.dp)
+                    .size(144.dp)
                     .clip(CadenceRadii.Default),
             ) {
                 ArtworkImage(
@@ -1359,17 +1422,16 @@ private fun SimilarArtistCard(
     Card(
         onClick = onClick,
         shape = CadenceRadii.Default,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.width(130.dp),
+        modifier = Modifier.width(96.dp),
     ) {
         Column(
-            modifier = Modifier.padding(CadenceSpacing.Sm),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(96.dp)
                     .clip(CircleShape),
             ) {
                 if (!artist.artworkUrl.isNullOrBlank()) {
@@ -1425,4 +1487,3 @@ private fun com.olivewave.app.data.canvas.CanvasArtwork.motionUrlFor(containerAs
     }
     return candidates.firstOrNull { !it.isNullOrBlank() }
 }
-

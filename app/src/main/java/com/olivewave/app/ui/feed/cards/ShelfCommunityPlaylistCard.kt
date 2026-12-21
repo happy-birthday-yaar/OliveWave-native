@@ -5,7 +5,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -74,7 +73,7 @@ fun ShelfCommunityPlaylistCard(
     val rowHeight = 56.dp * fontScale
     val coverUrl = artworkUrl?.takeIf(String::isNotBlank) ?: collageUrls.firstOrNull(String::isNotBlank)
     val tint = rememberCommunityPlaylistTint(playlistId, coverUrl)
-    val defaultSurface = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.76f)
+    val defaultSurface = MaterialTheme.colorScheme.surfaceContainerHigh
     val background by animateColorAsState(
         targetValue = tint?.copy(alpha = 0.50f)?.compositeOver(defaultSurface) ?: defaultSurface,
         animationSpec = tween(300), label = "community playlist tint",
@@ -83,11 +82,8 @@ fun ShelfCommunityPlaylistCard(
         modifier = modifier.width(cardWidth),
         shape = RoundedCornerShape(CardTokens.groupCornerRadius),
         color = background,
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)),
     ) {
-        Column(Modifier.background(Brush.linearGradient(listOf(
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.035f), Color.Transparent,
-        ))).padding(14.dp)) {
+        Column(Modifier.padding(14.dp)) {
             Column(
                 Modifier.fillMaxWidth().cardPressable(onClick = onClick)
                     .semantics { contentDescription = "Open playlist $title" },

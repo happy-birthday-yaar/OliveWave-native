@@ -143,13 +143,13 @@ import kotlinx.coroutines.flow.map
 // row on every recomposition. Rows are the hottest path while scrolling, so
 // they must not allocate.
 
-internal val ListContainerShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-internal val TrackRowShape = RoundedCornerShape(18.dp)
-internal val NowPlayingCardShape = RoundedCornerShape(22.dp)
-internal val ArtworkShape = RoundedCornerShape(14.dp)
+internal val ListContainerShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+internal val TrackRowShape = RoundedCornerShape(12.dp)
+internal val NowPlayingCardShape = RoundedCornerShape(16.dp)
+internal val ArtworkShape = RoundedCornerShape(8.dp)
 internal val BadgePillShape = OliveRadii.Pill
-internal val StatPillShape = RoundedCornerShape(20.dp)
-internal val HeroInnerShape = OliveRadii.Group
+internal val StatPillShape = RoundedCornerShape(12.dp)
+internal val HeroInnerShape = RoundedCornerShape(16.dp)
 
 /**
  * Faithful port of home.html/home.js's layout, top to bottom:

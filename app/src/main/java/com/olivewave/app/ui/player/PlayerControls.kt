@@ -399,15 +399,25 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
         }
         player.next()
     }
-    // Apple transport: bare skip glyphs flank one large, bright play disc.
+    // Cadence transport: shuffle, previous, one filled play disc, next, repeat.
+    val modeActiveColor = if (isTranslucent) playerForeground else MaterialTheme.colorScheme.primary
+    val modeInactiveColor = sideContent.copy(alpha = 0.55f)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        CadenceModeButton(
+            active = state.shuffleEnabled,
+            icon = Icons.Rounded.Shuffle,
+            description = if (state.shuffleEnabled) textContext.getString(R.string.player_shuffle_on) else textContext.getString(R.string.player_shuffle_off),
+            onClick = player::toggleShuffle,
+            activeColor = modeActiveColor,
+            inactiveColor = modeInactiveColor,
+        )
         Box(
             Modifier
-                .size(56.dp)
+                .size(48.dp)
                 .playerLikeNextTarget()
                 .clickable(interactionSource = prevInteraction, indication = null, onClick = onPrevious)
                 .graphicsLayer {
@@ -419,7 +429,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Icon(
                 Icons.Rounded.SkipPrevious,
                 textContext.getString(R.string.desc_previous),
-                Modifier.size(32.dp).graphicsLayer { translationX = prevNudge.value },
+                Modifier.size(28.dp).graphicsLayer { translationX = prevNudge.value },
                 tint = sideContent,
             )
         }
@@ -438,20 +448,19 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             onClick = onPlayPause,
             interactionSource = playInteraction,
             shape = CircleShape,
-            // A 14% white veil keeps the glyph readable over any artwork,
-            // with or without refraction.
-            color = liquidGlassContainerColor(if (isTranslucent) playerForeground.copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary),
+            // Cadence: the primary transport is one filled accent disc.
+            color = liquidGlassContainerColor(MaterialTheme.colorScheme.primary),
             contentColor = if (isPillGlassActive) {
                 if (isTranslucent) playerForeground else MaterialTheme.colorScheme.primary
-            } else if (isTranslucent) playerForeground.copy(alpha = 0.94f) else MaterialTheme.colorScheme.onPrimary,
+            } else MaterialTheme.colorScheme.onPrimary,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             border = BorderStroke(
                 1.dp,
-                (if (isTranslucent) playerForeground else MaterialTheme.colorScheme.onPrimary).copy(alpha = 0.16f),
+                (if (isPillGlassActive) playerForeground else MaterialTheme.colorScheme.onPrimary).copy(alpha = 0.16f),
             ),
             modifier = Modifier
-                .size(72.dp)
+                .size(64.dp)
                 .playerLikePauseTarget()
                 .graphicsLayer {
                     val s = playScale * playPulse.value
@@ -462,7 +471,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (state.isBuffering) {
                     ExpressiveInlineLoadingIndicator(
-                        size = 32.dp,
+                        size = 28.dp,
                         color = androidx.compose.material3.LocalContentColor.current,
                         strokeWidth = 3.dp,
                     )
@@ -480,7 +489,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
                         Icon(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             if (isPlaying) textContext.getString(R.string.wave_widget_pause) else textContext.getString(R.string.wave_widget_play),
-                            Modifier.size(36.dp),
+                            Modifier.size(30.dp),
                         )
                     }
                 }
@@ -488,7 +497,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
         }
         Box(
             Modifier
-                .size(56.dp)
+                .size(48.dp)
                 .playerLikeNextTarget()
                 .clickable(interactionSource = nextInteraction, indication = null, onClick = onNext)
                 .graphicsLayer {
@@ -500,10 +509,75 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             Icon(
                 Icons.Rounded.SkipNext,
                 textContext.getString(R.string.desc_next),
-                Modifier.size(32.dp).graphicsLayer { translationX = nextNudge.value },
+                Modifier.size(28.dp).graphicsLayer { translationX = nextNudge.value },
                 tint = sideContent,
             )
         }
+        CadenceModeButton(
+            active = state.repeatMode != Player.REPEAT_MODE_OFF,
+            icon = if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+            description = when (state.repeatMode) {
+                Player.REPEAT_MODE_ONE -> textContext.getString(R.string.player_repeat_one)
+                Player.REPEAT_MODE_ALL -> textContext.getString(R.string.player_repeat_all)
+                else -> textContext.getString(R.string.player_repeat_off)
+            },
+            onClick = player::cycleRepeatMode,
+            activeColor = modeActiveColor,
+            inactiveColor = modeInactiveColor,
+        )
+    }
+}
+
+/**
+ * Cadence's quiet 40 dp mode toggle (shuffle / repeat): a bare glyph whose
+ * tint carries the active state, no container.
+ */
+@Composable
+internal fun CadenceModeButton(
+    active: Boolean,
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    activeColor: Color,
+    inactiveColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = ExpressiveMotion.spatialSpring(),
+        label = "modePress",
+    )
+    val tint by animateColorAsState(if (active) activeColor else inactiveColor, label = "modeTint")
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = hapticClick(
+                    if (active) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
+                    onClick,
+                ),
+            )
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .semantics {
+                selected = active
+                stateDescription = description
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = tint,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -575,102 +649,116 @@ internal fun PlayerUtilityControls(
     player: MusicPlayer,
     isTranslucent: Boolean = false,
     onOpenAudioControls: () -> Unit = {},
+    onOpenLyrics: () -> Unit = {},
+    onOpenQueue: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val textContext = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val glass = LocalLiquidGlass.current
-    val translucent = isTranslucent || glass
-    val solidContainer = LocalPlayerButtonContainer.current
+    val foreground = LocalPlayerForeground.current
     val solidContent = LocalPlayerButtonContent.current
-    val pillForeground = if (translucent) LocalPlayerForeground.current else (solidContent ?: colors.onSurfaceVariant)
-    val railColor = if (translucent) Color.Transparent else colors.surface
-    val segmentColor = if (translucent) pillForeground.copy(alpha = 0.14f) else (solidContainer ?: colors.surfaceVariant)
-    val iconSize = 20.dp
-    val pillHeight = 56.dp
+    val content = if (isTranslucent) foreground else (solidContent ?: colors.onSurfaceVariant)
+    val pillContainer = if (isTranslucent) content.copy(alpha = 0.14f) else colors.surface
+    val pillContent = if (isTranslucent) content else colors.onSurface
+    // Keep the pill's active state: it switches to the tune glyph when the
+    // equalizer, Auto EQ, speed or pitch is doing something.
+    val eqEnabled by remember(player) { player.isEqualizerEnabled }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val autoEqEnabled by player.isAutoEqEnabled.collectAsStateWithLifecycle()
+    val isCustomAudio = state.speed != 1f || state.pitch != 1f || eqEnabled || autoEqEnabled
+    val audioDescription = when {
+        eqEnabled && autoEqEnabled -> "Equalizer and Auto EQ active"
+        eqEnabled -> "Equalizer active"
+        autoEqEnabled -> "Auto EQ active"
+        isCustomAudio -> "Audio controls active"
+        else -> textContext.getString(R.string.player_audio_controls)
+    }
 
-    Surface(
-        shape = CircleShape,
-        color = railColor,
-        contentColor = pillForeground,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = if (translucent) BorderStroke(1.dp, pillForeground.copy(alpha = 0.10f)) else null,
+    // Cadence utility bar: lyrics, audio output, queue. Shuffle and repeat
+    // moved up into the transport row, so nothing is lost here.
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(pillHeight),
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        UtilityGlyphButton(
+            icon = Icons.Rounded.FormatQuote,
+            description = textContext.getString(R.string.player_show_lyrics_cd),
+            tint = content,
+            onClick = onOpenLyrics,
+        )
+        Surface(
+            onClick = hapticClick(onOpenAudioControls),
+            shape = CircleShape,
+            color = pillContainer,
+            contentColor = pillContent,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            modifier = Modifier.semantics {
+                selected = isCustomAudio
+                stateDescription = audioDescription
+            },
         ) {
-            PlayerModeButton(
-                active = state.shuffleEnabled,
-                description = if (state.shuffleEnabled) textContext.getString(R.string.player_shuffle_on) else textContext.getString(R.string.player_shuffle_off),
-                icon = Icons.Rounded.Shuffle,
-                onClick = player::toggleShuffle,
-                background = segmentColor,
-                foreground = pillForeground,
-                shape = RoundedCornerShape(
-                    topStart = CornerSize(50), bottomStart = CornerSize(50),
-                    topEnd = CornerSize(14.dp), bottomEnd = CornerSize(14.dp),
-                ),
-                iconSize = iconSize,
-                useGlass = glass,
-                isTranslucent = translucent,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
-            val eqEnabled by remember(player) { player.isEqualizerEnabled }
-                .collectAsStateWithLifecycle(initialValue = false)
-            val autoEqEnabled by player.isAutoEqEnabled.collectAsStateWithLifecycle()
-            val isCustomAudio = state.speed != 1f || state.pitch != 1f || eqEnabled || autoEqEnabled
-            val audioDescription = when {
-                eqEnabled && autoEqEnabled -> "Equalizer and Auto EQ active"
-                eqEnabled -> "Equalizer active"
-                autoEqEnabled -> "Auto EQ active"
-                isCustomAudio -> "Audio controls active"
-                else -> textContext.getString(R.string.player_audio_controls)
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    if (isCustomAudio) Icons.Rounded.Tune else Icons.Rounded.VolumeUp,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = textContext.getString(R.string.player_audio_controls),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
             }
-            PlayerModeButton(
-                active = isCustomAudio,
-                description = audioDescription,
-                icon = if (isCustomAudio) Icons.Rounded.Tune else Icons.Rounded.VolumeUp,
-                onClick = onOpenAudioControls,
-                background = segmentColor,
-                foreground = pillForeground,
-                shape = RoundedCornerShape(14.dp),
-                iconSize = iconSize,
-                useGlass = glass,
-                isTranslucent = translucent,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                haptic = HapticFeedbackType.ContextClick,
-            )
-            PlayerModeButton(
-                active = state.repeatMode != Player.REPEAT_MODE_OFF,
-                description = when (state.repeatMode) {
-                    Player.REPEAT_MODE_ONE -> textContext.getString(R.string.player_repeat_one)
-                    Player.REPEAT_MODE_ALL -> textContext.getString(R.string.player_repeat_all)
-                    else -> textContext.getString(R.string.player_repeat_off)
-                },
-                icon = if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                onClick = player::cycleRepeatMode,
-                background = segmentColor,
-                foreground = pillForeground,
-                shape = RoundedCornerShape(
-                    topStart = CornerSize(14.dp), bottomStart = CornerSize(14.dp),
-                    topEnd = CornerSize(50), bottomEnd = CornerSize(50),
-                ),
-                iconSize = iconSize,
-                useGlass = glass,
-                isTranslucent = translucent,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                // Repeat one is the last stop before off.
-                haptic = if (state.repeatMode == Player.REPEAT_MODE_ONE) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
-            )
         }
+        UtilityGlyphButton(
+            icon = Icons.Rounded.QueueMusic,
+            description = textContext.getString(R.string.player_playing_queue),
+            tint = content,
+            onClick = onOpenQueue,
+        )
+    }
+}
+
+/** Quiet 40 dp utility glyph: no container, only a press scale. */
+@Composable
+private fun UtilityGlyphButton(
+    icon: ImageVector,
+    description: String,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = ExpressiveMotion.spatialSpring(),
+        label = "utilityPress",
+    )
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = null, onClick = hapticClick(onClick))
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = tint.copy(alpha = 0.85f),
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

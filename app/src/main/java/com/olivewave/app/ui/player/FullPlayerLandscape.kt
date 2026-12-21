@@ -498,11 +498,6 @@ internal fun FullPlayerLandscape(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PlayerLikeButton(
-                        liked = isLiked,
-                        onClick = hapticClick(if (isLiked) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm, onToggleLiked),
-                        size = 50.dp,
-                    )
                     val lyricsInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     val isLyricsPressed by lyricsInteraction.collectIsPressedAsState()
                     val lyricsScale by animateFloatAsState(
@@ -510,35 +505,35 @@ internal fun FullPlayerLandscape(
                         animationSpec = ExpressiveMotion.spatialSpring(),
                         label = "landscapeLyricsScale",
                     )
-                    LiquidGlassSurface(
-                        glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = lyricsInteraction),
-                        onClick = hapticClick { onTabChange(FullPlayerTab.LYRICS) },
-                        interactionSource = lyricsInteraction,
-                        shape = CircleShape,
-                        // Cadence: circular surface container with a quiet icon.
-                        color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
-                        contentColor = if (LocalLiquidGlass.current) {
-                            playerForeground.copy(alpha = 0.90f)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        tonalElevation = 0.dp,
-                        shadowElevation = 0.dp,
+                    // Cadence: quiet glyph, no surface disc.
+                    Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = lyricsInteraction,
+                                indication = null,
+                                onClick = hapticClick { onTabChange(FullPlayerTab.LYRICS) },
+                            )
                             .graphicsLayer {
                                 scaleX = lyricsScale
                                 scaleY = lyricsScale
                             },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.FormatQuote,
-                                contentDescription = textContext.getString(R.string.player_show_lyrics_cd),
-                                modifier = Modifier.size(26.dp),
-                            )
-                        }
+                        Icon(
+                            Icons.Rounded.FormatQuote,
+                            contentDescription = textContext.getString(R.string.player_show_lyrics_cd),
+                            tint = playerForeground.copy(alpha = 0.72f),
+                            modifier = Modifier.size(26.dp),
+                        )
                     }
+                    // Cadence: the favourite disc is the rightmost action.
+                    PlayerLikeButton(
+                        liked = isLiked,
+                        onClick = hapticClick(if (isLiked) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm, onToggleLiked),
+                        size = 48.dp,
+                    )
                 }
             }
 
@@ -557,19 +552,18 @@ internal fun FullPlayerLandscape(
                 secondaryColor = ambientColor,
                 tertiaryColor = ambientColor,
                 telemetry = state.deckBlendTelemetry,
+                centerContent = {
+                    AppleMusicQualityBadge(
+                        state = state,
+                        signalPathFlow = player.signalPath,
+                        isTranslucent = overlayControls,
+                        autoMixUi = autoMixUi,
+                        progressState = progressState,
+                        onClick = onOpenSignalPath,
+                    )
+                },
             )
 
-            Spacer(Modifier.height(0.dp))
-
-            AppleMusicQualityBadge(
-                state = state,
-                signalPathFlow = player.signalPath,
-                isTranslucent = overlayControls,
-                autoMixUi = autoMixUi,
-                progressState = progressState,
-                onClick = onOpenSignalPath,
-                modifier = Modifier.offset(y = (-2).dp),
-            )
             Spacer(Modifier.height(if (nowPlayingMiniLyricsEnabled) 10.dp else 14.dp))
 
             MainControls(state, player, isTranslucent = overlayControls, design = nowPlayingDesign)
@@ -582,6 +576,8 @@ internal fun FullPlayerLandscape(
                 player = player,
                 isTranslucent = overlayControls,
                 onOpenAudioControls = onOpenAudioControls,
+                onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
+                onOpenQueue = { onTabChange(FullPlayerTab.QUEUE) },
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

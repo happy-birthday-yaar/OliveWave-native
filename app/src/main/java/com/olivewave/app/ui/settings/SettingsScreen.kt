@@ -541,6 +541,23 @@ fun SettingsScreen(
     val lastFmConnecting by viewModel.lastFmConnecting.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Identity card at the top of Settings root, built from state this screen
+    // already collects for the connector pages.
+    val identityName = remember(session.username, ytConnection.accountName, ytConnection.isConnected) {
+        sequenceOf(
+            ytConnection.accountName.takeIf { ytConnection.isConnected },
+            session.username,
+        ).firstOrNull { !it.isNullOrBlank() } ?: "Guest"
+    }
+    val identitySubtitle = remember(session.username, session.isAuthenticated, ytConnection.isConnected, spotifyConnected) {
+        buildList {
+            if (session.username.isNotBlank()) add("@${session.username.trim()}")
+            if (session.isAuthenticated) add("Last.fm")
+            if (ytConnection.isConnected) add("YouTube Music")
+            if (spotifyConnected) add("Spotify")
+        }.joinToString(" \u2022 ").ifBlank { "Local library" }
+    }
+
     // Last.fm web auth (Settings → Integrations): open the auth URL in Custom
     // Tabs the moment SettingsViewModel produces one.
     androidx.compose.runtime.LaunchedEffect(lastFmAuthUrl) {
@@ -804,6 +821,15 @@ fun SettingsScreen(
             ) {
                 when (tab) {
                     null, SettingsTab.ROOT -> {
+                        item {
+                            SettingsIdentityCard(
+                                name = identityName,
+                                subtitle = identitySubtitle,
+                                avatarUrl = avatarUrl,
+                                onClick = { activeTab = SettingsTab.CONNECTORS },
+                            )
+                        }
+
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SectionLabel(textContext.getString(R.string.set_collaboration_and_social))

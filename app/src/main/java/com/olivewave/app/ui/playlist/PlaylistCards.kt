@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -68,11 +67,10 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +89,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -110,14 +107,15 @@ import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.ExpressiveMotion
-import com.olivewave.app.ui.common.GroupOuterRadius
 import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.shell.FloatingNavDefaults
+import com.olivewave.app.ui.theme.CadenceColors
 import com.olivewave.app.ui.theme.ExpressivePillShape
+import com.olivewave.app.ui.theme.LocalIsDarkTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -136,7 +134,6 @@ import java.util.Locale
 internal fun PlaylistCard(
     playlist: SavedPlaylist,
     isNewest: Boolean,
-    position: com.olivewave.app.ui.common.GroupPosition,
     isRegenerating: Boolean,
     currentTrack: com.olivewave.app.playback.PlayableTrack?,
     isPlaying: Boolean,
@@ -153,6 +150,8 @@ internal fun PlaylistCard(
     onPlay: () -> Unit,
     isSelected: Boolean = false,
     onLongClick: () -> Unit = {},
+    pinnedShortcut: Boolean = false,
+    showDivider: Boolean = true,
 ) {
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -179,28 +178,24 @@ internal fun PlaylistCard(
     val cardBackground by animateColorAsState(
         targetValue = when {
             isSelected -> MaterialTheme.colorScheme.primaryContainer
-            isThisPlaylistPlaying -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-            // Cadence library rows sit on the canvas, not inside cards.
+            // Stitch highlights the now-playing row with a 12% primary tint.
+            isThisPlaylistPlaying -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
             else -> androidx.compose.ui.graphics.Color.Transparent
         },
-        animationSpec = tween(350),
+        animationSpec = tween(200),
         label = "cardBg",
     )
 
-    Card(
-        shape = com.olivewave.app.ui.common.groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = cardBackground),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = cardScale
-                scaleY = cardScale
-            },
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = cardScale
+                    scaleY = cardScale
+                }
+                .clip(RoundedCornerShape(8.dp))
+                .background(cardBackground)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -213,11 +208,29 @@ internal fun PlaylistCard(
                         onLongClick()
                     },
                 )
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(56.dp)) {
-                PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
+                if (pinnedShortcut) {
+                    // Stitch's pinned Liked Songs tile.
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Favorite,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
+                } else {
+                    PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
+                }
                 if (isThisPlaylistPlaying) {
                     com.olivewave.app.ui.player.PlayingWaveBars(
                         Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp, 18.dp),
@@ -225,7 +238,7 @@ internal fun PlaylistCard(
                 }
                 if (isRegenerating) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.62f),
                         modifier = Modifier.fillMaxSize(),
                     ) {
@@ -249,7 +262,7 @@ internal fun PlaylistCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (playlist.isPinned) {
+                    if (pinnedShortcut || playlist.isPinned) {
                         Spacer(Modifier.width(6.dp))
                         Icon(
                             Icons.Rounded.PushPin,
@@ -312,7 +325,7 @@ internal fun PlaylistCard(
                 DropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(16.dp),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     tonalElevation = 4.dp,
                     shadowElevation = 10.dp,
@@ -370,117 +383,91 @@ internal fun PlaylistCard(
                 }
             }
         }
+        if (showDivider) {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
     }
 }
 
-/** Shared hero card for Library's top shortcuts (Local songs & Downloads) using consistent theme accent colors. */
+/** Library's Downloads summary row opening the Downloads screen. */
 @Composable
-private fun LibraryHeroCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    shape: androidx.compose.ui.graphics.Shape,
+internal fun DownloadsHeroCard(
+    downloadedCount: Int,
     onClick: () -> Unit,
+    showDivider: Boolean = true,
     modifier: Modifier = Modifier,
-    badgeOverlay: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val cardScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = ExpressiveMotion.spatialFast(),
-        label = "libraryHeroScale",
-    )
-    val contentColor = MaterialTheme.colorScheme.onSurface
-
-    Card(
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = cardScale
-                scaleY = cardScale
-            },
-    ) {
+    val offlineTint = if (LocalIsDarkTheme.current) CadenceColors.DarkSuccess else CadenceColors.LightSuccess
+    Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(interactionSource = interactionSource, indication = null) {
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
                     onClick()
                 }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(48.dp)) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.size(56.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Rounded.Download,
+                        contentDescription = null,
+                        tint = offlineTint,
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
-                badgeOverlay?.invoke(this)
             }
-
-            Spacer(Modifier.width(10.dp))
-
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor,
+                    text = "Downloaded Music",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = subtitle,
+                    text = if (downloadedCount > 0) {
+                        "Offline ready • " + stringResource(R.string.pd_track_count, downloadedCount)
+                    } else {
+                        stringResource(R.string.settings_downloads_empty)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowForwardIos,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .size(14.dp),
+            )
+        }
+        if (showDivider) {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
-}
-
-/** Library's Downloads entry: side-by-side hero card opening the Downloads screen. */
-@Composable
-internal fun DownloadsHeroCard(
-    downloadedCount: Int,
-    onClick: () -> Unit,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(GroupOuterRadius),
-    modifier: Modifier = Modifier,
-) {
-    LibraryHeroCard(
-        title = "Downloads",
-        subtitle = if (downloadedCount > 0) stringResource(R.string.pd_track_count, downloadedCount) else "0 tracks",
-        icon = Icons.Rounded.Download,
-        shape = shape,
-        onClick = onClick,
-        modifier = modifier,
-    )
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifyPlaylistCard(
     playlist: com.olivewave.app.data.playlist.SpotifyUserPlaylist,
-    position: com.olivewave.app.ui.common.GroupPosition = com.olivewave.app.ui.common.GroupPosition.SINGLE,
     onClick: () -> Unit,
+    showDivider: Boolean = true,
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val isLiked = playlist.id == "liked"
@@ -492,20 +479,15 @@ internal fun SpotifyPlaylistCard(
         label = "spCardScale",
     )
 
-    Card(
-        shape = com.olivewave.app.ui.common.groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = cardScale
-                scaleY = cardScale
-            },
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = cardScale
+                    scaleY = cardScale
+                }
+                .clip(RoundedCornerShape(8.dp))
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -514,13 +496,13 @@ internal fun SpotifyPlaylistCard(
                         onClick()
                     },
                 )
-                .padding(14.dp),
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
-                    .size(60.dp)
-                    .clip(RoundedCornerShape(14.dp)),
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (isLiked) {
@@ -568,12 +550,12 @@ internal fun SpotifyPlaylistCard(
                 }
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
 
             Column(Modifier.weight(1f)) {
                 Text(
                     text = playlist.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -592,6 +574,9 @@ internal fun SpotifyPlaylistCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        if (showDivider) {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }

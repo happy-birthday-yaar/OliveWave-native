@@ -1,7 +1,7 @@
 /*
- * Responsive card sizing for native shelf cards. Widths derive from the
- * available viewport so ~2.3 cards peek on phones and scale up on tablets /
- * landscape. Pure Dp math — no recomposition cost beyond configuration.
+ * Card sizing for native shelf cards. Cadence Home uses one fixed 144dp card
+ * (Stitch w-36) at every viewport; square and 16:9 cards share the same cover
+ * height so a mixed row never jitters. Pure Dp math, no recomposition cost.
  */
 package com.olivewave.app.ui.feed.cards
 
@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -23,15 +22,15 @@ import androidx.compose.runtime.remember
 @Composable
 fun rememberCardDimensions(): CardDimensions {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val peekWidth = with(LocalDensity.current) { 20.toDp() }
-    return remember(screenWidth, peekWidth) {
-        // Two square covers plus a peek must fit; capping the shared cover height here keeps
-        // wide cards exactly as tall as square ones on narrow screens (no row jitter).
-        val fitsTwoCards = (screenWidth - 48.dp - CardTokens.cardGap * 2 - peekWidth) / 2
+    return remember(screenWidth) {
+        // Cadence Home shelves use one fixed 144dp card (Stitch w-36) on every
+        // viewport; the screen-width ratio only survived from the YTM card system.
+        // Square and wide cards still share the same cover height, so rows never
+        // jitter between a square and a 16:9 card.
         calculateCardDimensions(
             screenWidth,
-            minCoverHeight = minOf(CardTokens.MIN_COVER_HEIGHT, fitsTwoCards),
-            maxCoverHeight = minOf(CardTokens.MAX_COVER_HEIGHT, fitsTwoCards),
+            minCoverHeight = CardTokens.shelfCardWidth,
+            maxCoverHeight = CardTokens.shelfCardWidth,
         )
     }
 }
@@ -40,7 +39,7 @@ fun rememberCardDimensions(): CardDimensions {
 @Composable
 fun rememberCoverHeight(): Dp = rememberCardDimensions().coverHeight
 
-/** Square card width: two full cards with a small third-cover peek on phones. */
+/** Square card width: the fixed Cadence shelf width (144dp). */
 @Composable
 fun rememberSquareCardWidth(): Dp {
     return rememberCardDimensions().squareWidth

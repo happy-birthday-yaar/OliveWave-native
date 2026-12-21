@@ -2,6 +2,27 @@ package com.olivewave.app.ui.playlist
 
 import com.olivewave.app.data.generate.GeneratedTrack
 import java.text.Collator
+import java.util.Locale
+
+/** m:ss for a single track, the Cadence metadata format. Empty when unknown. */
+internal fun formatTrackDuration(ms: Long): String {
+    if (ms <= 0L) return ""
+    val totalSeconds = ms / 1000
+    return String.format(Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
+}
+
+/** "1 hr 28 min" style total for a playlist header; empty when duration is unknown. */
+internal fun formatPlaylistDuration(ms: Long): String {
+    if (ms <= 0L) return ""
+    val totalMinutes = ms / 60_000
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return when {
+        hours > 0 && minutes > 0 -> "$hours hr $minutes min"
+        hours > 0 -> "$hours hr"
+        else -> "$minutes min"
+    }
+}
 
 // Keep source indices through sorting/filtering: a song may occur more than once.
 internal fun playlistTrackDisplayIndices(

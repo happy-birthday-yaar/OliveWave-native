@@ -534,7 +534,6 @@ internal fun ArtistAvatarGridItem(
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         ) {
             if (!artist.artworkUrl.isNullOrBlank()) {
@@ -580,7 +579,7 @@ internal fun HomeContainerSection(
         // already carry their own bottom text area, so no dead band follows.
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 24.dp),
+            .padding(top = CardTokens.sectionGap),
         content = content,
     )
 }

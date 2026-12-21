@@ -1375,31 +1375,62 @@ internal fun FullPlayer(
                                 ?: if (isThemeLight) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.14f)
                             val headerBtnFg = headerBtnContent
                                 ?: if (isThemeLight) Color(0xFF222226) else Color.White.copy(alpha = 0.94f)
-                            LiquidGlassSurface(
-                                onClick = hapticClick {
-                                    if (currentTab != FullPlayerTab.NOW_PLAYING) {
-                                        onTabChange(FullPlayerTab.NOW_PLAYING)
-                                    } else {
-                                        onCollapse()
-                                    }
-                                },
-                                shape = CircleShape,
-                                color = liquidGlassContainerColor(headerBtnColor),
-                                contentColor = headerBtnFg,
-                                glassModifier = Modifier.liquidGlassChrome(
-                                    CircleShape,
-                                    LocalLiquidGlass.current,
-                                    LiquidGlassPreset.FloatingControls,
-                                ),
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .size(48.dp),
-                            ) {
-                                Icon(
-                                    if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.Rounded.ArrowBack else Icons.Rounded.ExpandMore,
-                                    if (currentTab != FullPlayerTab.NOW_PLAYING) textContext.getString(R.string.player_back_to_player) else textContext.getString(R.string.player_minimize_player),
-                                    modifier = Modifier.size(22.dp),
-                                )
+                            val collapseAction = hapticClick {
+                                if (currentTab != FullPlayerTab.NOW_PLAYING) {
+                                    onTabChange(FullPlayerTab.NOW_PLAYING)
+                                } else {
+                                    onCollapse()
+                                }
+                            }
+                            if (currentTab == FullPlayerTab.NOW_PLAYING) {
+                                // Cadence header: chevron + Hide, no disc.
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = collapseAction,
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.ExpandMore,
+                                        contentDescription = textContext.getString(R.string.player_minimize_player),
+                                        tint = headerBtnFg,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.set_hide),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = headerBtnFg,
+                                        maxLines = 1,
+                                    )
+                                }
+                            } else {
+                                LiquidGlassSurface(
+                                    onClick = collapseAction,
+                                    shape = CircleShape,
+                                    color = liquidGlassContainerColor(headerBtnColor),
+                                    contentColor = headerBtnFg,
+                                    glassModifier = Modifier.liquidGlassChrome(
+                                        CircleShape,
+                                        LocalLiquidGlass.current,
+                                        LiquidGlassPreset.FloatingControls,
+                                    ),
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .size(48.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.ArrowBack,
+                                        textContext.getString(R.string.player_back_to_player),
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
                             }
                             // Apple's now playing keeps the top bar empty between the
                             // collapse and menu buttons; the artwork already says what plays.
@@ -1432,6 +1463,34 @@ internal fun FullPlayer(
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (isThemeLight) Color(0xFF444448) else Color.White.copy(alpha = 0.70f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            } else {
+                                // Cadence: "Playing from" + album / playlist name.
+                                val sourceName = track.album?.takeIf { it.isNotBlank() } ?: state.sourceLabel
+                                Column(
+                                    Modifier
+                                        .align(Alignment.Center)
+                                        .fillMaxWidth()
+                                        // Clears the Hide control and, when a video
+                                        // is full-bleed, the exit + overflow pair.
+                                        .padding(horizontal = if (isFullBleedVideo) 104.dp else 84.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        text = "Playing from",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isThemeLight) Color(0xFF6E6E73) else Color.White.copy(alpha = 0.60f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = sourceName,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isThemeLight) Color(0xFF222226) else Color.White.copy(alpha = 0.92f),
+                                        fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -2260,11 +2319,6 @@ internal fun FullPlayer(
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                PlayerLikeButton(
-                                                    liked = isLiked,
-                                                    onClick = hapticClick(if (isLiked) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm, onHeartClick),
-                                                    size = 48.dp,
-                                                )
                                                 val lyricsInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                                                 val isLyricsPressed by lyricsInteraction.collectIsPressedAsState()
                                                 val lyricsScale by animateFloatAsState(
@@ -2272,35 +2326,35 @@ internal fun FullPlayer(
                                                     animationSpec = ExpressiveMotion.spatialSpring(),
                                                     label = "lyricsScale",
                                                 )
-                                                LiquidGlassSurface(
-                                                    glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = lyricsInteraction),
-                                                    onClick = hapticClick { onPlayerLyricsChange(true) },
-                                                    interactionSource = lyricsInteraction,
-                                                    shape = CircleShape,
-                                                    // Cadence: a circular surface container with a quiet icon.
-                                                    color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
-                                                    contentColor = if (LocalLiquidGlass.current) {
-                                                        playerForeground.copy(alpha = 0.90f)
-                                                    } else {
-                                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                                    },
-                                                    tonalElevation = 0.dp,
-                                                    shadowElevation = 0.dp,
+                                                // Cadence: lyrics stays a quiet glyph, not another disc.
+                                                Box(
                                                     modifier = Modifier
                                                         .size(48.dp)
+                                                        .clip(CircleShape)
+                                                        .clickable(
+                                                            interactionSource = lyricsInteraction,
+                                                            indication = null,
+                                                            onClick = hapticClick { onPlayerLyricsChange(true) },
+                                                        )
                                                         .graphicsLayer {
                                                             scaleX = lyricsScale
                                                             scaleY = lyricsScale
                                                         },
+                                                    contentAlignment = Alignment.Center,
                                                 ) {
-                                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                        Icon(
-                                                            Icons.Rounded.FormatQuote,
-                                                            contentDescription = stringResource(R.string.player_show_lyrics_cd),
-                                                            modifier = Modifier.size(24.dp),
-                                                        )
-                                                    }
+                                                    Icon(
+                                                        Icons.Rounded.FormatQuote,
+                                                        contentDescription = stringResource(R.string.player_show_lyrics_cd),
+                                                        tint = playerForeground.copy(alpha = 0.72f),
+                                                        modifier = Modifier.size(24.dp),
+                                                    )
                                                 }
+                                                // Cadence: the favourite disc is the rightmost action.
+                                                PlayerLikeButton(
+                                                    liked = isLiked,
+                                                    onClick = hapticClick(if (isLiked) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm, onHeartClick),
+                                                    size = 48.dp,
+                                                )
                                             }
                                         }
                                     }
@@ -2318,15 +2372,16 @@ internal fun FullPlayer(
                                         secondaryColor = ambientColor,
                                         tertiaryColor = ambientColor,
                                         telemetry = state.deckBlendTelemetry,
-                                    )
-                                    AppleMusicQualityBadge(
-                                        state = state,
-                                        signalPathFlow = player.signalPath,
-                                        isTranslucent = isControlsTranslucent || showFullBleed,
-                                        autoMixUi = autoMixUi,
-                                        progressState = progressState,
-                                        onClick = openBadge,
-                                        modifier = Modifier.padding(top = 2.dp),
+                                        centerContent = {
+                                            AppleMusicQualityBadge(
+                                                state = state,
+                                                signalPathFlow = player.signalPath,
+                                                isTranslucent = isControlsTranslucent || showFullBleed,
+                                                autoMixUi = autoMixUi,
+                                                progressState = progressState,
+                                                onClick = openBadge,
+                                            )
+                                        },
                                     )
                                     Spacer(Modifier.height(14.dp))
                                     MainControls(state, player, isTranslucent = isControlsTranslucent, design = nowPlayingDesign)
@@ -2337,6 +2392,8 @@ internal fun FullPlayer(
                                         player = player,
                                         isTranslucent = isControlsTranslucent,
                                         onOpenAudioControls = { showAudioControls = true },
+                                        onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
+                                        onOpenQueue = { onTabChange(FullPlayerTab.QUEUE) },
                                     )
                                 }
                                 }

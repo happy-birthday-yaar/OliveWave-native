@@ -354,7 +354,7 @@ internal fun AppIconSelectorCard(
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .clickable {
                                         com.olivewave.app.data.local.AppIconManager.updateSplashTheme(textContext, icon)
                                         onSelectAppIcon(icon)

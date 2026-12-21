@@ -609,8 +609,8 @@ private fun SeekbarStyleLiveCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .border(borderWidth, borderColor, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .border(borderWidth, borderColor, RoundedCornerShape(12.dp))
             .background(containerColor)
             .clickable(onClick = onSelect)
             .padding(horizontal = 10.dp, vertical = 12.dp)
@@ -913,8 +913,8 @@ internal fun NowPlayingMonetDialog(
             }
 
             Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(

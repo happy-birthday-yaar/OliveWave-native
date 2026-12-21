@@ -193,7 +193,7 @@ fun ModulesScreen(
             itemsIndexed(httpAddons, key = { _, it -> it.id }) { index, addon ->
                 val health = addonHealthMap[addon.id]
                 Card(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
@@ -295,7 +295,7 @@ fun ModulesScreen(
 
             item {
                 Card(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                     ),
@@ -332,7 +332,7 @@ fun ModulesScreen(
             if (httpAddons.size > 1) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
@@ -365,7 +365,7 @@ fun ModulesScreen(
                         addonInputText = ""
                         showAddonDialog = true
                     },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = if (httpAddons.isEmpty()) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                     ),
@@ -419,7 +419,7 @@ fun ModulesScreen(
             item {
                 Card(
                     onClick = { if (!busy) com.olivewave.app.ui.common.launchSafely(picker, arrayOf("*/*"), textContext) },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth(),
                 ) {

@@ -37,6 +37,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,6 +83,7 @@ import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
+import com.olivewave.app.ui.theme.CadenceRadii
 
 @Composable
 fun NewReleasesScreen(
@@ -124,6 +126,8 @@ fun NewReleasesScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
+                // Cadence headers are flat: explicit background skips the glass.
+                containerColor = MaterialTheme.colorScheme.background,
                 title = stringResource(R.string.nr_title),
                 subtitle = stringResource(R.string.nr_sub),
                 onBack = onBack,
@@ -151,7 +155,7 @@ fun NewReleasesScreen(
                                 top = 16.dp + headerInset,
                                 bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                             ),
-                            verticalArrangement = Arrangement.spacedBy(GroupGap),
+                            verticalArrangement = Arrangement.spacedBy(0.dp),
                         ) {
                             items(12) { index ->
                                 NewReleasesSkeletonRow(
@@ -168,14 +172,27 @@ fun NewReleasesScreen(
                         state.error != null && state.tracks.isEmpty() -> {
                             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(
-                                        Icons.Rounded.NewReleases,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(48.dp),
-                                    )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        modifier = Modifier.size(64.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.NewReleases,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(30.dp),
+                                            )
+                                        }
+                                    }
                                     Spacer(Modifier.height(16.dp))
-                                    Text(stringResource(R.string.nr_load_fail), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        stringResource(R.string.nr_load_fail),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                    )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         state.error.orEmpty(),
@@ -184,7 +201,7 @@ fun NewReleasesScreen(
                                         textAlign = TextAlign.Center,
                                     )
                                     Spacer(Modifier.height(18.dp))
-                                    TextButton(onClick = viewModel::loadInitial) {
+                                    FilledTonalButton(onClick = viewModel::loadInitial, shape = CircleShape) {
                                         Text(stringResource(R.string.ly_retry))
                                     }
                                 }
@@ -194,20 +211,40 @@ fun NewReleasesScreen(
                         state.tracks.isEmpty() -> {
                             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(
-                                        Icons.Rounded.NewReleases,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(44.dp),
-                                    )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        modifier = Modifier.size(64.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                Icons.Rounded.NewReleases,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(30.dp),
+                                            )
+                                        }
+                                    }
                                     Spacer(Modifier.height(16.dp))
-                                    Text(stringResource(R.string.nr_empty), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        stringResource(R.string.nr_empty),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                    )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         stringResource(R.string.nr_empty_hint),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
                                     )
+                                    Spacer(Modifier.height(18.dp))
+                                    FilledTonalButton(onClick = viewModel::refresh, shape = CircleShape) {
+                                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Refresh", style = MaterialTheme.typography.labelLarge)
+                                    }
                                 }
                             }
                         }
@@ -243,6 +280,10 @@ fun NewReleasesScreen(
                                             onClick = viewModel::shuffle,
                                             modifier = Modifier.weight(1f),
                                             shape = CircleShape,
+                                            colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                                contentColor = MaterialTheme.colorScheme.primary,
+                                            ),
                                         ) {
                                             Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(6.dp))
@@ -277,8 +318,9 @@ fun NewReleasesScreen(
                                         leading = {
                                             Box(
                                                 modifier = Modifier
-                                                    .size(52.dp)
-                                                    .clip(RoundedCornerShape(12.dp)),
+                                                    // Cadence: 48dp thumbnail, 8dp radius.
+                                                    .size(48.dp)
+                                                    .clip(CadenceRadii.Sm),
                                             ) {
                                                 ArtworkImage(
                                                     name = track.title,
@@ -305,7 +347,10 @@ fun NewReleasesScreen(
                                                 track.durationSeconds?.let { duration ->
                                                     Text(
                                                         text = "%d:%02d".format(duration / 60, duration % 60),
-                                                        style = MaterialTheme.typography.labelSmall,
+                                                        // Cadence metadata uses tabular mono figures.
+                                                        style = MaterialTheme.typography.labelSmall.copy(
+                                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                                        ),
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
@@ -399,8 +444,8 @@ private fun NewReleasesSkeletonRow(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        shape = groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = groupShape(position, outerRadius = 12.dp, innerRadius = 0.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -412,8 +457,8 @@ private fun NewReleasesSkeletonRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(48.dp)
+                    .clip(CadenceRadii.Sm)
                     .drawBehind { drawRect(brush()) },
             )
             Spacer(Modifier.width(12.dp))

@@ -145,7 +145,7 @@ internal fun AccentSettingsPage(
                         saturation = 0.58f + kotlin.random.Random.nextFloat() * 0.36f
                         lightness = 0.38f + kotlin.random.Random.nextFloat() * 0.28f
                     },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -197,7 +197,7 @@ internal fun AccentSettingsPage(
                 OutlinedButton(
                     onClick = { showSaveDialog = true },
                     modifier = Modifier.weight(1f).height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(OliveSpacing.Sm))
@@ -206,7 +206,7 @@ internal fun AccentSettingsPage(
                 Button(
                     onClick = { onApply(selectedColor) },
                     modifier = Modifier.weight(1f).height(52.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
                     Text("Apply color")
                 }
@@ -421,14 +421,14 @@ private fun SavedAccentPresetRow(
     onDelete: () -> Unit,
 ) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().clickable(onClick = onApply).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(parseAccentColor(preset.hex)))
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(parseAccentColor(preset.hex)))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(preset.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(preset.hex, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = FontFamily.Monospace)

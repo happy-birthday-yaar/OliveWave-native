@@ -407,7 +407,7 @@ internal fun ColorTile(
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "tileBorder",
     )
-    val tileShape = RoundedCornerShape(20.dp)
+    val tileShape = RoundedCornerShape(12.dp)
 
     Column(
         modifier = modifier.graphicsLayer {

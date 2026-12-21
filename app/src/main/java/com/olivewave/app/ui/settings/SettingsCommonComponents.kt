@@ -260,10 +260,10 @@ import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
+import com.olivewave.app.ui.theme.CadenceRadii
 import com.olivewave.app.ui.theme.ExpressivePillShape
 import com.olivewave.app.ui.theme.OliveMotion
 import com.olivewave.app.ui.theme.OliveOpacities
-import com.olivewave.app.ui.theme.OliveRadii
 import com.olivewave.app.ui.theme.OliveSpacing
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.LightMode
@@ -281,9 +281,9 @@ data class SettingDetailInfo(
 
 val LocalSettingDetailViewer = staticCompositionLocalOf<((SettingDetailInfo) -> Unit)?> { null }
 
-// -- Expressive shape scale used only within this screen --
-internal val CardOuterShape = OliveRadii.Card
-internal val IconBadgeShape = OliveRadii.Small
+// -- Cadence shape scale used only within this screen --
+internal val CardOuterShape = CadenceRadii.Default
+internal val IconBadgeShape = CadenceRadii.Default
 
 /** Where a row sits within a visually-connected group of settings rows —
  *  drives per-row corner radii so a multi-row group reads as one premium
@@ -291,9 +291,11 @@ internal val IconBadgeShape = OliveRadii.Small
  *  below and the GROUP_GAP spacing used between rows in a group's Column). */
 internal enum class GroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 
-internal val GROUP_OUTER_RADIUS = 16.dp
-internal val GROUP_INNER_RADIUS = 8.dp
-internal val GROUP_GAP = 2.dp
+// Cadence grouped lists: one 12dp surface per group, rows divided by
+// hairline dividers instead of a visible gap between separate cards.
+internal val GROUP_OUTER_RADIUS = 12.dp
+internal val GROUP_INNER_RADIUS = 0.dp
+internal val GROUP_GAP = 0.dp
 
 internal fun groupShape(position: GroupPosition): RoundedCornerShape = when (position) {
     GroupPosition.SINGLE -> RoundedCornerShape(GROUP_OUTER_RADIUS)
@@ -311,9 +313,8 @@ internal fun groupShape(position: GroupPosition): RoundedCornerShape = when (pos
 /** Wraps a fixed list of settings rows and assigns each one its
  *  GroupPosition automatically — SINGLE for a lone row, TOP/BOTTOM for the
  *  ends of a longer group, MIDDLE for everything between. Rows are stacked
- *  with a tiny GROUP_GAP rather than normal item spacing, so the group
- *  reads as one connected surface with rows peeking through a hairline gap
- *  rather than a list of separate cards. */
+ *  flush and separated by hairline dividers, so the group reads as one
+ *  Cadence surface rather than a list of separate cards. */
 @Composable
 internal fun SettingsGroup(rowCount: Int, content: @Composable (index: Int, position: GroupPosition) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
@@ -325,6 +326,13 @@ internal fun SettingsGroup(rowCount: Int, content: @Composable (index: Int, posi
                 else -> GroupPosition.MIDDLE
             }
             content(i, position)
+            if (i < rowCount - 1) {
+                // 1px hairline between rows inside a group, as in iOS grouped lists.
+                HorizontalDivider(
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
         }
     }
 }
@@ -346,13 +354,13 @@ internal fun rememberPressScale(interactionSource: MutableInteractionSource): an
 
 @Composable
 internal fun SectionLabel(text: String) {
-    // Uppercase eyebrow with open tracking: it reads as a quiet chapter mark
-    // above the grouped cards instead of competing with the row titles.
+    // Cadence section label: 12sp semibold, muted, sentence case, sitting
+    // quietly above the grouped surface instead of competing with row titles.
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.6.sp),
+        text = text,
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.1.sp),
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 6.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -460,7 +468,7 @@ internal fun SettingsToggleCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = OliveSpacing.Lg, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(
@@ -549,7 +557,7 @@ internal fun SettingsToggleCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = OliveSpacing.Lg, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(
@@ -637,7 +645,7 @@ internal fun SettingsActionCard(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = OliveSpacing.Lg, vertical = 14.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = OliveSpacing.Lg, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(

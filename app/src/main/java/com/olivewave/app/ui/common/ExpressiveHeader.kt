@@ -162,7 +162,7 @@ fun ExpressiveHeader(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 16.dp)
                     .padding(top = 2.dp, bottom = if (bottomContent != null) 4.dp else 0.dp),
             ) {
                 Row(

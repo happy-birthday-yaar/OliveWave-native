@@ -347,36 +347,31 @@ fun PlaylistScreen(
             // Material 3 Expressive connected toggle button group for playlist filters
             val filterEntries = PlaylistFilter.entries
             val filterColors = FilledTonalToggleButtonDefaults.filledTonalToggleButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
                     .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 0.dp),
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 filterEntries.forEachIndexed { index, filter ->
                     val isSelected = selectedFilter == filter
-                    val shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        filterEntries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    }
                     FilledTonalToggleButton(
                         checked = isSelected,
                         onCheckedChange = {
                             haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                             selectedFilter = filter
                         },
-                        shapes = shapes,
+                        shapes = ButtonDefaults.shapes(shape = CircleShape),
                         colors = filterColors,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        modifier = Modifier.height(38.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.height(36.dp),
                     ) {
                         Text(
                             text = stringResource(filter.labelRes),
@@ -703,21 +698,46 @@ fun PlaylistScreen(
     // ── Delete-scrobble authorization-required dialog ──
     if (state.createDialogVisible) {
         var title by remember(state.createDialogVisible) { mutableStateOf("") }
+        // Cadence "New Playlist": a quiet sheet with one prominent name field
+        // and Cancel / Create as text actions.
         AlertDialog(
             onDismissRequest = viewModel::dismissCreateDialog,
-            title = { Text(stringResource(R.string.pl_create_title)) },
+            shape = com.olivewave.app.ui.theme.CadenceRadii.Xxl,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    stringResource(R.string.pl_create_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            },
             text = {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(stringResource(R.string.pl_name_label)) },
+                    placeholder = { Text(stringResource(R.string.pl_name_label)) },
+                    textStyle = MaterialTheme.typography.headlineSmall,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                    ),
                     singleLine = true,
                 )
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.createCustomPlaylist(title) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.common_create)) }
+                TextButton(onClick = { viewModel.createCustomPlaylist(title) }, enabled = title.isNotBlank()) {
+                    Text(stringResource(R.string.common_create), color = MaterialTheme.colorScheme.primary)
+                }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissCreateDialog) { Text(stringResource(R.string.common_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissCreateDialog) {
+                    Text(stringResource(R.string.common_cancel), color = MaterialTheme.colorScheme.primary)
+                }
+            },
         )
     }
 

@@ -67,6 +67,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -95,6 +96,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +118,7 @@ import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ArtworkShape
+import com.olivewave.app.ui.theme.CadenceRadii
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -149,7 +152,8 @@ internal fun ActiveDownloadCard(
     )
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        // Cadence: 12dp container radius, tinted surface only for live status.
+        shape = CadenceRadii.Default,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -161,7 +165,7 @@ internal fun ActiveDownloadCard(
                 Box(
                     modifier = Modifier
                         .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(CadenceRadii.Default)
                         .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -220,8 +224,8 @@ internal fun DownloadedTrackCard(
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
-        shape = groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = groupShape(position, outerRadius = 12.dp, innerRadius = 0.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -245,7 +249,7 @@ internal fun DownloadedTrackCard(
                 Spacer(Modifier.width(6.dp))
             }
 
-            Box(Modifier.size(50.dp)) {
+            Box(Modifier.size(48.dp)) {
                 ArtworkImage(
                     name = track.title,
                     artist = track.artist,
@@ -275,7 +279,7 @@ internal fun DownloadedTrackCard(
                     )
                     Spacer(Modifier.width(6.dp))
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = if (track.isLossless) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Text(
@@ -289,7 +293,7 @@ internal fun DownloadedTrackCard(
                     if (track.hasLyrics) {
                         Spacer(Modifier.width(4.dp))
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(4.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                         ) {
                             Text(
@@ -341,7 +345,8 @@ internal fun DownloadedTrackCard(
                 val durationText = if (track.durationMs > 0) "${formatDuration(track.durationMs)} \u2022 " else ""
                 Text(
                     text = "$durationText$sizeText \u2022 ${formatDate(track.downloadedAtMillis)}",
-                    style = MaterialTheme.typography.labelSmall,
+                    // Cadence metadata: mono, tabular figures for sizes and durations.
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -354,7 +359,7 @@ internal fun DownloadedTrackCard(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(40.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -437,11 +442,14 @@ internal fun DownloadedTrackCard(
                 }
             }
         }
+        if (position == GroupPosition.TOP || position == GroupPosition.MIDDLE) {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
     }
 }
 
 @Composable
-internal fun EmptyDownloadsState() {
+internal fun EmptyDownloadsState(onOpenFolder: (() -> Unit)? = null) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -454,29 +462,44 @@ internal fun EmptyDownloadsState() {
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.size(88.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(64.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Rounded.Download,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(30.dp),
                     )
                 }
             }
             Text(
                 stringResource(com.olivewave.app.R.string.dl_empty_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
             Text(
                 stringResource(com.olivewave.app.R.string.dl_empty_hint),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
+            // Cadence empty states offer one direct next action.
+            if (onOpenFolder != null) {
+                FilledTonalButton(
+                    onClick = onOpenFolder,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                ) {
+                    Text(
+                        stringResource(com.olivewave.app.R.string.dl_open_manager),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
         }
     }
 }

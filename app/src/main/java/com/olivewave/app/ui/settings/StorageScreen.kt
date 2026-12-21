@@ -70,8 +70,8 @@ import java.text.DateFormat
 import java.util.Date
 
 private val cacheLimitOptions = listOf(128, 192, 256, 320, 512, 768, 1024, 1536, 2048, 3072, 4000)
-private val storageCardShape = RoundedCornerShape(28.dp)
-private val storageIconShape = RoundedCornerShape(14.dp)
+private val storageCardShape = RoundedCornerShape(16.dp)
+private val storageIconShape = RoundedCornerShape(12.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

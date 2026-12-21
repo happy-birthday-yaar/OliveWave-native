@@ -674,6 +674,9 @@ fun SettingsScreen(
         ExpressiveHeader(
             modifier = headerModifier,
             backdrop = headerBackdrop,
+            // Cadence headers are flat: pass an explicit background so the
+            // glass treatment is skipped and the large title sits on canvas.
+            containerColor = MaterialTheme.colorScheme.background,
             title = if (searchQuery.isNotBlank()) {
                 stringResource(R.string.settings_search_title)
             } else {
@@ -799,7 +802,7 @@ fun SettingsScreen(
                     top = 16.dp + listTopInset,
                     bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                 ),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
                 modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
             ) {
                 when (tab) {
@@ -2815,7 +2818,7 @@ fun SettingsScreen(
                                     )
                                 }
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = ExpressivePillShape,
                                     color = MaterialTheme.colorScheme.primary,
                                 ) {
                                     Text(
@@ -3557,7 +3560,8 @@ fun SettingsScreen(
                         ),
                 )
                 Card(
-                    shape = RoundedCornerShape(28.dp),
+                    // Cadence dialog cards use the 16dp large radius.
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ),

@@ -216,7 +216,7 @@ internal fun DownloadFolderDialog(
                     label = { Text(stringResource(com.olivewave.app.R.string.dl_folder_name)) },
                     prefix = { Text("Music/") },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (isChanged) {

@@ -128,6 +128,7 @@ fun ExternalPlaylistImportScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
+                containerColor = MaterialTheme.colorScheme.background,
                 title = "Import Playlist",
                 subtitle = if (selectedTab == 0) "Spotify Account Library" else "Spotify & Apple Music link",
                 onBack = onBack,
@@ -196,7 +197,7 @@ fun ExternalPlaylistImportScreen(
                     if (!spotifyConnected) {
                         item {
                             Card(
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                 modifier = Modifier.fillMaxWidth(),
@@ -454,7 +455,7 @@ fun ExternalPlaylistImportScreen(
                 if (selectedTab == 1) {
                     item {
                         Card(
-                            shape = RoundedCornerShape(22.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             modifier = Modifier.fillMaxWidth(),
@@ -674,7 +675,7 @@ private fun PreviewSummaryCard(
     state: ExternalImportUiState,
 ) {
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth(),

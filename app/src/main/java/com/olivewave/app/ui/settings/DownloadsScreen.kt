@@ -310,7 +310,7 @@ fun DownloadsScreen(
                                 containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                             ),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.height(48.dp),
                         ) {
@@ -499,7 +499,7 @@ fun DownloadsScreen(
             when (currentSubView) {
                 is DownloadSubView.Root -> {
                     if (tracks.isEmpty() && activeDownloads.isEmpty()) {
-                        EmptyDownloadsState()
+                        EmptyDownloadsState(onOpenFolder = { viewModel.openInFileManager() })
                     } else {
                         // Segmented tabs: Songs | Artists | Albums
                         DownloadTabBar(

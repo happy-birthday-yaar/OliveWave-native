@@ -364,6 +364,7 @@ fun HomeSectionsScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
+                containerColor = MaterialTheme.colorScheme.background,
                 title = stringResource(R.string.settings_home_sections),
                 subtitle = if (uiState.isLoaded) stringResource(
                     R.string.home_sections_visible,
@@ -434,7 +435,7 @@ fun HomeSectionsScreen(
                     val isDragging = draggingIndex == index
 
                     Card(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isItemPinned) {
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)

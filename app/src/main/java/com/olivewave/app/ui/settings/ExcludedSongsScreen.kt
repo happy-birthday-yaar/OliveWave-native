@@ -92,6 +92,7 @@ fun ExcludedSongsScreen(
         ExpressiveHeader(
             modifier = headerModifier,
             backdrop = headerBackdrop,
+            containerColor = MaterialTheme.colorScheme.background,
             title = "Excluded Songs",
             subtitle = "${exclusions.size} song${if (exclusions.size == 1) "" else "s"} hidden from recommendations",
             onBack = onBack,

@@ -118,7 +118,6 @@ import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
 import com.olivewave.app.ui.shell.FloatingNavDefaults
 import com.olivewave.app.ui.theme.ArtworkShape
-import com.olivewave.app.ui.theme.OliveRadii
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -237,7 +236,7 @@ internal fun DownloadFilterControls(
                     }
                 },
                 singleLine = true,
-                shape = OliveRadii.Card,
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -253,7 +252,7 @@ internal fun DownloadFilterControls(
             Box {
                 FilledTonalButton(
                     onClick = { sortMenuExpanded = true },
-                    shapes = ButtonDefaults.shapes(shape = OliveRadii.Card),
+                    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.height(52.dp),
                 ) {

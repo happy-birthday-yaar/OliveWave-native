@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +68,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -95,6 +97,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,8 +118,7 @@ import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
 import com.olivewave.app.ui.shell.FloatingNavDefaults
-import com.olivewave.app.ui.theme.ArtworkShape
-import com.olivewave.app.ui.theme.OliveRadii
+import com.olivewave.app.ui.theme.CadenceRadii
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -146,12 +148,13 @@ internal fun DownloadedSongsList(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 14.dp,
-            end = 14.dp,
+            start = 16.dp,
+            end = 16.dp,
             top = 6.dp,
             bottom = FloatingNavDefaults.contentBottomPadding(),
         ),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        // Rows form one continuous Cadence group, divided by hairlines.
+        verticalArrangement = Arrangement.spacedBy(0.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         // Active ongoing downloads
@@ -208,7 +211,7 @@ internal fun DownloadedSongsList(
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(com.olivewave.app.R.string.dl_shuffle_cd), style = MaterialTheme.typography.labelMedium)
                         }
-                        FilledTonalButton(
+                        Button(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 onPlayAll(false)
@@ -296,12 +299,12 @@ internal fun DownloadedArtistsList(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 14.dp,
-            end = 14.dp,
+            start = 16.dp,
+            end = 16.dp,
             top = 6.dp,
             bottom = FloatingNavDefaults.contentBottomPadding(),
         ),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         if (artists.isNotEmpty()) {
@@ -340,8 +343,8 @@ internal fun DownloadedArtistsList(
                 key = { _, item -> item.name },
             ) { index, artist ->
                 Card(
-                    shape = groupShape(groupPositionFor(index, artists.size)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    shape = groupShape(groupPositionFor(index, artists.size), outerRadius = 12.dp, innerRadius = 0.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectArtist(artist) },
@@ -349,10 +352,10 @@ internal fun DownloadedArtistsList(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(50.dp)) {
+                        Box(Modifier.size(48.dp)) {
                             ArtworkImage(
                                 name = artist.name,
                                 artist = artist.name,
@@ -378,7 +381,7 @@ internal fun DownloadedArtistsList(
                             val albumText = if (artist.albumCount > 0) "${artist.albumCount} album(s) \u2022 " else ""
                             Text(
                                 text = "$albumText${artist.tracks.size} song(s) \u2022 ${formatBytes(artist.totalSizeBytes)}",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -390,7 +393,7 @@ internal fun DownloadedArtistsList(
                             },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -401,6 +404,9 @@ internal fun DownloadedArtistsList(
                                 )
                             }
                         }
+                    }
+                    if (index < artists.lastIndex) {
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -447,12 +453,12 @@ internal fun DownloadedAlbumsList(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 14.dp,
-            end = 14.dp,
+            start = 16.dp,
+            end = 16.dp,
             top = 6.dp,
             bottom = FloatingNavDefaults.contentBottomPadding(),
         ),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         if (albums.isNotEmpty()) {
@@ -500,10 +506,10 @@ internal fun DownloadedAlbumsList(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(54.dp)) {
+                        Box(Modifier.size(48.dp)) {
                             ArtworkImage(
                                 name = album.title,
                                 artist = album.artist,
@@ -511,7 +517,7 @@ internal fun DownloadedAlbumsList(
                                 fallbackIcon = Icons.Rounded.Album,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(12.dp)),
+                                    .clip(CadenceRadii.Sm),
                             )
                         }
 
@@ -528,7 +534,7 @@ internal fun DownloadedAlbumsList(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = "${album.artist} \u2022 ${album.tracks.size} track(s) \u2022 ${formatBytes(album.totalSizeBytes)}",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -542,7 +548,7 @@ internal fun DownloadedAlbumsList(
                             },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -553,6 +559,9 @@ internal fun DownloadedAlbumsList(
                                 )
                             }
                         }
+                    }
+                    if (index < albums.lastIndex) {
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -608,8 +617,8 @@ internal fun ArtistDetailView(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 14.dp,
-            end = 14.dp,
+            start = 16.dp,
+            end = 16.dp,
             top = 8.dp,
             bottom = FloatingNavDefaults.contentBottomPadding(),
         ),
@@ -619,7 +628,7 @@ internal fun ArtistDetailView(
         // Artist Hero Card
         item {
             Card(
-                shape = OliveRadii.Group,
+                shape = CadenceRadii.Lg,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -655,7 +664,7 @@ internal fun ArtistDetailView(
 
                     Text(
                         text = "${tracks.size} downloaded song(s) \u2022 ${albums.size} album(s) \u2022 ${formatBytes(totalSize)}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
@@ -676,7 +685,7 @@ internal fun ArtistDetailView(
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(com.olivewave.app.R.string.feed_shuffle))
                         }
-                        FilledTonalButton(
+                        Button(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 onPlayAll(false)
@@ -712,8 +721,8 @@ internal fun ArtistDetailView(
                 ) {
                     itemsIndexed(albums, key = { index, album -> "${album.artist}_${album.title}_$index" }) { _, album ->
                         Card(
-                            shape = OliveRadii.Card,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            shape = CadenceRadii.Default,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                             modifier = Modifier
                                 .width(130.dp)
                                 .clickable { onSelectAlbum(album.title) },
@@ -722,7 +731,7 @@ internal fun ArtistDetailView(
                                 Box(
                                     modifier = Modifier
                                         .size(114.dp)
-                                        .clip(RoundedCornerShape(12.dp)),
+                                        .clip(CadenceRadii.Default),
                                 ) {
                                     ArtworkImage(
                                         name = album.title,
@@ -813,8 +822,8 @@ internal fun AlbumDetailView(
 
     LazyColumn(
         contentPadding = PaddingValues(
-            start = 14.dp,
-            end = 14.dp,
+            start = 16.dp,
+            end = 16.dp,
             top = 8.dp,
             bottom = FloatingNavDefaults.contentBottomPadding(),
         ),
@@ -824,7 +833,7 @@ internal fun AlbumDetailView(
         // Album Hero Card
         item {
             Card(
-                shape = OliveRadii.Group,
+                shape = CadenceRadii.Lg,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -842,8 +851,8 @@ internal fun AlbumDetailView(
                             fallbackIcon = Icons.Rounded.Album,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(18.dp))
-                                .shadow(10.dp, RoundedCornerShape(18.dp)),
+                                .clip(CadenceRadii.Default)
+                                .shadow(10.dp, CadenceRadii.Default),
                         )
                     }
 
@@ -870,7 +879,7 @@ internal fun AlbumDetailView(
 
                     Text(
                         text = "${tracks.size} tracks \u2022 ${formatDuration(totalDuration)} \u2022 ${formatBytes(totalSize)}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
@@ -891,7 +900,7 @@ internal fun AlbumDetailView(
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(com.olivewave.app.R.string.feed_shuffle))
                         }
-                        FilledTonalButton(
+                        Button(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                 onPlayAll(false)

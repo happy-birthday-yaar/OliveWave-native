@@ -180,7 +180,8 @@ internal fun PlaylistCard(
         targetValue = when {
             isSelected -> MaterialTheme.colorScheme.primaryContainer
             isThisPlaylistPlaying -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            // Cadence library rows sit on the canvas, not inside cards.
+            else -> androidx.compose.ui.graphics.Color.Transparent
         },
         animationSpec = tween(350),
         label = "cardBg",
@@ -212,11 +213,11 @@ internal fun PlaylistCard(
                         onLongClick()
                     },
                 )
-                .padding(14.dp),
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(60.dp)) {
-                PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 14.dp)
+            Box(Modifier.size(56.dp)) {
+                PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
                 if (isThisPlaylistPlaying) {
                     com.olivewave.app.ui.player.PlayingWaveBars(
                         Modifier.align(Alignment.BottomEnd).padding(4.dp).size(24.dp, 18.dp),
@@ -237,12 +238,12 @@ internal fun PlaylistCard(
                     }
                 }
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         playlist.title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -277,8 +278,8 @@ internal fun PlaylistCard(
                 Surface(
                     onClick = onPlay,
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     interactionSource = playInteractionSource,
                     modifier = Modifier
                         .size(38.dp)

@@ -537,8 +537,7 @@ internal fun PlayerModeButton(
         label = "modeContainer",
     )
     val content by animateColorAsState(
-        if (active && translucent) MaterialTheme.colorScheme.primary
-        else if (active) MaterialTheme.colorScheme.onPrimaryContainer else foreground, label = "modeContent",
+        if (active) MaterialTheme.colorScheme.primary else foreground, label = "modeContent",
     )
     val glassModifier = if (useGlass) {
         Modifier.liquidGlassChrome(shape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = interaction)
@@ -584,9 +583,9 @@ internal fun PlayerUtilityControls(
     val translucent = isTranslucent || glass
     val solidContainer = LocalPlayerButtonContainer.current
     val solidContent = LocalPlayerButtonContent.current
-    val pillForeground = if (translucent) LocalPlayerForeground.current else (solidContent ?: colors.onSecondaryContainer)
-    val railColor = if (translucent) Color.Transparent else colors.surfaceContainerLow
-    val segmentColor = if (translucent) pillForeground.copy(alpha = 0.14f) else (solidContainer ?: colors.secondaryContainer)
+    val pillForeground = if (translucent) LocalPlayerForeground.current else (solidContent ?: colors.onSurfaceVariant)
+    val railColor = if (translucent) Color.Transparent else colors.surface
+    val segmentColor = if (translucent) pillForeground.copy(alpha = 0.14f) else (solidContainer ?: colors.surfaceVariant)
     val iconSize = 20.dp
     val pillHeight = 56.dp
 

@@ -280,7 +280,7 @@ internal fun PlayerLikeAnimation(
                 sim.frameTick
                 drawHeartbreakSimulation(
                     sim = sim,
-                    heartColor = PlayerLikedColor,
+                    heartColor = accent,
                     heartBasePath = heartBasePath,
                     leftHalfPath = leftHalfPath,
                     rightHalfPath = rightHalfPath,

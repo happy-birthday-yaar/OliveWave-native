@@ -340,7 +340,6 @@ import com.olivewave.app.ui.theme.LocalLiquidGlassMediaBackdrop
 import com.olivewave.app.ui.theme.LocalLiquidGlassClearControls
 import com.olivewave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
 import com.olivewave.app.ui.theme.LiquidGlassPreset
-import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import android.graphics.Bitmap
@@ -1421,7 +1420,7 @@ internal fun FullPlayer(
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (isThemeLight) Color(0xFF222226) else Color.White.copy(alpha = 0.95f),
                                         fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.9.sp,
+                                        letterSpacing = 0.2.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -1984,11 +1983,11 @@ internal fun FullPlayer(
                                             )
 
                                             Surface(
-                                                shape = SquircleShape(20.dp),
+                                                shape = RoundedCornerShape(16.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f * sleeveAlpha),
                                                 tonalElevation = 0.dp,
-                                                // A fixed soft lift: Apple's artwork never pops on pause.
-                                                shadowElevation = 28.dp * sleeveAlpha,
+                                                // Cadence artwork sits flat on the canvas: no drop shadow.
+                                                shadowElevation = 0.dp,
                                                 modifier = Modifier
                                                     .size(artworkSize)
                                                     .graphicsLayer {
@@ -1999,9 +1998,9 @@ internal fun FullPlayer(
                                             ) {
                                                 PlayerArtwork(
                                                     track = track,
-                                                    // The squircle clip is repeated inside: the canvas is a
+                                                    // The 16 dp clip is repeated inside: the canvas is a
                                                     // TextureView and must be clipped at its own layer too.
-                                                    modifier = Modifier.fillMaxSize().clip(SquircleShape(20.dp)),
+                                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
                                                     corner = 0.dp,
                                                     canvas = if (showSleeveCanvas) canvas else null,
                                                     isPlaying = state.isPlaying,
@@ -2182,10 +2181,8 @@ internal fun FullPlayer(
                                             ) { title ->
                                                 Text(
                                                     title,
-                                                    style = MaterialTheme.typography.titleLarge.copy(
-                                                        letterSpacing = (-0.4).sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                    ),
+                                                    // Cadence heading-lg-mobile: 22 sp bold, -0.3 sp tracking.
+                                                    style = MaterialTheme.typography.headlineMedium,
                                                     color = playerForeground,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
@@ -2207,10 +2204,8 @@ internal fun FullPlayer(
                                                 splitArtists.forEachIndexed { index, artName ->
                                                     Text(
                                                         text = artName,
-                                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                                            fontWeight = FontWeight.Medium,
-                                                            letterSpacing = (-0.1).sp,
-                                                        ),
+                                                        // Cadence body-lg: 16 sp regular for the artist line.
+                                                        style = MaterialTheme.typography.bodyLarge,
                                                         color = playerForeground.copy(alpha = 0.72f),
                                                         maxLines = 1,
                                                         modifier = Modifier
@@ -2277,15 +2272,18 @@ internal fun FullPlayer(
                                                     animationSpec = ExpressiveMotion.spatialSpring(),
                                                     label = "lyricsScale",
                                                 )
-                                                val lyricsContainer = LocalPlayerButtonContainer.current
-                                                val lyricsContent = LocalPlayerButtonContent.current
                                                 LiquidGlassSurface(
                                                     glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls, interactionSource = lyricsInteraction),
                                                     onClick = hapticClick { onPlayerLyricsChange(true) },
                                                     interactionSource = lyricsInteraction,
                                                     shape = CircleShape,
-                                                    color = liquidGlassContainerColor(lyricsContainer ?: playerForeground.copy(alpha = 0.14f)),
-                                                    contentColor = (lyricsContent ?: playerForeground).copy(alpha = 0.90f),
+                                                    // Cadence: a circular surface container with a quiet icon.
+                                                    color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
+                                                    contentColor = if (LocalLiquidGlass.current) {
+                                                        playerForeground.copy(alpha = 0.90f)
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
                                                     tonalElevation = 0.dp,
                                                     shadowElevation = 0.dp,
                                                     modifier = Modifier

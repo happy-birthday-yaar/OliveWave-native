@@ -17,17 +17,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -40,8 +40,6 @@ import com.olivewave.app.ui.theme.LocalLiquidGlass
 import com.olivewave.app.ui.theme.liquidGlassChrome
 import com.olivewave.app.ui.theme.liquidGlassContainerColor
 
-internal val PlayerLikedColor = Color(0xFFE91E63) // Vibrant pink-red
-
 @Composable
 internal fun PlayerLikeButton(
     liked: Boolean,
@@ -49,9 +47,6 @@ internal fun PlayerLikeButton(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val playerForeground = LocalPlayerForeground.current
-    val solidContainer = LocalPlayerButtonContainer.current
-    val solidContent = LocalPlayerButtonContent.current
     val likeMotion = LocalPlayerLikeMotion.current
     val ambientActive = LocalAmbientAnimationsActive.current
     val reduceMotion = rememberPlayerReduceMotion()
@@ -87,11 +82,11 @@ internal fun PlayerLikeButton(
         label = "heartFill",
     )
 
-    // Apple's heart stays on its quiet disc; only the glyph turns red.
-    val background = solidContainer ?: playerForeground.copy(alpha = 0.14f)
+    // Cadence: a quiet surface disc; only the glyph carries the accent when liked.
+    val background = MaterialTheme.colorScheme.surface
 
     val foreground by animateColorAsState(
-        targetValue = if (liked) PlayerLikedColor else (solidContent ?: playerForeground.copy(alpha = 0.85f)),
+        targetValue = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
         label = "heartForeground",
     )
@@ -161,7 +156,7 @@ internal fun PlayerLikeButton(
                 Icon(
                     imageVector = Icons.Rounded.Favorite,
                     contentDescription = null,
-                    tint = PlayerLikedColor,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .size(iconSize)
                         .graphicsLayer {

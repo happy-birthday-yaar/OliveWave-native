@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.olivewave.app.ui.theme.CadenceRadii
 import androidx.compose.material.icons.rounded.Share
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
@@ -364,14 +365,15 @@ internal fun ModernLyricsControls(
                         .clip(CircleShape)
                         .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = playerInteraction)
                         .background(
-                            liquidGlassContainerColor(playerForeground.copy(alpha = 0.14f)),
+                            liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
                         ),
                 ) {
                     Icon(
                         if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
                         contentDescription = if (isFullscreen) textContext.getString(R.string.player_exit_fullscreen_lyrics) else textContext.getString(R.string.player_fullscreen_lyrics),
                         modifier = Modifier.size(24.dp),
-                        tint = playerForeground.copy(alpha = 0.90f),
+                        tint = if (LocalLiquidGlass.current) playerForeground.copy(alpha = 0.90f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
@@ -399,14 +401,15 @@ internal fun ModernLyricsControls(
                     .clip(CircleShape)
                     .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = moreInteraction)
                     .background(
-                        liquidGlassContainerColor(playerForeground.copy(alpha = 0.14f)),
+                        liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
                     ),
             ) {
                 Icon(
                     Icons.Rounded.MoreVert,
                     contentDescription = textContext.getString(R.string.player_lyrics_options),
                     modifier = Modifier.size(24.dp),
-                    tint = playerForeground.copy(alpha = 0.90f),
+                    tint = if (LocalLiquidGlass.current) playerForeground.copy(alpha = 0.90f)
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -518,7 +521,7 @@ internal fun ModernLyricsControls(
                 formattedElapsed,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.3.sp,
+                    letterSpacing = 0.sp,
                     fontFeatureSettings = "tnum",
                 ),
                 color = playerForeground.copy(alpha = 0.85f),
@@ -635,7 +638,7 @@ internal fun ModernLyricsControls(
                 formattedRemaining,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.3.sp,
+                    letterSpacing = 0.sp,
                     fontFeatureSettings = "tnum",
                 ),
                 color = playerForeground.copy(alpha = 0.85f),
@@ -680,9 +683,9 @@ internal fun LyricsOptionsMenuDialog(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = CadenceRadii.Xxl,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 6.dp,
+            tonalElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth(0.88f)
                 .padding(vertical = 16.dp),
@@ -943,8 +946,8 @@ private fun LyricsOptionsPill(
     Surface(
         onClick = onClick,
         shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         modifier = modifier.height(38.dp),
     ) {
         Row(

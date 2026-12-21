@@ -259,7 +259,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -319,7 +318,6 @@ import com.olivewave.app.ui.theme.isLiquidGlassBackdropSupported
 import com.olivewave.app.ui.theme.LocalLiquidGlassBackdrop
 import com.olivewave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
 import com.olivewave.app.ui.theme.LiquidGlassPreset
-import com.olivewave.app.ui.theme.SquircleShape
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import android.graphics.Bitmap
@@ -379,7 +377,6 @@ internal fun FullPlayerLandscape(
 
     val playerForeground = LocalPlayerForeground.current
     val solidContainer = LocalPlayerButtonContainer.current
-    val solidContent = LocalPlayerButtonContent.current
     val overlayControls = LocalLiquidGlass.current || solidContainer == null
     val windowActive = rememberPlayerWindowActive()
 
@@ -450,10 +447,8 @@ internal fun FullPlayerLandscape(
                 Column(Modifier.weight(1f)) {
                     Text(
                         track.title,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            letterSpacing = (-0.4).sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
+                        // Cadence heading-lg-mobile: 22 sp bold, -0.3 sp tracking.
+                        style = MaterialTheme.typography.headlineMedium,
                         color = playerForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -474,10 +469,8 @@ internal fun FullPlayerLandscape(
                         splitArtists.forEachIndexed { index, artName ->
                             Text(
                                 text = artName,
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = FontWeight.Medium,
-                                    letterSpacing = (-0.1).sp,
-                                ),
+                                // Cadence body-lg: 16 sp regular for the artist line.
+                                style = MaterialTheme.typography.bodyLarge,
                                 color = playerForeground.copy(alpha = 0.72f),
                                 maxLines = 1,
                                 modifier = Modifier
@@ -522,8 +515,13 @@ internal fun FullPlayerLandscape(
                         onClick = hapticClick { onTabChange(FullPlayerTab.LYRICS) },
                         interactionSource = lyricsInteraction,
                         shape = CircleShape,
-                        color = liquidGlassContainerColor(solidContainer ?: playerForeground.copy(alpha = 0.14f)),
-                        contentColor = (solidContent ?: playerForeground).copy(alpha = 0.90f),
+                        // Cadence: circular surface container with a quiet icon.
+                        color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
+                        contentColor = if (LocalLiquidGlass.current) {
+                            playerForeground.copy(alpha = 0.90f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp,
                         modifier = Modifier
@@ -780,10 +778,10 @@ internal fun LandscapeArtworkPane(
                 BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     val sleeveSize = (minOf(maxWidth, maxHeight) * 0.84f).coerceAtMost(560.dp)
                     Surface(
-                        shape = SquircleShape(22.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
-                        tonalElevation = 6.dp,
-                        shadowElevation = if (state.isPlaying) 32.dp else 16.dp,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 0.dp,
                         modifier = Modifier
                             .size(sleeveSize)
                             .graphicsLayer {

@@ -113,6 +113,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
 import com.olivewave.app.ui.common.isTabletOrWideScreen
 import com.olivewave.app.ui.theme.LocalMd3NavBar
+import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.theme.CadenceSpacing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -253,7 +255,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -294,9 +295,6 @@ import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
 import com.olivewave.app.ui.common.TrackMenuTarget
-import com.olivewave.app.ui.common.GroupGap
-import com.olivewave.app.ui.common.groupPositionFor
-import com.olivewave.app.ui.common.groupShape
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 import android.graphics.Bitmap
@@ -448,15 +446,15 @@ internal fun QueuePanel(
             Column(Modifier.weight(1f)) {
                 Text(
                     "Up next",
-                    style = MaterialTheme.typography.headlineSmall.copy(letterSpacing = (-0.4).sp),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    // Cadence heading-md: 20 sp semibold.
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (state.queue.isNotEmpty()) {
                     Text(
                         QueueStatsFormatter.formatQueueStats(state.queue),
-                        style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.1.sp),
-                        color = Color.White.copy(alpha = 0.62f),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (state.isEndlessQueue) {
@@ -467,21 +465,21 @@ internal fun QueuePanel(
                         Icon(
                             imageVector = Icons.Rounded.AllInclusive,
                             contentDescription = "Unlimited queue",
-                            tint = Color.White.copy(alpha = 0.55f),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             modifier = Modifier.size(13.dp),
                         )
                         Text(
                             "Unlimited",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.55f),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         )
                     }
                 }
             }
             Surface(
                 shape = CircleShape,
-                color = Color.White.copy(alpha = 0.10f),
-                contentColor = Color.White.copy(alpha = 0.90f),
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 Row(Modifier.padding(horizontal = 2.dp)) {
                     IconButton(
@@ -502,7 +500,7 @@ internal fun QueuePanel(
                             isQueueLockedState = it
                         },
                         colors = IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = Color.White.copy(alpha = 0.90f),
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             checkedContentColor = MaterialTheme.colorScheme.primary,
                         ),
                         modifier = Modifier.size(48.dp),
@@ -523,7 +521,6 @@ internal fun QueuePanel(
                 .fillMaxSize()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
             contentPadding = PaddingValues(bottom = bottomPadding),
-            verticalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
             itemsIndexed(
                 state.queue,
@@ -553,8 +550,9 @@ internal fun QueuePanel(
                         rowOffsetY.animateTo(0f, ExpressiveMotion.effectsDefault())
                     }
                 }
-                val position = groupPositionFor(index, state.queue.size)
-                val itemShape = groupShape(position)
+                // Divided rows on the canvas; the playing row alone gets a
+                // 12 dp rounded highlight instead of a card fill.
+                val itemShape = if (isCurrent) CadenceRadii.Default else RoundedCornerShape(0.dp)
 
                 val dismissState = androidx.compose.material3.rememberSwipeToDismissBoxState(
                     confirmValueChange = { dismissValue ->
@@ -639,12 +637,14 @@ internal fun QueuePanel(
                             Surface(
                                 onClick = { player.seekToQueueItem(currentQueueKeys.indexOf(stableKey).takeIf { it >= 0 } ?: currentIndex) },
                                 shape = itemShape,
-                                color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                                else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.24f),
+                                // Cadence rows sit on the canvas: only the playing
+                                // track is lifted, by a quiet tonal highlight.
+                                color = if (isCurrent) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
                                 contentColor = if (isCurrent) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
+                                Column {
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
@@ -674,7 +674,7 @@ internal fun QueuePanel(
                                             item.title,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = (-0.1).sp),
+                                            style = MaterialTheme.typography.titleSmall,
                                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
                                         )
                                         Spacer(Modifier.height(2.dp))
@@ -685,6 +685,14 @@ internal fun QueuePanel(
                                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.80f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    item.durationMs?.takeIf { it > 0L }?.let { duration ->
+                                        Text(
+                                            formatTime(duration),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                            modifier = Modifier.padding(start = 4.dp),
                                         )
                                     }
                                     IconButton(
@@ -706,7 +714,7 @@ internal fun QueuePanel(
                                             modifier = Modifier
                                                 .padding(start = 2.dp)
                                                 .size(48.dp)
-                                                .clip(RoundedCornerShape(14.dp))
+                                                .clip(CadenceRadii.Default)
                                                 .background(
                                                     if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                                                     else Color.Transparent,
@@ -767,6 +775,14 @@ internal fun QueuePanel(
                                         )
                                     }
                                 }
+                                if (index < state.queue.lastIndex) {
+                                    HorizontalDivider(
+                                        thickness = 0.5.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                        modifier = Modifier.padding(start = CadenceSpacing.Base),
+                                    )
+                                }
+                                }
                             }
                         }
                     )
@@ -788,11 +804,11 @@ internal fun QueuePanel(
         val shown = notice
         if (shown != null) {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = CadenceRadii.Lg,
                 color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.95f),
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                tonalElevation = 6.dp,
-                shadowElevation = 8.dp,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
             ) {
                 Row(
                     modifier = Modifier

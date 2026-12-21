@@ -207,17 +207,28 @@ internal fun ModernPlainLyricsView(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    Icons.Rounded.SyncDisabled,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = playerForeground.copy(alpha = 0.90f),
-                )
-                Text(
-                    stringResource(R.string.ly_not_synced),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = playerForeground.copy(alpha = 0.70f),
-                )
+                // Cadence chip: pill on surface, 12 sp label, muted glyph.
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            Icons.Rounded.SyncDisabled,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            stringResource(R.string.ly_not_synced),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
             }
 
             Text(

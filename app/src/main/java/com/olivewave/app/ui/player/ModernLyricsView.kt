@@ -450,7 +450,8 @@ fun ModernLyricsPanel(
                             val chosenLeadFont = themeSpec.fontFamily ?: if (useAppFont) com.olivewave.app.ui.theme.lyricsLeadFontFamily(boldFont) else androidx.compose.ui.text.font.FontFamily.Default
                             val chosenBackingFont = themeSpec.fontFamily ?: if (useAppFont) com.olivewave.app.ui.theme.lyricsBackingFontFamily(boldFont) else androidx.compose.ui.text.font.FontFamily.Default
                             val karaokeNormalStyle = remember(currentTextStyle, isAppleMusic, isWordSynced, effectiveFontScale, useAppFont, boldFont, lyricsStyle) {
-                                val baseSize = (if (isAppleMusic) 30f else if (isWordSynced) 34f else 32f) * effectiveFontScale * themeSpec.fontSizeMultiplier
+                                // Cadence lead lyric scale: 28-30 sp bold.
+                                val baseSize = (if (isAppleMusic) 28f else 30f) * effectiveFontScale * themeSpec.fontSizeMultiplier
                                 currentTextStyle.copy(
                                     fontFamily = chosenLeadFont,
                                     fontSize = baseSize.sp,
@@ -462,7 +463,7 @@ fun ModernLyricsPanel(
                             }
                             val karaokeAccompanimentStyle = remember(currentTextStyle, isAppleMusic, isWordSynced, effectiveFontScale, useAppFont, boldFont, lyricsStyle) {
                                 // Backing vocals: 0.65x of the lead row.
-                                val baseSize = (if (isAppleMusic) 30f else if (isWordSynced) 34f else 32f) * 0.65f * effectiveFontScale * themeSpec.fontSizeMultiplier
+                                val baseSize = (if (isAppleMusic) 28f else 30f) * 0.65f * effectiveFontScale * themeSpec.fontSizeMultiplier
                                 currentTextStyle.copy(
                                     fontFamily = chosenBackingFont,
                                     fontSize = baseSize.sp,
@@ -506,16 +507,17 @@ fun ModernLyricsPanel(
                                     ) {
                                         Surface(
                                             shape = CircleShape,
-                                            color = liquidGlassContainerColor(playerForeground.copy(alpha = 0.16f)),
-                                            contentColor = playerForeground.copy(alpha = 0.92f),
+                                            // Cadence chip: a pill on the surface tier, 12 sp label.
+                                            color = liquidGlassContainerColor(MaterialTheme.colorScheme.surface),
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         ) {
                                             Text(
                                                 text = syncLabel,
                                                 style = MaterialTheme.typography.labelSmall.copy(
-                                                    letterSpacing = 0.6.sp,
+                                                    letterSpacing = 0.1.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                 ),
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                                             )
                                         }
                                     }

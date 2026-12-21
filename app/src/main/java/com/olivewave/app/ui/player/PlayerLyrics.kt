@@ -223,8 +223,6 @@ internal fun PlayerInlineLyrics(
             is LyricsUiState.Success -> when {
                 target.isInstrumental -> ModernEmptyLyricsView(isInstrumental = true, onRetry = onRetry)
                 target.isSynced && target.lines.isNotEmpty() -> {
-                    val isWordSynced = target.isWordSynced ||
-                        remember(target.lines) { target.lines.any { it.hasSyllables } }
                     val isOverallRtl = remember(target.lines) {
                         val meaningful = target.lines.filter { it.text.isNotBlank() && it.text != "♪" }
                         meaningful.isNotEmpty() && meaningful.count { it.isRtl } > meaningful.size / 2
@@ -239,7 +237,8 @@ internal fun PlayerInlineLyrics(
                     val themeSpec = remember(lyricsStyle) { lyricsStyle.toThemeSpec() }
                     val chosenLeadFont = themeSpec.fontFamily ?: if (useAppFont) lyricsLeadFontFamily(boldFont) else FontFamily.Default
                     val chosenBackingFont = themeSpec.fontFamily ?: if (useAppFont) lyricsBackingFontFamily(boldFont) else FontFamily.Default
-                    val baseSize = (if (isAppleMusic) 30f else if (isWordSynced) 34f else 32f) * fontScale * themeSpec.fontSizeMultiplier
+                    // Cadence lead lyric scale: 28-30 sp bold.
+                    val baseSize = (if (isAppleMusic) 28f else 30f) * fontScale * themeSpec.fontSizeMultiplier
                     val normalStyle = remember(currentTextStyle, baseSize, useAppFont, boldFont, lyricsStyle) {
                         currentTextStyle.copy(
                             fontFamily = chosenLeadFont,
@@ -437,8 +436,17 @@ private fun LyricsGlassButton(icon: ImageVector, contentDescription: String, onC
             }
             .clip(CircleShape)
             .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls, interactionSource = interaction)
-            .background(liquidGlassContainerColor(playerForeground.copy(alpha = 0.14f))),
+            .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surface)),
     ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(24.dp), tint = playerForeground.copy(alpha = 0.90f))
+        Icon(
+            icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+            tint = if (LocalLiquidGlass.current) {
+                playerForeground.copy(alpha = 0.90f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
     }
 }

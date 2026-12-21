@@ -864,7 +864,7 @@ internal fun SeekBar(
                 text = formattedElapsed,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.3.sp,
+                    letterSpacing = 0.sp,
                     fontFeatureSettings = "tnum",
                 ),
                 color = textColor,
@@ -873,7 +873,7 @@ internal fun SeekBar(
                 text = formattedRemaining,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.3.sp,
+                    letterSpacing = 0.sp,
                     fontFeatureSettings = "tnum",
                 ),
                 color = textColor,

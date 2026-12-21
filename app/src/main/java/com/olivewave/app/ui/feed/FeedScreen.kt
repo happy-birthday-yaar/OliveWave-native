@@ -1142,25 +1142,59 @@ fun FeedScreen(
                                                 onAddToQueueClick = { viewModel.enqueueRecentTracks(state.feedData.jumpBackIn) },
                                                 onLongClick = { sectionMenuTarget = "jump_back_in" to "Jump Back In" },
                                             )
-                                            FeedMediaRow(
-                                                content = {
-                                                    itemsIndexed(state.feedData.jumpBackIn) { index, track ->
-                                                        RecentTrackCard(
-                                                            track = track,
-                                                            onClick = { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) },
-                                                            onLongClick = {
-                                                                miniTrayTrack = TrackMiniTrayData(
-                                                                    title = track.name,
-                                                                    artist = track.artist.displayName,
-                                                                    artworkUrl = track.artworkUrl,
-                                                                    sourceLabel = "Home",
-                                                                    onPlay = { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) },
-                                                                )
-                                                            },
-                                                        )
+                                            // Cadence: recently played is a
+                                            // two-column compact card grid.
+                                            Column(
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                state.feedData.jumpBackIn.take(6).withIndex().chunked(2).forEach { rowTracks ->
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                        rowTracks.forEach { (index, track) ->
+                                                            Row(
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .clip(RoundedCornerShape(12.dp))
+                                                                    .background(MaterialTheme.colorScheme.surface)
+                                                                    .clickable { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) }
+                                                                    .padding(4.dp),
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                            ) {
+                                                                Box(
+                                                                    Modifier
+                                                                        .size(48.dp)
+                                                                        .clip(RoundedCornerShape(8.dp)),
+                                                                ) {
+                                                                    ArtworkImage(
+                                                                        name = track.name,
+                                                                        artist = track.artist.displayName,
+                                                                        embeddedUrl = track.artworkUrl,
+                                                                        fallbackIcon = Icons.Rounded.History,
+                                                                        modifier = Modifier.fillMaxSize(),
+                                                                    )
+                                                                }
+                                                                Column(Modifier.weight(1f).padding(start = 8.dp, end = 4.dp)) {
+                                                                    Text(
+                                                                        track.name,
+                                                                        style = MaterialTheme.typography.labelMedium,
+                                                                        fontWeight = FontWeight.SemiBold,
+                                                                        maxLines = 1,
+                                                                        overflow = TextOverflow.Ellipsis,
+                                                                    )
+                                                                    Text(
+                                                                        track.artist.displayName,
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                        maxLines = 1,
+                                                                        overflow = TextOverflow.Ellipsis,
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                        repeat(2 - rowTracks.size) { Spacer(Modifier.weight(1f)) }
                                                     }
-                                                },
-                                            )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1203,28 +1237,30 @@ fun FeedScreen(
                                                 subtitle = stringResource(R.string.feed_artists_sub),
                                                 onLongClick = { sectionMenuTarget = "top_artists" to "Artists for you" },
                                             )
-                                            val rowState = rememberLazyListState()
-                                            LazyRow(
-                                                state = rowState,
-                                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                                flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
-                                                    rowState,
-                                                    snapPosition = androidx.compose.foundation.gestures.snapping.SnapPosition.Start,
-                                                ),
-                                                modifier = Modifier.padding(top = 12.dp),
+                                            // Cadence: favorite artists are a
+                                            // three-column portrait grid, not a row.
+                                            Column(
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(20.dp),
                                             ) {
-                                                itemsIndexed(individualTopArtists) { index, artist ->
-                                                    ArtistAvatarCard(
-                                                        artist = artist,
-                                                        isTop = index < 3,
-                                                        onClick = {
-                                                            artistAlbumNavigator.openArtist(
-                                                                name = ArtistHelper.primaryArtist(artist.name),
-                                                                browseId = artist.browseId ?: "",
+                                                individualTopArtists.take(6).chunked(3).forEach { rowArtists ->
+                                                    Row(
+                                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                    ) {
+                                                        rowArtists.forEach { artist ->
+                                                            ArtistAvatarGridItem(
+                                                                artist = artist,
+                                                                modifier = Modifier.weight(1f),
+                                                                onClick = {
+                                                                    artistAlbumNavigator.openArtist(
+                                                                        name = ArtistHelper.primaryArtist(artist.name),
+                                                                        browseId = artist.browseId ?: "",
+                                                                    )
+                                                                },
                                                             )
-                                                        },
-                                                    )
+                                                        }
+                                                        repeat(3 - rowArtists.size) { Spacer(Modifier.weight(1f)) }
+                                                    }
                                                 }
                                             }
                                         }
@@ -1452,8 +1488,8 @@ fun FeedScreen(
                     .onSizeChanged { if (it.height != topBarHeightPx) topBarHeightPx = it.height },
             ) {
             ExpressiveHeader(
-                title = stringResource(R.string.app_name),
-                titleContent = { OliveWaveBrand() },
+                // Cadence: the home tab leads with its iOS large title.
+                title = stringResource(R.string.feed_home),
                 containerColor = if (isPodcastsActive) Color.Transparent else Color.Unspecified,
                 backdrop = if (useFeedGlass) feedBackdrop else null,
                 actions = {

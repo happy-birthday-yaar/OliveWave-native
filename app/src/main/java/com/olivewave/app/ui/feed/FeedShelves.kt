@@ -505,6 +505,68 @@ internal fun ArtistAvatarCard(
     }
 }
 
+/**
+ * Circular portrait for the Cadence 3-column "Favorite artists" grid on Home.
+ * Same artwork/fallback as [ArtistAvatarCard], sized by the caller's weight.
+ */
+@Composable
+internal fun ArtistAvatarGridItem(
+    artist: FeedArtist,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    val primaryArtistName = remember(artist.name) { ArtistHelper.primaryArtist(artist.name) }
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .expressivePressScale(interaction, targetScale = 0.94f)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+            ),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+        ) {
+            if (!artist.artworkUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = artist.artworkUrl,
+                    contentDescription = primaryArtistName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = primaryArtistName.take(1).uppercase(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = primaryArtistName,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 /** A feed section: no box or tint, hierarchy comes from the header and spacing. */
 @Composable
 internal fun HomeContainerSection(

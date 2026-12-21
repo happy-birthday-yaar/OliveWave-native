@@ -170,6 +170,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -301,6 +303,9 @@ import com.olivewave.app.ui.common.groupShape
 import com.olivewave.app.ui.theme.LocalLiquidGlass
 import com.olivewave.app.ui.theme.LocalMd3NavBar
 import com.olivewave.app.ui.theme.LocalIsDarkTheme
+import com.olivewave.app.ui.theme.Md3SchemeBuilder
+import com.olivewave.app.ui.theme.SystemBoldTypography
+import com.olivewave.app.ui.theme.SystemTypography
 import com.olivewave.app.ui.theme.LiquidGlassSurface
 import com.olivewave.app.ui.theme.liquidGlass
 import com.olivewave.app.ui.theme.liquidGlassChrome
@@ -359,6 +364,42 @@ val LocalMiniPlayerSnackbarClearance = compositionLocalOf { 0.dp }
 val LocalBottomNavSlot = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.MutableState<BottomNavigationContent>> {
     error("LocalBottomNavSlot not provided")
 }
+
+/**
+ * Pre-Cadence OliveWave corner scale. The mini player keeps its old look while the
+ * rest of the app follows Cadence, so it gets these shapes from a nested theme.
+ */
+private val LegacyMiniPlayerShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+)
+
+private val DefaultM3Typography = Typography()
+
+/**
+ * Rebuilds the typography the mini player had before Cadence. dd2f218's Type.kt only
+ * changed the font family and weight of these roles, keeping the Material 3 metrics,
+ * so take those metrics back while preserving the user's font choice.
+ */
+private fun legacyMiniPlayerTypography(current: Typography): Typography =
+    // The system-font variants were not touched by the Cadence migration.
+    if (current == SystemTypography || current == SystemBoldTypography) {
+        current
+    } else {
+        current.copy(
+            titleMedium = DefaultM3Typography.titleMedium.copy(
+                fontFamily = current.titleMedium.fontFamily,
+                fontWeight = current.titleMedium.fontWeight,
+            ),
+            bodyMedium = DefaultM3Typography.bodyMedium.copy(
+                fontFamily = current.bodyMedium.fontFamily,
+                fontWeight = current.bodyMedium.fontWeight,
+            ),
+        )
+    }
 
 /** App-wide collapsed + maximized player layered over every navigation route. */
 @Composable
@@ -623,38 +664,58 @@ fun PlayerHost(
                     .background(Color.Black),
             )
             if (miniPlayerInUse && showMiniPlayer) {
-                MiniPlayer(
-                    state = state,
-                    progressState = viewModel.miniProgressState,
-                    onExpand = expandPlayer,
-                    onToggle = viewModel.player::togglePlayPause,
-                    onPrevious = viewModel.player::previous,
-                    onNext = viewModel.player::next,
-                    onClose = viewModel.player::stopAndClear,
-                    bottomPadding = miniBottomPadding,
-                    // Always float as a rounded card with side margins, even on
-                    // detail screens without the bottom nav (edge-to-edge made it
-                    // a fixed full-width bar there).
-                    edgeToEdge = false,
-                    timelineEnabled = settings.miniPlayerTimelineEnabled && !LocalLiquidGlass.current,
-                    backdrop = if (miniGlass) miniBackdrop else null,
-                    onCardBounds = { rootBounds ->
-                        if (playerExpansion.value == 0f) {
-                            miniCardBounds = rootBounds.translate(-hostOrigin)
-                        }
-                    },
-                    compactProgress = chromeCollapse.progress,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .zIndex(if (miniOnTop || chromeDocking) 1f else 0f)
-                        .graphicsLayer {
-                            val p = playerExpansion.value.coerceIn(0f, 1f)
-                            alpha = (1f - p * 2.2f).coerceIn(0f, 1f)
-                            // Follow the morphing card's top edge as it rises.
-                            translationY = -(miniCardBounds?.top ?: 0f) * p
-                        }
-                        .dockBesidePill(miniBottomPadding, chromeCollapse.progress),
-                )
+                // The mini player keeps its pre-Cadence OliveWave theme: the rest of
+                // the app is Cadence now, but this card must look exactly as before.
+                val isDarkTheme = LocalIsDarkTheme.current
+                val miniPlayerColorScheme = remember(isDarkTheme) {
+                    if (isDarkTheme) {
+                        Md3SchemeBuilder.buildOliveWaveDarkScheme(amoled = false)
+                    } else {
+                        Md3SchemeBuilder.buildOliveWaveLightScheme()
+                    }
+                }
+                val appTypography = MaterialTheme.typography
+                val miniPlayerTypography = remember(appTypography) {
+                    legacyMiniPlayerTypography(appTypography)
+                }
+                MaterialTheme(
+                    colorScheme = miniPlayerColorScheme,
+                    typography = miniPlayerTypography,
+                    shapes = LegacyMiniPlayerShapes,
+                ) {
+                    MiniPlayer(
+                        state = state,
+                        progressState = viewModel.miniProgressState,
+                        onExpand = expandPlayer,
+                        onToggle = viewModel.player::togglePlayPause,
+                        onPrevious = viewModel.player::previous,
+                        onNext = viewModel.player::next,
+                        onClose = viewModel.player::stopAndClear,
+                        bottomPadding = miniBottomPadding,
+                        // Always float as a rounded card with side margins, even on
+                        // detail screens without the bottom nav (edge-to-edge made it
+                        // a fixed full-width bar there).
+                        edgeToEdge = false,
+                        timelineEnabled = settings.miniPlayerTimelineEnabled && !LocalLiquidGlass.current,
+                        backdrop = if (miniGlass) miniBackdrop else null,
+                        onCardBounds = { rootBounds ->
+                            if (playerExpansion.value == 0f) {
+                                miniCardBounds = rootBounds.translate(-hostOrigin)
+                            }
+                        },
+                        compactProgress = chromeCollapse.progress,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .zIndex(if (miniOnTop || chromeDocking) 1f else 0f)
+                            .graphicsLayer {
+                                val p = playerExpansion.value.coerceIn(0f, 1f)
+                                alpha = (1f - p * 2.2f).coerceIn(0f, 1f)
+                                // Follow the morphing card's top edge as it rises.
+                                translationY = -(miniCardBounds?.top ?: 0f) * p
+                            }
+                            .dockBesidePill(miniBottomPadding, chromeCollapse.progress),
+                    )
+                }
             }
 
             // Sleep Timer Overlay Button (shown whenever timer is active, regardless of mini-player or button mode)

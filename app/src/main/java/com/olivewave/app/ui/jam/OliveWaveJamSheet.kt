@@ -122,7 +122,7 @@ fun OliveWaveJamSheet(
     val context = LocalContext.current
 
     val isDark = com.olivewave.app.ui.theme.LocalIsDarkTheme.current
-    val LimeAccent = if (isDark) Color(0xFFC9FB00) else Color(0xFF2E6B12)
+    val LimeAccent = MaterialTheme.colorScheme.primary
     val DarkTeal = if (isDark) Color(0xFF012226) else Color.White
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }

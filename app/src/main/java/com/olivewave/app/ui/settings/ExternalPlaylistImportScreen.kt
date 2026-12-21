@@ -128,7 +128,6 @@ fun ExternalPlaylistImportScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
-                containerColor = MaterialTheme.colorScheme.background,
                 title = "Import Playlist",
                 subtitle = if (selectedTab == 0) "Spotify Account Library" else "Spotify & Apple Music link",
                 onBack = onBack,

@@ -331,7 +331,7 @@ class ThemeRepository @Inject constructor(
             themeMode = ThemeMode.SYSTEM,
             colorScheme = Md3SchemeBuilder.buildCadenceDarkScheme(),
             amoled = false,
-            mode = AccentMode.DYNAMIC,
+            mode = AccentMode.CADENCE,
             accentColorHex = "#FF4D6A",
 
             useCustomFont = true,

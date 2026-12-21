@@ -259,8 +259,10 @@ android {
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
         minSdk = (project.findProperty("minSdk") as? String)?.toIntOrNull() ?: 29
         targetSdk = 35
-        versionCode = 42
-        versionName = "1.0"
+        // Bumped with the Cadence redesign so the new APK is unmistakable
+        // when installing over an older build.
+        versionCode = 43
+        versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         (project.findProperty("targetAbis") as? String)?.let { prop ->

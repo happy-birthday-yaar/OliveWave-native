@@ -46,7 +46,7 @@ data class ThemePrefs(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accentColor: String = "#006B58",
     val accentLight: String = "#5ADBBC",
-    val accentMode: AccentMode = AccentMode.DYNAMIC,
+    val accentMode: AccentMode = AccentMode.CADENCE,
     val amoled: Boolean = false,
     /** Optional translucent glass chrome. Off by default for clean Material You Expressive surfaces. */
     val liquidGlass: Boolean = false,
@@ -149,7 +149,7 @@ class ThemePreferences @Inject constructor(
     suspend fun setMode(mode: AccentMode) {
         dataStore.edit {
             it[Keys.ACCENT_MODE] = mode.storageValue
-            if (mode == AccentMode.DYNAMIC || mode == AccentMode.MONOCHROME) {
+            if (mode == AccentMode.DYNAMIC || mode == AccentMode.MONOCHROME || mode == AccentMode.CADENCE) {
                 it[Keys.OliveWave_THEME] = false
             }
         }

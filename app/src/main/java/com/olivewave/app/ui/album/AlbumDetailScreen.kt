@@ -284,7 +284,9 @@ fun AlbumDetailScreen(
                                                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                                         onOpenArtist(artName, if (splitArtists.size == 1) data.artistBrowseId else null)
                                                     }
-                                                    .padding(vertical = 2.dp),
+                                                    // Keep a 48dp touch target even though
+                                                    // the link reads as plain text.
+                                                    .padding(horizontal = 4.dp, vertical = 12.dp),
                                             )
                                         }
                                     }

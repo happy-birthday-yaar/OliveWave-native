@@ -364,7 +364,6 @@ fun HomeSectionsScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
-                containerColor = MaterialTheme.colorScheme.background,
                 title = stringResource(R.string.settings_home_sections),
                 subtitle = if (uiState.isLoaded) stringResource(
                     R.string.home_sections_visible,

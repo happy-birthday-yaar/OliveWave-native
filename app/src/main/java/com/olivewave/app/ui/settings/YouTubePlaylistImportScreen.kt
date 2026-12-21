@@ -162,7 +162,6 @@ fun YouTubePlaylistImportScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
-                containerColor = MaterialTheme.colorScheme.background,
                 title = stringResource(R.string.ytimp_title),
                 subtitle = stringResource(R.string.ytimp_sub),
                 onBack = onBack,

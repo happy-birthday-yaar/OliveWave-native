@@ -674,9 +674,6 @@ fun SettingsScreen(
         ExpressiveHeader(
             modifier = headerModifier,
             backdrop = headerBackdrop,
-            // Cadence headers are flat: pass an explicit background so the
-            // glass treatment is skipped and the large title sits on canvas.
-            containerColor = MaterialTheme.colorScheme.background,
             title = if (searchQuery.isNotBlank()) {
                 stringResource(R.string.settings_search_title)
             } else {
@@ -1671,7 +1668,7 @@ fun SettingsScreen(
                     SettingsTab.ACCENT -> {
                         item {
                             AccentSettingsPage(
-                                currentMode = theme?.mode ?: AccentMode.DYNAMIC,
+                                currentMode = theme?.mode ?: AccentMode.CADENCE,
                                 currentHex = theme?.accentColorHex ?: "#006B58",
                                 savedPresets = savedAccentPresets,
                                 onApply = viewModel::setManualAccent,

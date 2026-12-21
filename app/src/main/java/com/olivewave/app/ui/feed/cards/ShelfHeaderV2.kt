@@ -132,7 +132,10 @@ fun ShelfHeaderV2(
             // Cadence: "See all" is a quiet primary text link, not a pill.
             Row(
                 modifier = Modifier
-                    .clickable {
+                    .clickable(
+                        role = androidx.compose.ui.semantics.Role.Button,
+                        onClickLabel = stringResource(R.string.feed_see_all),
+                    ) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onMoreClick()
                     }

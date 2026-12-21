@@ -126,8 +126,6 @@ fun NewReleasesScreen(
             ExpressiveHeader(
                 modifier = headerModifier,
                 backdrop = headerBackdrop,
-                // Cadence headers are flat: explicit background skips the glass.
-                containerColor = MaterialTheme.colorScheme.background,
                 title = stringResource(R.string.nr_title),
                 subtitle = stringResource(R.string.nr_sub),
                 onBack = onBack,

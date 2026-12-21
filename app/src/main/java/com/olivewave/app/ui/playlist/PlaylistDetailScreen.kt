@@ -132,6 +132,7 @@ import com.olivewave.app.data.generate.youtubeVideoIdOrNull
 import com.olivewave.app.data.playlist.SavedPlaylist
 import com.olivewave.app.data.playlist.isYouTubeOnly
 import com.olivewave.app.playback.toPlayableTrack
+import com.olivewave.app.ui.common.HeaderAnimatedVisibility
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.DetailSkeleton
 import com.olivewave.app.ui.common.EmptyStatePanel
@@ -1067,7 +1068,7 @@ fun PlaylistDetailScreen(
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AnimatedVisibility(
+                    HeaderAnimatedVisibility(
                         visible = !showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),
@@ -1078,7 +1079,7 @@ fun PlaylistDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    AnimatedVisibility(
+                    HeaderAnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),

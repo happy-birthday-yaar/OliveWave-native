@@ -690,7 +690,7 @@ internal fun PlayerUtilityControls(
             onClick = onOpenLyrics,
         )
         Surface(
-            onClick = hapticClick(onOpenAudioControls),
+            onClick = hapticClick { onOpenAudioControls() },
             shape = CircleShape,
             color = pillContainer,
             contentColor = pillContent,
@@ -746,7 +746,7 @@ private fun UtilityGlyphButton(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .clickable(interactionSource = interaction, indication = null, onClick = hapticClick(onClick))
+            .clickable(interactionSource = interaction, indication = null, onClick = hapticClick { onClick() })
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale

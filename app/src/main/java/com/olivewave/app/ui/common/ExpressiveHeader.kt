@@ -50,6 +50,28 @@ import com.olivewave.app.ui.theme.hideGlassEdgeRim
 import com.olivewave.app.ui.theme.liquidGlassSource
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 
+/**
+ * [AnimatedVisibility] for callers inside a `Row`: the `RowScope` overload
+ * shadows the top-level one and the compiler then rejects the implicit
+ * receiver in nested lambdas. Resolving it here, outside any Row scope, gives
+ * every header title the plain overload with the caller's enter/exit spec.
+ */
+@Composable
+fun HeaderAnimatedVisibility(
+    visible: Boolean,
+    enter: androidx.compose.animation.EnterTransition = androidx.compose.animation.fadeIn(),
+    exit: androidx.compose.animation.ExitTransition = androidx.compose.animation.fadeOut(),
+    content: @Composable androidx.compose.animation.AnimatedVisibilityScope.() -> Unit,
+) {
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        enter = enter,
+        exit = exit,
+        label = "headerTitle",
+        content = content,
+    )
+}
+
 /** Cadence app bars are flat: no bottom-corner rounding, no elevation shadow. */
 private val HeaderShape = RectangleShape
 

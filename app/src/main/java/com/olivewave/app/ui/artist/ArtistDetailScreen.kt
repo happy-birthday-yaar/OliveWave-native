@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.olivewave.app.data.canvas.CanvasSource
+import com.olivewave.app.ui.common.HeaderAnimatedVisibility
 import com.olivewave.app.ui.common.EdgeToEdgeDialogWindow
 import com.olivewave.app.ui.player.CanvasArtworkPlayer
 import com.olivewave.app.ui.player.CanvasContentMode
@@ -1010,7 +1011,7 @@ fun ArtistDetailScreen(
                         .padding(horizontal = CadenceSpacing.Sm),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AnimatedVisibility(
+                    HeaderAnimatedVisibility(
                         visible = !showScrolledHeader,
                         enter = fadeIn(),
                         exit = fadeOut(),
@@ -1022,7 +1023,7 @@ fun ArtistDetailScreen(
                         )
                     }
 
-                    AnimatedVisibility(
+                    HeaderAnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),

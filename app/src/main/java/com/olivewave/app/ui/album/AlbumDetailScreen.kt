@@ -87,6 +87,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olivewave.app.R
 import com.olivewave.app.data.model.ArtistAlbumItem
 import com.olivewave.app.playback.PlayableTrack
+import com.olivewave.app.ui.common.HeaderAnimatedVisibility
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveLoadingIndicator
 import com.olivewave.app.ui.common.TrackContextMenuSheet
@@ -565,7 +566,7 @@ fun AlbumDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    AnimatedVisibility(
+                    HeaderAnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),

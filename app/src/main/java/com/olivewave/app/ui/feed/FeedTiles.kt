@@ -194,42 +194,23 @@ internal fun ExpressiveGreetingHeader(
     formattedDate: String,
     modifier: Modifier = Modifier,
 ) {
-    val glow = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
-                // A single soft lime wash from the top edge: depth without a card.
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(glow.copy(alpha = 0.16f), Color.Transparent),
-                        center = Offset(size.width * 0.88f, 0f),
-                        radius = size.width.coerceAtLeast(size.height) * 0.95f,
-                    ),
-                )
-            }
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (formattedDate.isNotBlank()) {
             Text(
-                text = formattedDate.uppercase(),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 11.sp,
-                    letterSpacing = 2.sp,
-                ),
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                text = formattedDate,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
             text = greeting,
-            style = MaterialTheme.typography.displaySmall.copy(
-                fontSize = 40.sp,
-                lineHeight = 44.sp,
-                letterSpacing = (-1.6).sp,
-            ),
-            fontWeight = FontWeight.Black,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -351,19 +332,19 @@ private fun FeedChip(
 ) {
     val background by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.45f),
+        else MaterialTheme.colorScheme.surface,
         label = "chipBg",
     )
     val textColor by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onSurfaceVariant,
+        else MaterialTheme.colorScheme.onSurface,
         label = "chipText",
     )
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = background,
-        modifier = Modifier.height(40.dp),
+        modifier = Modifier.height(36.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -373,8 +354,8 @@ private fun FeedChip(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = textColor,
                 maxLines = 1,
             )

@@ -271,6 +271,7 @@ internal fun AccentPresetGrid(
     selectedHex: String?,
     onPickPreset: (String) -> Unit,
     onPickMono: () -> Unit,
+    onPickCadence: () -> Unit,
 ) {
     val textContext = LocalContext.current
 
@@ -280,43 +281,57 @@ internal fun AccentPresetGrid(
     fun isPresetSelected(hex: String) =
         currentMode == AccentMode.MANUAL && selectedHex?.equals(hex, ignoreCase = true) == true
     val monoSelected = currentMode == AccentMode.MONOCHROME
+    val cadenceSelected = currentMode == AccentMode.CADENCE
 
-    val tiles = ACCENT_PRESETS + listOf(null)
-    tiles.chunked(3).forEach { row ->
+    ACCENT_PRESETS.chunked(3).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
             row.forEach { preset ->
-                if (preset == null) {
-                    ColorTile(
-                        label = textContext.getString(R.string.set_mono),
-                        selected = monoSelected,
-                        modifier = Modifier.weight(1f),
-                        onClick = onPickMono,
-                    ) {
-                        Box(
-                            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Rounded.Contrast,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
-                } else {
-                    ColorTile(
-                        label = preset.name,
-                        selected = isPresetSelected(preset.hex),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onPickPreset(preset.hex) },
-                    ) {
-                        PaletteTilePreview(preset.hex)
-                    }
+                ColorTile(
+                    label = preset.name,
+                    selected = isPresetSelected(preset.hex),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onPickPreset(preset.hex) },
+                ) {
+                    PaletteTilePreview(preset.hex)
                 }
             }
             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+        ColorTile(
+            label = "Cadence",
+            selected = cadenceSelected,
+            modifier = Modifier.weight(1f),
+            onClick = onPickCadence,
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(Color(0xFF0A0A0C)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(24.dp).background(Color(0xFFFF4D6A), CircleShape))
+            }
+        }
+        ColorTile(
+            label = textContext.getString(R.string.set_mono),
+            selected = monoSelected,
+            modifier = Modifier.weight(1f),
+            onClick = onPickMono,
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Contrast,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
     }
 }
 

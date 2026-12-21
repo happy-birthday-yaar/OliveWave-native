@@ -85,6 +85,7 @@ internal fun AccentSettingsPage(
     savedPresets: List<SavedAccentPreset>,
     onApply: (Color) -> Unit,
     onPickMonochrome: () -> Unit,
+    onPickCadence: () -> Unit,
     onSavePreset: (name: String, hex: String) -> Unit,
     onDeletePreset: (String) -> Unit,
 ) {
@@ -128,6 +129,7 @@ internal fun AccentSettingsPage(
                 selectedHex = currentHex,
                 onPickPreset = { hex -> onApply(parseAccentColor(hex)) },
                 onPickMono = onPickMonochrome,
+                onPickCadence = onPickCadence,
             )
         }
 

@@ -265,6 +265,11 @@ class ThemeRepository @Inject constructor(
                 dark to light
             }
             systemDynamic != null -> systemDynamic
+            prefs.accentMode == AccentMode.CADENCE -> {
+                val dark = Md3SchemeBuilder.buildCadenceDarkScheme(isAmoled)
+                val light = Md3SchemeBuilder.buildCadenceLightScheme()
+                dark to light
+            }
             prefs.accentMode == AccentMode.MONOCHROME -> {
                 val dark = Md3SchemeBuilder.buildMonochromeDarkScheme(isAmoled, isGlass, useLegacy)
                 val light = Md3SchemeBuilder.buildMonochromeLightScheme(isGlass)
@@ -301,7 +306,11 @@ class ThemeRepository @Inject constructor(
             colorScheme = darkScheme,
             amoled = isAmoled,
             mode = prefs.accentMode,
-            accentColorHex = if (isOliveWave) "#C9FB00" else prefs.accentColor,
+            accentColorHex = when {
+                isOliveWave -> "#C9FB00"
+                prefs.accentMode == AccentMode.CADENCE -> "#FF4D6A"
+                else -> prefs.accentColor
+            },
             useCustomFont = misc.useCustomFont,
             useBoldFont = misc.useBoldFont,
             liquidGlass = isGlass,
@@ -317,13 +326,14 @@ class ThemeRepository @Inject constructor(
         applicationScope,
         SharingStarted.Eagerly,
         ThemeUiState(
-            darkColorScheme = Md3SchemeBuilder.buildDarkScheme("#006B58", false, false, useLegacyColors = true),
-            lightColorScheme = Md3SchemeBuilder.buildLightScheme("#006B58", false),
+            darkColorScheme = Md3SchemeBuilder.buildCadenceDarkScheme(),
+            lightColorScheme = Md3SchemeBuilder.buildCadenceLightScheme(),
             themeMode = ThemeMode.SYSTEM,
-            colorScheme = Md3SchemeBuilder.buildDarkScheme("#006B58", false, false, useLegacyColors = true),
+            colorScheme = Md3SchemeBuilder.buildCadenceDarkScheme(),
             amoled = false,
             mode = AccentMode.DYNAMIC,
-            accentColorHex = "#006B58",
+            accentColorHex = "#FF4D6A",
+
             useCustomFont = true,
             liquidGlass = false,
             md3NavBar = false,

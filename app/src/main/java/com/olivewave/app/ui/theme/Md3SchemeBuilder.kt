@@ -396,6 +396,103 @@ object Md3SchemeBuilder {
         )
     }
 
+    /**
+     * Cadence (Stitch design system) dark scheme: iOS tonal surface stepping
+     * (background -> surface -> surface-elevated) with the crimson accent
+     * reserved for primary actions and active playback.
+     */
+    fun buildCadenceDarkScheme(amoled: Boolean = false): ColorScheme {
+        val bg = if (amoled) Color.Black else CadenceColors.DarkBackground
+        return darkColorScheme(
+            primary = CadenceColors.DarkPrimary,
+            onPrimary = CadenceColors.DarkOnPrimary,
+            primaryContainer = CadenceColors.DarkPrimaryContainer,
+            onPrimaryContainer = CadenceColors.DarkOnPrimaryContainer,
+
+            secondary = Color(0xFFFFB3BF),
+            onSecondary = Color(0xFF3F0010),
+            secondaryContainer = Color(0xFF5C1A24),
+            onSecondaryContainer = Color(0xFFFFD9DE),
+
+            tertiary = Color(0xFFC7C7CC),
+            onTertiary = Color(0xFF1C1C1E),
+            tertiaryContainer = Color(0xFF3A3A3C),
+            onTertiaryContainer = Color(0xFFF5F5F7),
+
+            error = CadenceColors.DarkError,
+            onError = CadenceColors.DarkOnError,
+            errorContainer = Color(0xFF93000A),
+            onErrorContainer = Color(0xFFFFDAD6),
+
+            background = bg,
+            onBackground = CadenceColors.DarkOnBackground,
+            surface = bg,
+            onSurface = CadenceColors.DarkOnSurface,
+            surfaceDim = bg,
+            surfaceBright = if (amoled) Color(0xFF1A1A1A) else CadenceColors.DarkSurfaceElevated,
+            surfaceContainerLowest = if (amoled) Color.Black else Color(0xFF050506),
+            surfaceContainerLow = if (amoled) Color(0xFF0D0D0D) else Color(0xFF121214),
+            surfaceContainer = if (amoled) Color(0xFF141414) else CadenceColors.DarkSurface,
+            surfaceContainerHigh = if (amoled) Color(0xFF1A1A1A) else CadenceColors.DarkSurfaceElevated,
+            surfaceContainerHighest = if (amoled) Color(0xFF222222) else Color(0xFF3A3A3C),
+            surfaceVariant = if (amoled) Color(0xFF141414) else CadenceColors.DarkSurface,
+            onSurfaceVariant = CadenceColors.DarkOnSurfaceSecondary,
+
+            outline = CadenceColors.DarkOnSurfaceMuted,
+            outlineVariant = CadenceColors.DarkDivider,
+
+            inverseSurface = CadenceColors.DarkOnBackground,
+            inverseOnSurface = CadenceColors.LightOnBackground,
+            inversePrimary = CadenceColors.LightPrimary,
+            scrim = Color.Black,
+        )
+    }
+
+    /** Cadence light scheme: clean white canvas with grouped #F2F2F7 surfaces. */
+    fun buildCadenceLightScheme(): ColorScheme = lightColorScheme(
+        primary = CadenceColors.LightPrimary,
+        onPrimary = CadenceColors.LightOnPrimary,
+        primaryContainer = CadenceColors.LightPrimaryContainer,
+        onPrimaryContainer = CadenceColors.LightOnPrimaryContainer,
+
+        secondary = Color(0xFFB3202E),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFFFDADF),
+        onSecondaryContainer = Color(0xFF41000A),
+
+        tertiary = Color(0xFF5A5A5E),
+        onTertiary = Color.White,
+        tertiaryContainer = CadenceColors.LightSurfaceElevated,
+        onTertiaryContainer = CadenceColors.LightOnBackground,
+
+        error = CadenceColors.LightError,
+        onError = CadenceColors.LightOnError,
+        errorContainer = Color(0xFFFFDAD6),
+        onErrorContainer = Color(0xFF410002),
+
+        background = CadenceColors.LightBackground,
+        onBackground = CadenceColors.LightOnBackground,
+        surface = CadenceColors.LightBackground,
+        onSurface = CadenceColors.LightOnSurface,
+        surfaceDim = CadenceColors.LightSurfaceElevated,
+        surfaceBright = CadenceColors.LightBackground,
+        surfaceContainerLowest = CadenceColors.LightBackground,
+        surfaceContainerLow = Color(0xFFFAFAFC),
+        surfaceContainer = CadenceColors.LightSurface,
+        surfaceContainerHigh = CadenceColors.LightSurfaceElevated,
+        surfaceContainerHighest = CadenceColors.LightDivider,
+        surfaceVariant = CadenceColors.LightSurface,
+        onSurfaceVariant = CadenceColors.LightOnSurfaceSecondary,
+
+        outline = CadenceColors.LightOnSurfaceMuted,
+        outlineVariant = CadenceColors.LightDivider,
+
+        inverseSurface = CadenceColors.LightOnBackground,
+        inverseOnSurface = CadenceColors.DarkOnBackground,
+        inversePrimary = CadenceColors.DarkPrimary,
+        scrim = Color.Black,
+    )
+
     internal fun contrast(a: Color, b: Color): Double {
         val la = a.luminance() + 0.05
         val lb = b.luminance() + 0.05

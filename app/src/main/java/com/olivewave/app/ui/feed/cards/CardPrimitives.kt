@@ -138,11 +138,8 @@ internal fun CardTextArea(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLarge.copy(
                 lineHeight = CardTokens.titleLineHeight,
-                letterSpacing = (-0.15).sp,
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -159,7 +156,7 @@ internal fun CardTextArea(
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

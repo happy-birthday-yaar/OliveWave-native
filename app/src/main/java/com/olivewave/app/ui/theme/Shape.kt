@@ -4,27 +4,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** One softer, larger corner scale across every Material surface. */
+/**
+ * Cadence corner scale: 8 (thumbnails), 12 (cards, inputs, buttons),
+ * 16 (sheets, mini-player), 20 (large surfaces), 24 (sheet tops).
+ */
 val OliveWaveShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
 /** Beyond Material3's standard 5-step Shapes() scale — for hero-style
  *  containers (the Home stats card) that should read as a single, large,
  *  continuous surface rather than a boxy web-style card. */
-val ExpressiveHeroShape = RoundedCornerShape(32.dp)
+val ExpressiveHeroShape = RoundedCornerShape(24.dp)
 val ExpressivePillShape = RoundedCornerShape(percent = 50)
-val HeroInnerShape = RoundedCornerShape(24.dp)
-val StatPillShape = RoundedCornerShape(16.dp)
-val ListContainerShape = RoundedCornerShape(28.dp)
+val HeroInnerShape = RoundedCornerShape(16.dp)
+val StatPillShape = RoundedCornerShape(12.dp)
+val ListContainerShape = RoundedCornerShape(20.dp)
 val BadgePillShape = RoundedCornerShape(percent = 50)
-val NowPlayingCardShape = RoundedCornerShape(18.dp)
-val TrackRowShape = RoundedCornerShape(16.dp)
-val ArtworkShape = RoundedCornerShape(12.dp)
+val NowPlayingCardShape = RoundedCornerShape(16.dp)
+val TrackRowShape = RoundedCornerShape(12.dp)
+val ArtworkShape = RoundedCornerShape(8.dp)
 
 /**
  * Material 3 Expressive 10-step corner scale primitives.

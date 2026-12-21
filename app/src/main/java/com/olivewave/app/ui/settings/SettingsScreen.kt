@@ -1673,6 +1673,7 @@ fun SettingsScreen(
                                 savedPresets = savedAccentPresets,
                                 onApply = viewModel::setManualAccent,
                                 onPickMonochrome = { viewModel.setAccentMode(AccentMode.MONOCHROME) },
+                                onPickCadence = { viewModel.setAccentMode(AccentMode.CADENCE) },
                                 onSavePreset = viewModel::saveAccentPreset,
                                 onDeletePreset = viewModel::deleteAccentPreset,
                             )

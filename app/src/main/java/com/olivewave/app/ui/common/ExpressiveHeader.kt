@@ -50,8 +50,8 @@ import com.olivewave.app.ui.theme.hideGlassEdgeRim
 import com.olivewave.app.ui.theme.liquidGlassSource
 import com.olivewave.app.ui.theme.rememberLayerBackdrop
 
-/** Only the bottom corners are rounded (24dp) for smooth full-bleed top alignment. */
-private val HeaderShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+/** Cadence app bars are flat: no bottom-corner rounding, no elevation shadow. */
+private val HeaderShape = RectangleShape
 
 /**
  * Theme-tinted wash for the glass to blur when no content sits under the
@@ -109,7 +109,7 @@ fun ExpressiveHeader(
     val resolvedContainerColor = when {
         isCustomColor -> containerColor
         useGlass -> Color.Transparent
-        else -> MaterialTheme.colorScheme.surfaceContainer
+        else -> MaterialTheme.colorScheme.background
     }
 
     Box(modifier.fillMaxWidth().zIndex(1f)) {
@@ -128,7 +128,7 @@ fun ExpressiveHeader(
             shape = if (isTransparent) RectangleShape else HeaderShape,
             color = resolvedContainerColor,
             tonalElevation = 0.dp,
-            shadowElevation = if (useGlass || isTransparent) 0.dp else 4.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 // Let the glass side rails paint into the screen, beyond the header bounds.
@@ -191,7 +191,7 @@ fun ExpressiveHeader(
                         } else {
                             Text(
                                 title,
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = if (useGlass) (if (isDark) Color.White else Color.Black)
                                 else MaterialTheme.colorScheme.onSurface,
@@ -240,9 +240,9 @@ fun HeaderActionIcon(
         shapes = IconButtonDefaults.shapes(),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (isGlass) Color.White.copy(alpha = if (isDark) 0.12f else 0.20f)
-            else MaterialTheme.colorScheme.surfaceContainerHighest,
+            else MaterialTheme.colorScheme.surface,
             contentColor = if (isGlass) (if (isDark) Color.White else Color.Black)
-            else MaterialTheme.colorScheme.onSurfaceVariant,
+            else MaterialTheme.colorScheme.primary,
         ),
     ) {
         Icon(icon, contentDescription = contentDescription)

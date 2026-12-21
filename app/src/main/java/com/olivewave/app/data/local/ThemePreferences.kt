@@ -20,11 +20,14 @@ data class SavedAccentPreset(val name: String, val hex: String)
 enum class AccentMode(val storageValue: String) {
     MANUAL("manual"),
     DYNAMIC("dynamic"),
-    MONOCHROME("monochrome");
+    MONOCHROME("monochrome"),
+
+    /** Cadence (Stitch) design: iOS neutrals with the crimson accent. */
+    CADENCE("cadence");
 
     companion object {
         fun fromStorage(value: String?): AccentMode =
-            entries.firstOrNull { it.storageValue == value } ?: DYNAMIC
+            entries.firstOrNull { it.storageValue == value } ?: CADENCE
     }
 }
 

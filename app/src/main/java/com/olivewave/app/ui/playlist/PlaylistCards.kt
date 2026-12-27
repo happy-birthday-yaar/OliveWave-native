@@ -15,6 +15,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -107,6 +108,7 @@ import com.olivewave.app.playback.toPlayableTrack
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ExpressiveHeader
 import com.olivewave.app.ui.common.ExpressiveMotion
+import com.olivewave.app.ui.common.expressivePressScale
 import com.olivewave.app.ui.common.PlaylistCover
 import com.olivewave.app.ui.common.TrackContextMenuSheet
 import com.olivewave.app.ui.common.TrackMenuCapabilities
@@ -208,7 +210,7 @@ internal fun PlaylistCard(
                         onLongClick()
                     },
                 )
-                .padding(horizontal = 4.dp, vertical = 8.dp),
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(56.dp)) {
@@ -399,16 +401,18 @@ internal fun DownloadsHeroCard(
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val offlineTint = if (LocalIsDarkTheme.current) CadenceColors.DarkSuccess else CadenceColors.LightSuccess
+    val interactionSource = remember { MutableInteractionSource() }
     Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .expressivePressScale(interactionSource, targetScale = 0.975f)
                 .clip(RoundedCornerShape(8.dp))
-                .clickable {
+                .clickable(interactionSource = interactionSource, indication = null) {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
                     onClick()
                 }
-                .padding(horizontal = 4.dp, vertical = 8.dp),
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -496,7 +500,7 @@ internal fun SpotifyPlaylistCard(
                         onClick()
                     },
                 )
-                .padding(horizontal = 4.dp, vertical = 8.dp),
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -578,5 +582,56 @@ internal fun SpotifyPlaylistCard(
         if (showDivider) {
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
+    }
+}
+
+/**
+ * Library "Recently Added" grid tile: square cover, title-md title and
+ * body-md muted subtitle (same subtitle text as [PlaylistCard]), press
+ * scale 0.95 on touch-down.
+ */
+@Composable
+internal fun RecentlyAddedTile(
+    playlist: SavedPlaylist,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val subtitle = if (playlist.isYouTubeOnly) {
+        "YouTube Music • ${playlist.remoteTrackCount?.let { stringResource(R.string.pl_yt_tracks, it) } ?: stringResource(R.string.pl_yt_connected)}"
+    } else {
+        stringResource(R.string.pl_subtitle_local, playlist.tracks.size, formatDate(playlist.createdAtMillis))
+    }
+    Column(
+        modifier = modifier
+            .expressivePressScale(interactionSource, targetScale = 0.95f)
+            .clickable(interactionSource = interactionSource, indication = null) {
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
+                onClick()
+            },
+    ) {
+        PlaylistCover(
+            playlist = playlist,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f),
+            cornerRadius = 16.dp,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = playlist.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

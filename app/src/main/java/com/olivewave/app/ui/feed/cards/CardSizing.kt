@@ -49,13 +49,13 @@ fun rememberSquareCardWidth(): Dp {
 @Composable
 fun rememberWideCardWidth(): Dp = rememberCardDimensions().wideWidth
 
-/** Featured big-square card width: ~1.7 cards peek on phones. */
+/** Featured card width: the mock's w-64 (256dp) on phones, next card peeking. */
 @Composable
 fun rememberFeaturedCardWidth(): Dp {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     return when {
-        screenWidth < 360.dp -> (screenWidth * 0.56f).coerceAtLeast(180.dp)
-        screenWidth < 600.dp -> (screenWidth * 0.54f).coerceAtMost(260.dp)
+        screenWidth < 360.dp -> (screenWidth * 0.62f).coerceIn(200.dp, 256.dp)
+        screenWidth < 600.dp -> (screenWidth * 0.66f).coerceAtMost(256.dp)
         screenWidth < 840.dp -> (screenWidth * 0.36f).coerceAtMost(300.dp)
         else -> (screenWidth * 0.24f).coerceAtMost(320.dp)
     }

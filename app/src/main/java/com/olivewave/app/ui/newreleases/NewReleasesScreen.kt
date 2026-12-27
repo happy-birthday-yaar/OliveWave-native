@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -84,7 +85,8 @@ import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.player.LocalMusicPlayer
 import com.olivewave.app.ui.player.PlayingWaveBars
-import com.olivewave.app.ui.theme.CadenceRadii
+import com.olivewave.app.ui.feed.cards.ShelfFeaturedCard
+import com.olivewave.app.ui.feed.cards.rememberFeaturedCardWidth
 
 @Composable
 fun NewReleasesScreen(
@@ -134,7 +136,7 @@ fun NewReleasesScreen(
                     Text(
                         "Updates",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
                 onBack = onBack,
@@ -157,8 +159,8 @@ fun NewReleasesScreen(
                         val shimmer = shimmerBrush()
                         LazyColumn(
                             contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
+                                start = 20.dp,
+                                end = 20.dp,
                                 top = 16.dp + headerInset,
                                 bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                             ),
@@ -268,8 +270,13 @@ fun NewReleasesScreen(
                             // The repository hands tracks newest-first, so the
                             // leading batch reads as "New Releases" and the
                             // rest as "Earlier" without inventing dates.
+                            // New.html's Latest Releases carousel leads with the
+                            // newest tracks; the grouped list below carries the
+                            // rest (the VM exposes tracks, not albums/playlists).
+                            val featuredCount = minOf(FEATURED_RELEASES_COUNT, state.tracks.size)
+                            val featuredTracks = state.tracks.subList(0, featuredCount)
                             val freshCount = minOf(FRESH_RELEASES_COUNT, state.tracks.size)
-                            val freshTracks = state.tracks.subList(0, freshCount)
+                            val freshTracks = state.tracks.subList(featuredCount, freshCount)
                             val earlierTracks = state.tracks.subList(freshCount, state.tracks.size)
                             LazyColumn(
                                 state = listState,
@@ -285,7 +292,7 @@ fun NewReleasesScreen(
                                         "What's New",
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
                                     )
                                 }
 
@@ -293,7 +300,7 @@ fun NewReleasesScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                                            .padding(horizontal = 20.dp, vertical = 6.dp),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
@@ -322,8 +329,42 @@ fun NewReleasesScreen(
                                     }
                                 }
 
-                                item(key = "new_releases_label") {
-                                    NewReleaseSectionLabel("New Releases")
+                                if (featuredTracks.isNotEmpty()) {
+                                    item(key = "latest_releases_label") {
+                                        NewReleaseSectionLabel("Latest Releases")
+                                    }
+                                    item(key = "featured_releases") {
+                                        LazyRow(
+                                            contentPadding = PaddingValues(horizontal = 20.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                        ) {
+                                            itemsIndexed(
+                                                items = featuredTracks,
+                                                key = { index, track -> "featured_${track.videoId}:$index" },
+                                            ) { index, track ->
+                                                ShelfFeaturedCard(
+                                                    title = track.title,
+                                                    artist = listOfNotNull(
+                                                        track.artist.takeIf(String::isNotBlank),
+                                                        track.album?.takeIf(String::isNotBlank),
+                                                    ).joinToString(" • "),
+                                                    artworkUrl = track.artworkUrl,
+                                                    caption = null,
+                                                    onClick = { viewModel.playTrack(index) },
+                                                    onLongClick = { menuTrack = track },
+                                                    onPlayClick = { viewModel.playTrack(index) },
+                                                    cardWidth = rememberFeaturedCardWidth(),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (freshTracks.isNotEmpty()) {
+                                    item(key = "new_releases_label") {
+                                        NewReleaseSectionLabel("New Releases")
+                                    }
                                 }
 
                                 itemsIndexed(
@@ -335,7 +376,7 @@ fun NewReleasesScreen(
                                         track = track,
                                         position = groupPositionFor(index, freshTracks.size),
                                         isPlaying = isPlayingRelease(track, playbackState),
-                                        onClick = { viewModel.playTrack(index) },
+                                        onClick = { viewModel.playTrack(featuredCount + index) },
                                         onLongClick = { menuTrack = track },
                                         onOpenMenu = { menuTrack = track },
                                     )
@@ -450,7 +491,7 @@ private fun NewReleasesSkeletonRow(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CadenceRadii.Sm)
+                    .clip(RoundedCornerShape(12.dp))
                     .drawBehind { drawRect(brush()) },
             )
             Spacer(Modifier.width(12.dp))
@@ -505,6 +546,9 @@ private fun shimmerBrush(): () -> Brush {
 /** How many of the newest releases lead the "New Releases" group before "Earlier". */
 private const val FRESH_RELEASES_COUNT = 10
 
+/** How many newest tracks lead the Latest Releases featured carousel. */
+private const val FEATURED_RELEASES_COUNT = 3
+
 private fun isPlayingRelease(track: YouTubeMusicTrack, state: ListPlaybackState): Boolean =
     state.isPlaying &&
         (state.current?.videoId == track.videoId ||
@@ -517,7 +561,7 @@ private fun NewReleaseSectionLabel(text: String) {
         text,
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
     )
 }
 
@@ -542,13 +586,13 @@ private fun NewReleaseTrackRow(
         isPlaying = isPlaying,
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = Modifier.padding(horizontal = 16.dp),
+        modifier = Modifier.padding(horizontal = 20.dp),
         leading = {
             Box(
                 modifier = Modifier
-                    // Cadence: 48dp thumbnail, 8dp radius.
+                    // 48dp thumbnail, 12dp small radius.
                     .size(48.dp)
-                    .clip(CadenceRadii.Sm),
+                    .clip(RoundedCornerShape(12.dp)),
             ) {
                 ArtworkImage(
                     name = track.title,

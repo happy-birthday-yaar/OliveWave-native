@@ -27,8 +27,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -113,6 +116,8 @@ import com.olivewave.app.data.search.SearchTab
 import com.olivewave.app.ui.common.ArtworkImage
 import com.olivewave.app.ui.common.ArtworkViewModel
 import com.olivewave.app.ui.common.ExpressiveMotion
+import com.olivewave.app.ui.common.expressivePressScale
+import com.olivewave.app.ui.common.staggeredEntrance
 import com.olivewave.app.ui.common.HeaderActionIcon
 import com.olivewave.app.ui.common.GroupPosition
 import com.olivewave.app.ui.common.groupPositionFor
@@ -226,7 +231,7 @@ fun SearchScreen(
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     )
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 20.dp)
                     .padding(top = 8.dp, bottom = 12.dp),
             ) {
                 // iOS-style large title; Search is a pushed route, so back stays.
@@ -468,7 +473,7 @@ fun SearchScreen(
                                         focusManager.clearFocus()
                                         viewModel.searchNow()
                                     }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
@@ -533,40 +538,52 @@ fun SearchScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                                        .padding(horizontal = 20.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
                                         stringResource(R.string.search_recent),
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.headlineSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onBackground,
                                     )
                                     TextButton(
                                         onClick = viewModel::clearRecentSearches,
                                         contentPadding = PaddingValues(horizontal = 8.dp),
+                                        modifier = Modifier.heightIn(min = 44.dp),
                                     ) {
                                         Text(
                                             stringResource(R.string.search_clear_all),
-                                            style = MaterialTheme.typography.labelLarge,
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                         )
                                     }
                                 }
                             }
-                            itemsIndexed(state.recentSearches.distinct(), key = { idx, recentQuery -> "hist_${recentQuery}_$idx" }) { _, recentQuery ->
-                                RecentSearchRow(
-                                    text = recentQuery,
-                                    onClick = {
-                                        focusManager.clearFocus()
-                                        viewModel.executeSearch(recentQuery)
-                                    },
-                                    onDelete = { viewModel.removeRecentSearch(recentQuery) },
-                                )
+                            item(key = "recent_chips") {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp),
+                                ) {
+                                    state.recentSearches.distinct().forEachIndexed { idx, recentQuery ->
+                                        RecentSearchChip(
+                                            text = recentQuery,
+                                            onClick = {
+                                                focusManager.clearFocus()
+                                                viewModel.executeSearch(recentQuery)
+                                            },
+                                            onDelete = { viewModel.removeRecentSearch(recentQuery) },
+                                            modifier = Modifier.staggeredEntrance(idx),
+                                        )
+                                    }
+                                }
                             }
                             item(key = "history_spacer") {
-                                Spacer(Modifier.height(16.dp))
+                                Spacer(Modifier.height(28.dp))
                             }
                         }
 
@@ -574,21 +591,21 @@ fun SearchScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(horizontal = 20.dp),
                             ) {
                                 Text(
                                     stringResource(R.string.search_explore),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    modifier = Modifier.padding(bottom = 16.dp),
                                 )
                                 EXPLORE_GENRES.chunked(2).forEachIndexed { rowIndex, rowGenres ->
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(bottom = 12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            .padding(bottom = 16.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     ) {
                                         rowGenres.forEachIndexed { cellIndex, genre ->
                                             BrowseCategoryTile(
@@ -598,7 +615,7 @@ fun SearchScreen(
                                                     focusManager.clearFocus()
                                                     viewModel.executeSearch(genre)
                                                 },
-                                                modifier = Modifier.weight(1f),
+                                                modifier = Modifier.weight(1f).staggeredEntrance(rowIndex * 2 + cellIndex),
                                             )
                                         }
                                         if (rowGenres.size == 1) Spacer(Modifier.weight(1f))
@@ -663,13 +680,13 @@ fun SearchScreen(
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                                .padding(horizontal = 20.dp, vertical = 8.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(
                                                 text = "Top results",
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = MaterialTheme.typography.headlineSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onBackground,
                                             )
@@ -820,7 +837,7 @@ private fun TopResultCard(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp)
             .combinedClickable(
                 onClick = onPlay,
                 onLongClick = onLongClick?.let { action ->
@@ -950,7 +967,7 @@ private fun SuggestionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (song != null) {
@@ -1049,7 +1066,12 @@ private fun buildHighlightedSuggestion(
     }
 }
 
-/** Cadence browse tile: surface container, 12dp radius, glyph artwork, label-lg. */
+/**
+ * Mock browse tile: 112dp tall, 16dp radius, full-bleed visual with a bottom
+ * gradient and the label pinned bottom-left. The app has no per-genre artwork,
+ * so the glyph stands in for the photo and the gradient runs between surface
+ * tones (label stays onSurface in both themes instead of white-on-scrim).
+ */
 @Composable
 private fun BrowseCategoryTile(
     genre: String,
@@ -1057,89 +1079,92 @@ private fun BrowseCategoryTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        shape = CadenceRadii.Default,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        interactionSource = interactionSource,
+        shape = CadenceRadii.Lg,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        modifier = modifier
+            .height(112.dp)
+            .expressivePressScale(interactionSource, targetScale = 0.95f),
     ) {
-        Column {
-            Box(
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ),
+                    ),
+                ),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
+                    .size(28.dp),
+            )
             Text(
                 text = genre,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             )
         }
     }
 }
 
+/** Mock recent-search chip: pill, label-md text, 44dp remove affordance. */
 @Composable
-private fun RecentSearchRow(
+private fun RecentSearchChip(
     text: String,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(CadenceRadii.Sm)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        interactionSource = interactionSource,
+        shape = CadenceRadii.Full,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.expressivePressScale(interactionSource, targetScale = 0.95f),
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CadenceRadii.Sm)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp),
         ) {
-            Icon(
-                Icons.Rounded.History,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 240.dp),
             )
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp),
-        )
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier.size(40.dp),
-        ) {
-            Icon(
-                Icons.Rounded.Close,
-                contentDescription = stringResource(R.string.search_remove_cd),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.search_remove_cd),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
@@ -1175,7 +1200,7 @@ private fun SearchResultRow(
                     onClick = onClick,
                     onLongClick = if (tab == SearchTab.TRACKS) onLongClick else onMenu,
                 )
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(modifier = Modifier.size(48.dp)) {
@@ -1226,7 +1251,7 @@ private fun SearchResultRow(
         }
         if (position == GroupPosition.TOP || position == GroupPosition.MIDDLE) {
             HorizontalDivider(
-                modifier = Modifier.padding(start = 76.dp, end = 16.dp),
+                modifier = Modifier.padding(start = 80.dp, end = 20.dp),
                 thickness = 0.5.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
             )

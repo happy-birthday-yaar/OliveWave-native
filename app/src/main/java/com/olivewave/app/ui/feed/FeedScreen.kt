@@ -754,7 +754,7 @@ fun FeedScreen(
                                 } else if (state.isMusicChipActive) {
                                     TrackRowsSkeleton(
                                         count = 3,
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                                     )
                                 } else HomeContainerSection {
                                     Column(verticalArrangement = Arrangement.spacedBy(CardTokens.sectionGap)) {
@@ -772,7 +772,7 @@ fun FeedScreen(
                                 item(key = "music_discovery_loading", contentType = "loading") {
                                     TrackRowsSkeleton(
                                         count = 4,
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                                     )
                                 }
                             }
@@ -796,7 +796,7 @@ fun FeedScreen(
                                     onClick = { viewModel.playTracksQueue(musicRecommendations, index, "Music") },
                                     onLongClick = { miniTrayTrack = trackTray(track, "Music", viewModel::playTrack) },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
                                     leading = {
                                         ArtworkImage(
                                             name = track.title,
@@ -1142,28 +1142,25 @@ fun FeedScreen(
                                                 onAddToQueueClick = { viewModel.enqueueRecentTracks(state.feedData.jumpBackIn) },
                                                 onLongClick = { sectionMenuTarget = "jump_back_in" to "Jump Back In" },
                                             )
-                                            // Cadence: recently played is a
-                                            // two-column compact card grid.
+                                            // ComfortFeed: recently played is a
+                                            // two-column grid, artwork above text.
                                             Column(
-                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                                                verticalArrangement = Arrangement.spacedBy(16.dp),
                                             ) {
                                                 state.feedData.jumpBackIn.take(6).withIndex().chunked(2).forEach { rowTracks ->
-                                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                                         rowTracks.forEach { (index, track) ->
-                                                            Row(
+                                                            Column(
                                                                 modifier = Modifier
                                                                     .weight(1f)
-                                                                    .clip(RoundedCornerShape(12.dp))
-                                                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                                                    .clickable { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) }
-                                                                    .padding(4.dp),
-                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                    .clickable { viewModel.playRecentQueue(state.feedData.jumpBackIn, index) },
                                                             ) {
                                                                 Box(
                                                                     Modifier
-                                                                        .size(48.dp)
-                                                                        .clip(RoundedCornerShape(8.dp)),
+                                                                        .fillMaxWidth()
+                                                                        .aspectRatio(1f)
+                                                                        .clip(RoundedCornerShape(16.dp)),
                                                                 ) {
                                                                     ArtworkImage(
                                                                         name = track.name,
@@ -1173,23 +1170,22 @@ fun FeedScreen(
                                                                         modifier = Modifier.fillMaxSize(),
                                                                     )
                                                                 }
-                                                                Column(Modifier.weight(1f).padding(start = 8.dp, end = 4.dp)) {
-                                                                    Text(
-                                                                        track.name,
-                                                                        style = MaterialTheme.typography.labelMedium,
-                                                                        fontWeight = FontWeight.SemiBold,
-                                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                                        maxLines = 1,
-                                                                        overflow = TextOverflow.Ellipsis,
-                                                                    )
-                                                                    Text(
-                                                                        track.artist.displayName,
-                                                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        maxLines = 1,
-                                                                        overflow = TextOverflow.Ellipsis,
-                                                                    )
-                                                                }
+                                                                Spacer(Modifier.height(8.dp))
+                                                                Text(
+                                                                    track.name,
+                                                                    style = MaterialTheme.typography.labelLarge,
+                                                                    fontWeight = FontWeight.SemiBold,
+                                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                                    maxLines = 1,
+                                                                    overflow = TextOverflow.Ellipsis,
+                                                                )
+                                                                Text(
+                                                                    track.artist.displayName,
+                                                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    maxLines = 1,
+                                                                    overflow = TextOverflow.Ellipsis,
+                                                                )
                                                             }
                                                         }
                                                         repeat(2 - rowTracks.size) { Spacer(Modifier.weight(1f)) }
@@ -1241,7 +1237,7 @@ fun FeedScreen(
                                             // Cadence: favorite artists are a
                                             // three-column portrait grid, not a row.
                                             Column(
-                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                             ) {
                                                 individualTopArtists.take(6).chunked(3).forEach { rowArtists ->
@@ -1348,7 +1344,7 @@ fun FeedScreen(
                                             val rowState = rememberLazyListState()
                                             LazyRow(
                                                 state = rowState,
-                                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                                contentPadding = PaddingValues(horizontal = 20.dp),
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                 flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
                                                     rowState,

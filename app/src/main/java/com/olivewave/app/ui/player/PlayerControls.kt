@@ -427,9 +427,9 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.SkipPrevious,
+                Icons.Rounded.FastRewind,
                 textContext.getString(R.string.desc_previous),
-                Modifier.size(28.dp).graphicsLayer { translationX = prevNudge.value },
+                Modifier.size(32.dp).graphicsLayer { translationX = prevNudge.value },
                 tint = sideContent,
             )
         }
@@ -489,7 +489,7 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
                         Icon(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             if (isPlaying) textContext.getString(R.string.wave_widget_pause) else textContext.getString(R.string.wave_widget_play),
-                            Modifier.size(30.dp),
+                            Modifier.size(32.dp),
                         )
                     }
                 }
@@ -507,9 +507,9 @@ internal fun MainControls(state: MusicPlayerState, player: MusicPlayer, isTransl
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.SkipNext,
+                Icons.Rounded.FastForward,
                 textContext.getString(R.string.desc_next),
-                Modifier.size(28.dp).graphicsLayer { translationX = nextNudge.value },
+                Modifier.size(32.dp).graphicsLayer { translationX = nextNudge.value },
                 tint = sideContent,
             )
         }
@@ -552,7 +552,7 @@ internal fun CadenceModeButton(
     val tint by animateColorAsState(if (active) activeColor else inactiveColor, label = "modeTint")
     Box(
         modifier = modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .clickable(
                 interactionSource = interaction,
@@ -744,7 +744,7 @@ private fun UtilityGlyphButton(
     )
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = hapticClick { onClick() })
             .graphicsLayer {

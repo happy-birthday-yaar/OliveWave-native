@@ -1339,7 +1339,8 @@ internal fun FullPlayer(
                 // Keep the compact artwork's measured area stable while the header fades.
                 Box(Modifier.then(
                     if (currentTab == FullPlayerTab.NOW_PLAYING && !canvasFullBleedEnabled) {
-                        Modifier.height(58.dp)
+                        // 58 dp header row + grabber band above it (MusicPlayer sheet).
+                        Modifier.height(74.dp)
                     } else Modifier,
                 )) {
                 androidx.compose.animation.AnimatedVisibility(
@@ -1359,6 +1360,24 @@ internal fun FullPlayer(
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        // Sheet grabber on Now Playing only: Queue has its own in its
+                        // panel, Lyrics opens with a nav row instead.
+                        if (currentTab == FullPlayerTab.NOW_PLAYING) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp, bottom = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Spacer(
+                                    Modifier
+                                        .width(40.dp)
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(playerForeground.copy(alpha = 0.30f)),
+                                )
+                            }
+                        }
                         Box(
                             Modifier
                                 .fillMaxWidth()
@@ -1383,7 +1402,7 @@ internal fun FullPlayer(
                                 }
                             }
                             if (currentTab == FullPlayerTab.NOW_PLAYING) {
-                                // Cadence header: chevron + Hide, no disc.
+                                // Stitch context header: chevron + Back, no disc.
                                 Row(
                                     modifier = Modifier
                                         .align(Alignment.CenterStart)
@@ -1393,42 +1412,49 @@ internal fun FullPlayer(
                                             indication = null,
                                             onClick = collapseAction,
                                         )
-                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        .padding(horizontal = 8.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
-                                        Icons.Rounded.ExpandMore,
+                                        Icons.Rounded.ArrowBack,
                                         contentDescription = textContext.getString(R.string.player_minimize_player),
                                         tint = headerBtnFg,
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                     Text(
-                                        text = stringResource(R.string.set_hide),
-                                        style = MaterialTheme.typography.labelLarge,
+                                        text = stringResource(R.string.storage_back),
+                                        style = MaterialTheme.typography.bodyLarge,
                                         color = headerBtnFg,
                                         maxLines = 1,
                                     )
                                 }
                             } else {
-                                LiquidGlassSurface(
-                                    onClick = collapseAction,
-                                    shape = CircleShape,
-                                    color = liquidGlassContainerColor(headerBtnColor),
-                                    contentColor = headerBtnFg,
-                                    glassModifier = Modifier.liquidGlassChrome(
-                                        CircleShape,
-                                        LocalLiquidGlass.current,
-                                        LiquidGlassPreset.FloatingControls,
-                                    ),
+                                // Stitch nav row, same chevron + label shape: Player.
+                                Row(
                                     modifier = Modifier
                                         .align(Alignment.CenterStart)
-                                        .size(48.dp),
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = collapseAction,
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
                                         Icons.Rounded.ArrowBack,
-                                        textContext.getString(R.string.player_back_to_player),
-                                        modifier = Modifier.size(22.dp),
+                                        contentDescription = textContext.getString(R.string.player_back_to_player),
+                                        tint = headerBtnFg,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Text(
+                                        text = "Player",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = headerBtnFg,
+                                        maxLines = 1,
                                     )
                                 }
                             }
@@ -1663,6 +1689,7 @@ internal fun FullPlayer(
                                     lyricsFontScale = lyricsFontScale,
                                     onLyricsFontScaleChange = onSetLyricsFontScale ?: {},
                                     controlsAutoHideSeconds = lyricsButtonsAutoHideSeconds,
+                                    onOpenQueue = { onTabChange(FullPlayerTab.QUEUE) },
                                     controlsVisibleState = lyricsControlsVisible,
                                     onControlsVisibleChange = { lyricsControlsVisible = it },
                                     translationLanguage = translationLanguage,
@@ -1749,6 +1776,12 @@ internal fun FullPlayer(
                                     state,
                                     player,
                                     bottomPadding = tabBottomInset,
+                                    progressState = progressState,
+                                    seekbarStyle = seekbarStyle,
+                                    wavySeekbarEnabled = wavySeekbarEnabled,
+                                    isLiked = isLiked,
+                                    onToggleLiked = onHeartClick,
+                                    onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .nestedScroll(queuePullDown)
@@ -2042,7 +2075,7 @@ internal fun FullPlayer(
                                             )
 
                                             Surface(
-                                                shape = RoundedCornerShape(16.dp),
+                                                shape = RoundedCornerShape(20.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f * sleeveAlpha),
                                                 tonalElevation = 0.dp,
                                                 // Cadence artwork sits flat on the canvas: no drop shadow.
@@ -2057,9 +2090,9 @@ internal fun FullPlayer(
                                             ) {
                                                 PlayerArtwork(
                                                     track = track,
-                                                    // The 16 dp clip is repeated inside: the canvas is a
+                                                    // The 20 dp clip is repeated inside: the canvas is a
                                                     // TextureView and must be clipped at its own layer too.
-                                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)),
                                                     corner = 0.dp,
                                                     canvas = if (showSleeveCanvas) canvas else null,
                                                     isPlaying = state.isPlaying,
@@ -2240,8 +2273,12 @@ internal fun FullPlayer(
                                             ) { title ->
                                                 Text(
                                                     title,
-                                                    // Cadence heading-lg-mobile: 22 sp bold, -0.3 sp tracking.
-                                                    style = MaterialTheme.typography.headlineMedium,
+                                                    // Stitch headline-md: 24 sp bold, 30 sp leading.
+                                                    style = MaterialTheme.typography.headlineMedium.copy(
+                                                        fontSize = 24.sp,
+                                                        lineHeight = 30.sp,
+                                                        letterSpacing = (-0.25).sp,
+                                                    ),
                                                     color = playerForeground,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
@@ -2358,7 +2395,7 @@ internal fun FullPlayer(
                                             }
                                         }
                                     }
-                                    Spacer(Modifier.height(16.dp))
+                                    Spacer(Modifier.height(28.dp))
                                     SeekBar(
                                         progressState = progressState,
                                         isPlaying = state.isPlaying,
@@ -2383,10 +2420,10 @@ internal fun FullPlayer(
                                             )
                                         },
                                     )
-                                    Spacer(Modifier.height(14.dp))
+                                    Spacer(Modifier.height(28.dp))
                                     MainControls(state, player, isTranslucent = isControlsTranslucent, design = nowPlayingDesign)
                                     }
-                                    Spacer(Modifier.height(18.dp))
+                                    Spacer(Modifier.height(28.dp))
                                     PlayerUtilityControls(
                                         state = state,
                                         player = player,

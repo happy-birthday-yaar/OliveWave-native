@@ -39,20 +39,23 @@ object CardTokens {
     val MIN_COVER_HEIGHT: Dp = 132.dp
     val MAX_COVER_HEIGHT: Dp = 200.dp
 
-    /** Soft corner radius for covers (Cadence md: 12dp). */
-    val coverCornerRadius: Dp = 12.dp
+    /** Card corner radius for covers (ComfortFeed/New md: 16dp). */
+    val coverCornerRadius: Dp = 16.dp
 
-    /** Corner radius for editorial containers: heroes and big feature cards. */
-    val heroCornerRadius: Dp = 24.dp
+    /** Corner radius for featured carousel cards (ComfortFeed/New lg: 20dp). */
+    val featuredCornerRadius: Dp = 20.dp
+
+    /** Corner radius for editorial hero containers (xl: 28dp). */
+    val heroCornerRadius: Dp = 28.dp
 
     /** Corner radius for grouped surfaces: community cards, shelf cards, menus. */
     val groupCornerRadius: Dp = 16.dp
 
-    /** Consistent horizontal gap between cards in a feed row (10-12dp). */
-    val cardGap: Dp = 12.dp
+    /** Consistent horizontal gap between cards in a feed row (md: 16dp). */
+    val cardGap: Dp = 16.dp
 
-    /** Vertical gap between feed sections (Cadence xl: 24dp). */
-    val sectionGap: Dp = 24.dp
+    /** Vertical gap between feed sections (section: 28dp). */
+    val sectionGap: Dp = 28.dp
 
     /** Vertical gap between cover artwork and text container. */
     val coverToTextGap: Dp = 8.dp

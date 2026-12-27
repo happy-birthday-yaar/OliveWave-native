@@ -29,7 +29,7 @@ fun ShelfSquareSkeletonRow(cardWidth: Dp = rememberSquareCardWidth(), count: Int
     val pulse = rememberSkeletonPulse()
     val coverHeight = cardWidth
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
         userScrollEnabled = false,
     ) {
@@ -51,7 +51,7 @@ fun ShelfWideSkeletonRow(cardWidth: Dp = rememberWideCardWidth(), count: Int = 3
     val pulse = rememberSkeletonPulse()
     val coverHeight = rememberCoverHeight()
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
         userScrollEnabled = false,
     ) {
@@ -72,7 +72,7 @@ fun ShelfWideSkeletonRow(cardWidth: Dp = rememberWideCardWidth(), count: Int = 3
 fun ShelfCommunitySkeletonRow(cardWidth: Dp, count: Int = 2) {
     val pulse = rememberSkeletonPulse()
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         userScrollEnabled = false,
     ) {

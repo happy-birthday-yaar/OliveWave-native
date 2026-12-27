@@ -197,7 +197,7 @@ internal fun ExpressiveGreetingHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (formattedDate.isNotBlank()) {
@@ -231,7 +231,7 @@ internal fun TasteStrip(
             onLongClick = onLongClick,
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 12.dp),
         ) {
@@ -286,8 +286,8 @@ internal fun PinnedChipsBar(
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+            .padding(vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -337,7 +337,7 @@ private fun FeedChip(
         onClick = onClick,
         shape = CircleShape,
         color = background,
-        modifier = Modifier.height(36.dp),
+        modifier = Modifier.height(44.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -365,7 +365,7 @@ internal fun QuickTilesGrid(
     androidx.compose.foundation.lazy.LazyRow(
         state = rowState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
             rowState,
@@ -391,7 +391,7 @@ internal fun QuickTilesLoadingSkeleton() {
     val pulse = rememberSkeletonPulse()
     val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHighest
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         userScrollEnabled = false,
     ) {
@@ -507,7 +507,7 @@ internal fun QuickPicksRows(
     }
     val columns = remember(tracks) { tracks.chunked(3) }
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.padding(top = 4.dp),
     ) {
@@ -541,7 +541,7 @@ internal fun QuickPicksRows(
                                 artist = ArtistHelper.primaryArtist(track.artist),
                                 embeddedUrl = track.artworkUrl,
                                 fallbackIcon = Icons.Rounded.MusicNote,
-                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
                             )
                             if (isCurrent && isPlaying) {
                                 PlayingWaveBars(

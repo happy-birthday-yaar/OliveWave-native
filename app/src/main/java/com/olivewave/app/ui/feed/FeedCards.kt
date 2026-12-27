@@ -295,6 +295,7 @@ internal fun FeaturedItemCard(
     onOpenAlbum: (title: String, artist: String, browseId: String) -> Unit,
     onTrackLongClick: (TrackMiniTrayData) -> Unit,
     onOpenPodcastShow: (String) -> Unit = {},
+    onPlayPlaylist: (YouTubePlaylistSummary) -> Unit = {},
 ) {
     when (shelfItem) {
         is HomeShelfItem.Track -> {
@@ -306,6 +307,7 @@ internal fun FeaturedItemCard(
                 caption = shelfItem.caption,
                 onClick = { onPlayTrack(track, shelfTitle) },
                 onLongClick = { onTrackLongClick(trackTray(track, shelfTitle, onPlayTrack)) },
+                onPlayClick = { onPlayTrack(track, shelfTitle) },
                 cardWidth = com.olivewave.app.ui.feed.cards.rememberFeaturedCardWidth(),
             )
         }
@@ -318,6 +320,7 @@ internal fun FeaturedItemCard(
                 caption = shelfItem.caption,
                 fallbackIcon = Icons.AutoMirrored.Rounded.QueueMusic,
                 onClick = { openPlaylistOrAlbum(p, onOpenFeedPlaylist, onOpenAlbum) },
+                onPlayClick = { onPlayPlaylist(p) },
                 cardWidth = com.olivewave.app.ui.feed.cards.rememberFeaturedCardWidth(),
             )
         }
@@ -340,6 +343,7 @@ internal fun FeaturedItemCard(
                 artworkUrl = ep.artworkUrl,
                 caption = shelfItem.caption,
                 onClick = { onPlayTrack(ep.toYouTubeMusicTrack(), shelfTitle) },
+                onPlayClick = { onPlayTrack(ep.toYouTubeMusicTrack(), shelfTitle) },
                 cardWidth = com.olivewave.app.ui.feed.cards.rememberFeaturedCardWidth(),
             )
         }
@@ -384,7 +388,7 @@ internal fun FeedMediaRow(
     val rowState = rememberLazyListState()
     LazyRow(
         state = rowState,
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
         flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
             rowState,

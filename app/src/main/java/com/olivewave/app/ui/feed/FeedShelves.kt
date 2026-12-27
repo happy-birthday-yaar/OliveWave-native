@@ -223,6 +223,7 @@ internal fun HomeShelfCard(
                 onOpenAlbum = onOpenAlbum,
                 onTrackLongClick = onTrackLongClick,
                 onOpenPodcastShow = onOpenPodcastShow,
+                onPlayPlaylist = onPlayPlaylist,
             )
         }
         return
@@ -289,6 +290,7 @@ internal fun HomeShelfCard(
                                 onOpenPodcastShow = onOpenPodcastShow,
                                 onTrackMenu = onTrackMenu,
                                 onPlayPodcastEpisode = { ep -> onPlayPodcastEpisode(ep, episodesInShelf, shelf.title) },
+                                onPlayPlaylist = onPlayPlaylist,
                                 squareCommunity = mixedCards,
                             )
                         }
@@ -309,6 +311,7 @@ internal fun NativeShelfItemCard(
     onOpenPodcastShow: (String) -> Unit = {},
     onTrackMenu: (YouTubeMusicTrack) -> Unit = {},
     onPlayPodcastEpisode: ((HomeShelfItem.PodcastEpisode) -> Unit)? = null,
+    onPlayPlaylist: (com.olivewave.app.data.music.YouTubePlaylistSummary) -> Unit = {},
     squareCommunity: Boolean = false,
 ) {
     val variant = com.olivewave.app.ui.feed.cards.selectCardVariant(shelfItem).let {
@@ -342,6 +345,7 @@ internal fun NativeShelfItemCard(
             onOpenAlbum = onOpenAlbum,
             onTrackLongClick = onTrackLongClick,
             onOpenPodcastShow = onOpenPodcastShow,
+            onPlayPlaylist = onPlayPlaylist,
         )
         com.olivewave.app.ui.feed.cards.HomeCardVariant.COMMUNITY -> {
             val item = shelfItem as? HomeShelfItem.Playlist ?: return
@@ -573,9 +577,9 @@ internal fun HomeContainerSection(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     Column(
-        // Rows and headers own their 16dp content padding, so the section adds
-        // none horizontally: every edge in the feed lines up on one 16dp margin.
-        // The 24dp top gap is the editorial air between sections; the rows
+        // Rows and headers own their 20dp page-margin padding, so the section
+        // adds none horizontally: every edge in the feed lines up on one margin.
+        // The 28dp top gap is the editorial air between sections; the rows
         // already carry their own bottom text area, so no dead band follows.
         modifier = modifier
             .fillMaxWidth()

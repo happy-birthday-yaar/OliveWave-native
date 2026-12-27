@@ -44,6 +44,7 @@ class AlbumViewModel @Inject constructor(
     private val playlistRepository: PlaylistRepository,
     private val musicPlayer: MusicPlayer,
     private val settingsPreferences: SettingsPreferences,
+    private val downloadManager: com.olivewave.app.data.download.TrackDownloadManager,
 ) : ViewModel() {
 
     val settings: StateFlow<MiscSettings> = settingsPreferences.settings
@@ -114,6 +115,22 @@ class AlbumViewModel @Inject constructor(
                 shuffled,
                 0,
                 sourceLabel = "${state.data.title} — ${state.data.artist}",
+            )
+        }
+    }
+
+    /** Queue every track for offline download; the manager dedupes tracks
+     *  already downloading or downloaded, so re-tapping is a no-op. */
+    fun downloadAlbum() {
+        val data = (_uiState.value as? AlbumUiState.Success)?.data ?: return
+        data.tracks.forEach { track ->
+            downloadManager.downloadTrack(
+                title = track.title,
+                artist = track.artist.takeIf { it.isNotBlank() } ?: data.artist,
+                album = data.title,
+                artworkUrl = track.artworkUrl ?: data.artworkUrl,
+                videoId = track.videoId,
+                durationMs = track.durationMs,
             )
         }
     }

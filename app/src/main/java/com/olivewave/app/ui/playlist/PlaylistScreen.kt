@@ -263,7 +263,7 @@ fun PlaylistScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -326,7 +326,7 @@ fun PlaylistScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -370,7 +370,7 @@ fun PlaylistScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 4.dp),
             ) {
                 Row(
                     modifier = Modifier
@@ -509,6 +509,20 @@ fun PlaylistScreen(
                 regularPlaylists.forEach { add(LibraryRow.Local(it)) }
             }
 
+            // Mock "Recently Added" grid: the four newest dated playlists,
+            // only in the unfiltered library view (search/filter already
+            // narrows the list directly below it).
+            val recentlyAddedPlaylists = remember(state.playlists, searchQuery, selectedFilter) {
+                if (searchQuery.isBlank() && selectedFilter == PlaylistFilter.ALL) {
+                    state.playlists
+                        .filter { it.createdAtMillis > 0L }
+                        .sortedByDescending { it.createdAtMillis }
+                        .take(4)
+                } else {
+                    emptyList()
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -526,7 +540,7 @@ fun PlaylistScreen(
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 20.dp),
                     ) {
                         if (state.isGenerating) {
                             item(key = "generationProgress", contentType = "generationProgress") {
@@ -559,13 +573,54 @@ fun PlaylistScreen(
                             }
                         }
 
+                        if (recentlyAddedPlaylists.isNotEmpty()) {
+                            item(key = "recently_added", contentType = "recently_added") {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 28.dp)
+                                        .staggeredEntrance(0),
+                                ) {
+                                    // No "See All" action: the full library
+                                    // list is directly below this grid.
+                                    Text(
+                                        text = "Recently Added",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                    )
+                                    Spacer(Modifier.height(16.dp))
+                                    val recentlyAddedRows = recentlyAddedPlaylists.chunked(2)
+                                    recentlyAddedRows.forEachIndexed { rowIndex, rowPlaylists ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                        ) {
+                                            rowPlaylists.forEachIndexed { cellIndex, playlist ->
+                                                RecentlyAddedTile(
+                                                    playlist = playlist,
+                                                    onClick = { onOpenPlaylist(playlist.id) },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .staggeredEntrance(rowIndex * 2 + cellIndex),
+                                                )
+                                            }
+                                            if (rowPlaylists.size == 1) Spacer(Modifier.weight(1f))
+                                        }
+                                        if (rowIndex < recentlyAddedRows.lastIndex) {
+                                            Spacer(Modifier.height(16.dp))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         itemsIndexed(
                             items = libraryRows,
                             key = { _, row -> row.key },
                         ) { index, row ->
                             val showDivider = index < libraryRows.lastIndex
                             when (row) {
-                                LibraryRow.Downloads -> Box(Modifier.animateItem()) {
+                                LibraryRow.Downloads -> Box(Modifier.animateItem().staggeredEntrance(index)) {
                                     DownloadsHeroCard(
                                         downloadedCount = downloadedCount,
                                         onClick = viewModel::openDownloads,

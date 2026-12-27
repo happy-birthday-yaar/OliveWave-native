@@ -221,7 +221,7 @@ internal fun FeedLoadingSkeleton() {
         item {
             // Greeting masthead: eyebrow line then the oversized greeting.
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.width(104.dp).height(12.dp).skeletonTone(pulse, RoundedCornerShape(4.dp)))
@@ -231,7 +231,7 @@ internal fun FeedLoadingSkeleton() {
         item {
             // Quick tiles: artwork square with one quiet text line.
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 userScrollEnabled = false,
             ) {
@@ -247,13 +247,13 @@ internal fun FeedLoadingSkeleton() {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 18.dp)
+                        .padding(horizontal = 20.dp)
                         .width((150 + row * 30).dp)
                         .height(22.dp)
                         .skeletonTone(pulse, RoundedCornerShape(6.dp)),
                 )
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     userScrollEnabled = false,
                 ) {

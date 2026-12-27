@@ -150,6 +150,8 @@ private fun LiquidNavigationBarContent(
 
     val ink = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
     // Resting tabs recede: the lens and the active glyph carry the single focus.
+    // The active glyph is the lime accent (primary), as in the floating dock.
+    val activeInk = MaterialTheme.colorScheme.primary
     val neutralInk = ink.copy(alpha = 0.72f)
     val pageColor = MaterialTheme.colorScheme.background
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -219,7 +221,8 @@ private fun LiquidNavigationBarContent(
                 Box(Modifier.matchParentSize().background(surfaceColor, CircleShape)
                     .frostedNavigationGlass(pageState, CircleShape, railTint, blurRadius = 1.5.dp))
                 NavigationGlyphs(
-                    items, selectedIndex, captionIndex, compact, ink, ink,
+                    items, selectedIndex, captionIndex, compact, ink,
+                    if (pressed) neutralInk else activeInk,
                     captured = true, onSelect = {}, modifier = Modifier.fillMaxSize().padding(4.dp),
                 )
             }
@@ -286,7 +289,7 @@ private fun LiquidNavigationBarContent(
             ) {
                 NavigationGlyphs(
                     items, selectedIndex, captionIndex, compact,
-                    neutralInk, if (pressed) neutralInk else ink,
+                    neutralInk, if (pressed) neutralInk else activeInk,
                     captured = false, onSelect = { select(it) }, modifier = Modifier.fillMaxSize(),
                 )
                 Box(

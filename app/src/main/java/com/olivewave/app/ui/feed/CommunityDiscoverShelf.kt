@@ -60,7 +60,7 @@ internal fun CommunityDiscoverShelf(
             LazyRow(
                 state = rowState,
                 flingBehavior = rememberSnapFlingBehavior(rowState, snapPosition = SnapPosition.Start),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
                 modifier = Modifier.padding(top = 10.dp).onGloballyPositioned {
                     val bounds = it.boundsInWindow()
@@ -87,6 +87,7 @@ internal fun CommunityDiscoverShelf(
                             artworkUrl = item.cardData?.largeArtworkUrl ?: item.track.artworkUrl,
                             caption = item.caption,
                             onClick = { onPlayTrack(item.track, shelf.title) },
+                            onPlayClick = { onPlayTrack(item.track, shelf.title) },
                             onLongClick = { onTrackLongClick(item.track) },
                             onMenuClick = { onTrackMenu(item.track) },
                             cardWidth = width, isVisible = visible,

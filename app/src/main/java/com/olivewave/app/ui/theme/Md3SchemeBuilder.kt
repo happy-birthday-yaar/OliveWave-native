@@ -398,8 +398,8 @@ object Md3SchemeBuilder {
 
     /**
      * Cadence (Stitch design system) dark scheme: iOS tonal surface stepping
-     * (background -> surface -> surface-elevated) with the crimson accent
-     * reserved for primary actions and active playback.
+     * (background -> surface -> surface-elevated) with the OliveWave lime
+     * accent reserved for primary actions and active playback.
      */
     fun buildCadenceDarkScheme(amoled: Boolean = false): ColorScheme {
         val bg = if (amoled) Color.Black else CadenceColors.DarkBackground
@@ -409,10 +409,10 @@ object Md3SchemeBuilder {
             primaryContainer = CadenceColors.DarkPrimaryContainer,
             onPrimaryContainer = CadenceColors.DarkOnPrimaryContainer,
 
-            secondary = Color(0xFFFFB3BF),
-            onSecondary = Color(0xFF3F0010),
-            secondaryContainer = Color(0xFF5C1A24),
-            onSecondaryContainer = Color(0xFFFFD9DE),
+            secondary = Color(0xFF38E5B7),
+            onSecondary = Color(0xFF012226),
+            secondaryContainer = Color(0xFF06474F),
+            onSecondaryContainer = Color(0xFF67F8D8),
 
             tertiary = Color(0xFFC7C7CC),
             onTertiary = Color(0xFF1C1C1E),
@@ -455,10 +455,10 @@ object Md3SchemeBuilder {
         primaryContainer = CadenceColors.LightPrimaryContainer,
         onPrimaryContainer = CadenceColors.LightOnPrimaryContainer,
 
-        secondary = Color(0xFFB3202E),
+        secondary = Color(0xFF014D56),
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFFFDADF),
-        onSecondaryContainer = Color(0xFF41000A),
+        secondaryContainer = Color(0xFF9FF2E2),
+        onSecondaryContainer = Color(0xFF012226),
 
         tertiary = Color(0xFF5A5A5E),
         onTertiary = Color.White,

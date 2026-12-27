@@ -22,7 +22,7 @@ enum class AccentMode(val storageValue: String) {
     DYNAMIC("dynamic"),
     MONOCHROME("monochrome"),
 
-    /** Cadence (Stitch) design: iOS neutrals with the crimson accent. */
+    /** Cadence (Stitch) design: iOS neutrals with the OliveWave lime accent. */
     CADENCE("cadence");
 
     companion object {

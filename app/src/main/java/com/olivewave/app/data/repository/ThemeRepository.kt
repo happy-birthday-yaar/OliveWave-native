@@ -308,7 +308,7 @@ class ThemeRepository @Inject constructor(
             mode = prefs.accentMode,
             accentColorHex = when {
                 isOliveWave -> "#C9FB00"
-                prefs.accentMode == AccentMode.CADENCE -> "#FF4D6A"
+                prefs.accentMode == AccentMode.CADENCE -> "#C9FB00"
                 else -> prefs.accentColor
             },
             useCustomFont = misc.useCustomFont,
@@ -332,7 +332,7 @@ class ThemeRepository @Inject constructor(
             colorScheme = Md3SchemeBuilder.buildCadenceDarkScheme(),
             amoled = false,
             mode = AccentMode.CADENCE,
-            accentColorHex = "#FF4D6A",
+            accentColorHex = "#C9FB00",
 
             useCustomFont = true,
             liquidGlass = false,

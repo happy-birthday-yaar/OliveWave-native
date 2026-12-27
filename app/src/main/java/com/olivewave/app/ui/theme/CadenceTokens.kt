@@ -6,9 +6,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Cadence design tokens, ported 1:1 from the Stitch design system
- * (cadence_design_system.md). Surfaces are iOS tonal neutrals; the crimson
- * accent is reserved for active playback, primary actions and links.
+ * Cadence design tokens, from the Stitch design system
+ * (cadence_design_system.md) with the accent swapped to OliveWave's brand
+ * lime/olive. Surfaces are iOS tonal neutrals; the OliveWave accent is
+ * reserved for active playback, primary actions and links.
  *
  * These live beside the Material scheme instead of replacing it: the M3
  * ColorScheme is built from these values in Md3SchemeBuilder, so every screen
@@ -24,10 +25,10 @@ object CadenceColors {
     val DarkOnSurface = Color(0xFFF5F5F7)
     val DarkOnSurfaceSecondary = Color(0xFFAEAEB2)
     val DarkOnSurfaceMuted = Color(0xFF8E8E93)
-    val DarkPrimary = Color(0xFFFF4D6A)
-    val DarkOnPrimary = Color(0xFF0F0003)
-    val DarkPrimaryContainer = Color(0xFF4A121C)
-    val DarkOnPrimaryContainer = Color(0xFFFFD6DC)
+    val DarkPrimary = Color(0xFFC9FB00)
+    val DarkOnPrimary = Color(0xFF012226)
+    val DarkPrimaryContainer = Color(0xFF2E3B00)
+    val DarkOnPrimaryContainer = Color(0xFFD6FF38)
     val DarkDivider = Color(0xFF38383A)
     val DarkDisabled = Color(0xFF48484A)
     val DarkOnDisabled = Color(0xFFB6B6B9)
@@ -46,10 +47,10 @@ object CadenceColors {
     val LightOnSurface = Color(0xFF1C1C1E)
     val LightOnSurfaceSecondary = Color(0xFF636366)
     val LightOnSurfaceMuted = Color(0xFF6E6E73)
-    val LightPrimary = Color(0xFFD60017)
+    val LightPrimary = Color(0xFF486300)
     val LightOnPrimary = Color(0xFFFFFFFF)
-    val LightPrimaryContainer = Color(0xFFFFE5E8)
-    val LightOnPrimaryContainer = Color(0xFF5C000A)
+    val LightPrimaryContainer = Color(0xFFE0FE5B)
+    val LightOnPrimaryContainer = Color(0xFF012226)
     val LightDivider = Color(0xFFD1D1D6)
     val LightDisabled = Color(0xFFC7C7CC)
     val LightOnDisabled = Color(0xFF48484A)

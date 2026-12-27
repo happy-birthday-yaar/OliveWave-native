@@ -323,7 +323,7 @@ private fun FloatingNavItem(
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor by animateColorAsState(
-        // Cadence: active destination is the crimson glyph itself; the disc
+        // Cadence: active destination is the lime glyph itself; the disc
         // behind it is only a soft tint, never a solid container.
         targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
         animationSpec = ExpressiveMotion.effectsDefault(),

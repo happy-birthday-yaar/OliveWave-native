@@ -310,7 +310,7 @@ internal fun AccentPresetGrid(
                 Modifier.fillMaxSize().background(Color(0xFF0A0A0C)),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(24.dp).background(Color(0xFFFF4D6A), CircleShape))
+                Box(Modifier.size(24.dp).background(Color(0xFFC9FB00), CircleShape))
             }
         }
         ColorTile(

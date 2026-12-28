@@ -52,7 +52,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
@@ -87,6 +86,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,6 +129,7 @@ import com.olivewave.app.ui.common.TrackMiniTraySheet
 import com.olivewave.app.ui.common.safeDrawingBottomPadding
 import com.olivewave.app.ui.common.safeHorizontalContentPadding
 import com.olivewave.app.ui.common.adaptiveContentWidth
+import com.olivewave.app.ui.home.ProfileAvatar
 import com.olivewave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.olivewave.app.ui.theme.CadenceRadii
 
@@ -234,32 +235,48 @@ fun SearchScreen(
                     .padding(horizontal = 20.dp)
                     .padding(top = 8.dp, bottom = 12.dp),
             ) {
-                // iOS-style large title; Search is a pushed route, so back stays.
+                // Mock nav row: Search is a pushed route, so back stays above the
+                // iOS-style large title header ("Discover" eyebrow + avatar).
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     HeaderActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, textContext.getString(R.string.storage_back), onBack)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(R.string.search_cd),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(4.dp))
 
-                // Apple Music search bar: 48dp field, 12dp radius, Cancel while editing.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val pillBg = MaterialTheme.colorScheme.surfaceContainerHigh
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Discover",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = stringResource(R.string.search_cd),
+                            style = MaterialTheme.typography.displayMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    ProfileAvatar(avatarUrl = null, modifier = Modifier.size(44.dp))
+                }
 
+                Spacer(Modifier.height(8.dp))
+
+                // Stitch search bar: 48dp field, 16dp radius, lowest container with a
+                // hairline outline that turns into a 2dp primary ring while editing.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val fieldShape = RoundedCornerShape(16.dp)
+                    val fieldContainer = MaterialTheme.colorScheme.surfaceContainerLowest
 
                     BasicTextField(
                         value = state.query,
@@ -292,16 +309,19 @@ fun SearchScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(CadenceRadii.Default)
-                                    .background(pillBg)
-                                    .then(
-                                        if (searchFocused) {
-                                            Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CadenceRadii.Default)
+                                    .shadow(1.dp, fieldShape)
+                                    .clip(fieldShape)
+                                    .background(fieldContainer)
+                                    .border(
+                                        width = if (searchFocused) 2.dp else 1.dp,
+                                        color = if (searchFocused) {
+                                            MaterialTheme.colorScheme.primary
                                         } else {
-                                            Modifier
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                         },
+                                        shape = fieldShape,
                                     )
-                                    .padding(horizontal = 16.dp),
+                                    .padding(start = 16.dp, end = if (state.query.isEmpty()) 12.dp else 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
@@ -310,10 +330,10 @@ fun SearchScreen(
                                     tint = if (state.query.isNotEmpty()) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.70f)
+                                        MaterialTheme.colorScheme.onSurfaceVariant
                                     },
                                     modifier = Modifier
-                                        .size(20.dp)
+                                        .size(22.dp)
                                         .clickable(enabled = state.query.isNotBlank()) {
                                             focusManager.clearFocus()
                                             viewModel.searchNow()
@@ -328,7 +348,7 @@ fun SearchScreen(
                                         Text(
                                             text = stringResource(R.string.search_hint_yt),
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -338,13 +358,13 @@ fun SearchScreen(
                                 if (state.query.isNotEmpty()) {
                                     IconButton(
                                         onClick = viewModel::clearQuery,
-                                        modifier = Modifier.size(28.dp),
+                                        modifier = Modifier.size(44.dp),
                                     ) {
                                         Icon(
-                                            Icons.Rounded.Clear,
+                                            Icons.Rounded.Close,
                                             contentDescription = stringResource(R.string.search_clear_cd),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                     }
                                 }
@@ -611,6 +631,7 @@ fun SearchScreen(
                                             BrowseCategoryTile(
                                                 genre = genre,
                                                 icon = BROWSE_GENRE_ICONS[(rowIndex * 2 + cellIndex) % BROWSE_GENRE_ICONS.size],
+                                                accentIndex = rowIndex * 2 + cellIndex,
                                                 onClick = {
                                                     focusManager.clearFocus()
                                                     viewModel.executeSearch(genre)
@@ -1069,23 +1090,32 @@ private fun buildHighlightedSuggestion(
 /**
  * Mock browse tile: 112dp tall, 16dp radius, full-bleed visual with a bottom
  * gradient and the label pinned bottom-left. The app has no per-genre artwork,
- * so the glyph stands in for the photo and the gradient runs between surface
- * tones (label stays onSurface in both themes instead of white-on-scrim).
+ * so a rotated tonal container gradient stands in for the photo with the
+ * glyph top-end (label stays onSurface in both themes instead of white-on-scrim).
  */
 @Composable
 private fun BrowseCategoryTile(
     genre: String,
     icon: ImageVector,
+    accentIndex: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val scheme = MaterialTheme.colorScheme
+    val tints = listOf(
+        scheme.primaryContainer to scheme.onPrimaryContainer,
+        scheme.secondaryContainer to scheme.onSecondaryContainer,
+        scheme.tertiaryContainer to scheme.onTertiaryContainer,
+    )
+    val (tint, onTint) = tints[accentIndex.mod(tints.size)]
+    val base = scheme.surfaceContainerHighest
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = CadenceRadii.Lg,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = tint,
+        contentColor = scheme.onSurface,
         modifier = modifier
             .height(112.dp)
             .expressivePressScale(interactionSource, targetScale = 0.95f),
@@ -1094,27 +1124,22 @@ private fun BrowseCategoryTile(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.surfaceContainerHigh,
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                        ),
-                    ),
+                    Brush.verticalGradient(listOf(tint, base)),
                 ),
         ) {
             Icon(
                 icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+                tint = onTint.copy(alpha = 0.6f),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
-                    .size(28.dp),
+                    .size(36.dp),
             )
             Text(
                 text = genre,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

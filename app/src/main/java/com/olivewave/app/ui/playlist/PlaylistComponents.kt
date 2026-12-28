@@ -45,6 +45,7 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.foundation.clickable
@@ -92,6 +93,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -200,4 +202,105 @@ internal fun EmptyState() {
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxSize().padding(32.dp),
     )
+}
+
+private data class LibraryCategoryRow(
+    val label: String,
+    val icon: ImageVector,
+    val filter: PlaylistFilter? = null,
+)
+
+/**
+ * Stitch Library mock's grouped "Library categories" card: one lowest-container
+ * surface, divided rows, primary glyph + bodyLarge label + chevron. Rows are the
+ * real library filters; the last row opens Downloads. `Artists / Albums / Songs`
+ * from the mock have no destination behind this screen, so the library's own
+ * filter categories stand in for them.
+ */
+@Composable
+internal fun LibraryCategoryCard(
+    activeFilter: PlaylistFilter,
+    spotifyEnabled: Boolean,
+    downloadedCount: Int,
+    onSelectFilter: (PlaylistFilter) -> Unit,
+    onOpenDownloads: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val playlistsLabel = "Playlists"
+    val likedLabel = stringResource(R.string.wave_widget_playlist_liked)
+    val generatedLabel = stringResource(R.string.pl_filter_generated)
+    val ytMusicLabel = stringResource(R.string.pl_filter_ytmusic)
+    val spotifyLabel = stringResource(R.string.pl_filter_spotify)
+    val rows = buildList {
+        add(LibraryCategoryRow(playlistsLabel, Icons.AutoMirrored.Rounded.QueueMusic, PlaylistFilter.ALL))
+        add(LibraryCategoryRow(likedLabel, Icons.Rounded.Favorite, PlaylistFilter.LIKED))
+        add(LibraryCategoryRow(generatedLabel, Icons.Rounded.AutoAwesome, PlaylistFilter.GENERATED))
+        add(LibraryCategoryRow(ytMusicLabel, Icons.Rounded.CloudSync, PlaylistFilter.YTMUSIC))
+        if (spotifyEnabled) {
+            add(LibraryCategoryRow(spotifyLabel, Icons.Rounded.MusicNote, PlaylistFilter.SPOTIFY))
+        }
+        add(LibraryCategoryRow("Downloaded", Icons.Rounded.Download))
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 1.dp,
+        tonalElevation = 0.dp,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            rows.forEachIndexed { index, row ->
+                val isActive = row.filter == activeFilter
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clickable {
+                            if (row.filter != null) onSelectFilter(row.filter) else onOpenDownloads()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        row.icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Text(
+                        text = row.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (row.filter == null && downloadedCount > 0) {
+                        Text(
+                            text = stringResource(R.string.pd_track_count, downloadedCount),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                if (index < rows.lastIndex) {
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    )
+                }
+            }
+        }
+    }
 }

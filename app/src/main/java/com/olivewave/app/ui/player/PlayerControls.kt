@@ -140,6 +140,7 @@ import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
@@ -658,9 +659,7 @@ internal fun PlayerUtilityControls(
     val foreground = LocalPlayerForeground.current
     val solidContent = LocalPlayerButtonContent.current
     val content = if (isTranslucent) foreground else (solidContent ?: colors.onSurfaceVariant)
-    val pillContainer = if (isTranslucent) content.copy(alpha = 0.14f) else colors.surface
-    val pillContent = if (isTranslucent) content else colors.onSurface
-    // Keep the pill's active state: it switches to the tune glyph when the
+    // Keep the audio action's active state: it switches to the tune glyph when the
     // equalizer, Auto EQ, speed or pitch is doing something.
     val eqEnabled by remember(player) { player.isEqualizerEnabled }
         .collectAsStateWithLifecycle(initialValue = false)
@@ -674,90 +673,95 @@ internal fun PlayerUtilityControls(
         else -> textContext.getString(R.string.player_audio_controls)
     }
 
-    // Cadence utility bar: lyrics, audio output, queue. Shuffle and repeat
-    // moved up into the transport row, so nothing is lost here.
+    // Cadence footer: quiet icon-over-label actions. Lyrics and Up Next flank
+    // Audio controls so the existing audio sheet stays one tap away.
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UtilityGlyphButton(
-            icon = Icons.Rounded.FormatQuote,
+        UtilityLabelButton(
+            icon = Icons.Rounded.Lyrics,
+            label = "Lyrics",
             description = textContext.getString(R.string.player_show_lyrics_cd),
             tint = content,
+            highlighted = false,
             onClick = onOpenLyrics,
+            modifier = Modifier.weight(1f),
         )
-        Surface(
-            onClick = hapticClick { onOpenAudioControls() },
-            shape = CircleShape,
-            color = pillContainer,
-            contentColor = pillContent,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier.semantics {
-                selected = isCustomAudio
-                stateDescription = audioDescription
-            },
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    if (isCustomAudio) Icons.Rounded.Tune else Icons.Rounded.VolumeUp,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = textContext.getString(R.string.player_audio_controls),
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                )
-            }
-        }
-        UtilityGlyphButton(
+        UtilityLabelButton(
+            icon = if (isCustomAudio) Icons.Rounded.Tune else Icons.Rounded.VolumeUp,
+            label = textContext.getString(R.string.player_audio_controls),
+            description = audioDescription,
+            tint = content,
+            highlighted = isCustomAudio,
+            onClick = onOpenAudioControls,
+            modifier = Modifier.weight(1f),
+        )
+        UtilityLabelButton(
             icon = Icons.Rounded.QueueMusic,
+            label = "Up Next",
             description = textContext.getString(R.string.player_playing_queue),
             tint = content,
+            highlighted = false,
             onClick = onOpenQueue,
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
-/** Quiet 40 dp utility glyph: no container, only a press scale. */
+/** Cadence footer action: 24 dp glyph over a label-sm caption. */
 @Composable
-private fun UtilityGlyphButton(
+private fun UtilityLabelButton(
     icon: ImageVector,
+    label: String,
     description: String,
     tint: Color,
+    highlighted: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.86f else 1f,
+        targetValue = if (pressed) 0.9f else 1f,
         animationSpec = ExpressiveMotion.spatialSpring(),
         label = "utilityPress",
     )
-    Box(
-        modifier = Modifier
-            .size(48.dp)
+    val resolvedTint = if (highlighted) MaterialTheme.colorScheme.primary else tint
+    Column(
+        modifier = modifier
+            .heightIn(min = 56.dp)
             .clip(CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = hapticClick { onClick() })
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            },
-        contentAlignment = Alignment.Center,
+            }
+            .semantics {
+                selected = highlighted
+                stateDescription = description
+            }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = tint.copy(alpha = 0.85f),
-            modifier = Modifier.size(22.dp),
+            tint = resolvedTint,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = resolvedTint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }

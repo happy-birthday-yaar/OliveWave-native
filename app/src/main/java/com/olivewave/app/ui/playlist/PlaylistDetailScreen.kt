@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
@@ -62,7 +63,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material.icons.rounded.Search
@@ -107,6 +108,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -382,7 +384,7 @@ fun PlaylistDetailScreen(
                 top = 0.dp,
                 bottom = FloatingNavDefaults.contentBottomPadding(),
             ),
-            verticalArrangement = Arrangement.spacedBy(GroupGap),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .adaptiveContentWidth(maxWidth = 860.dp)
@@ -397,13 +399,12 @@ fun PlaylistDetailScreen(
                         .padding(horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // Centered cover hero: artwork carries the color, the page
-                    // stays on the Cadence tonal canvas (no full-bleed parallax).
+                    // Centered cover hero: 240dp artwork carries the color, the
+                    // page stays on the tonal canvas.
                     Box(
                         modifier = Modifier
-                            .widthIn(max = 340.dp)
-                            .fillMaxWidth()
-                            .aspectRatio(1f),
+                            .size(240.dp)
+                            .shadow(16.dp, CadenceRadii.Lg),
                     ) {
                         PlaylistCover(
                             playlist = playlist,
@@ -414,7 +415,7 @@ fun PlaylistDetailScreen(
 
                     Spacer(Modifier.height(CadenceSpacing.Base))
 
-                    // Big Bold Playlist Title (centered, Apple Music style)
+                    // Big playlist title (centered)
                     Text(
                         text = playlist.title,
                         style = MaterialTheme.typography.headlineLarge,
@@ -428,7 +429,7 @@ fun PlaylistDetailScreen(
 
                     Spacer(Modifier.height(CadenceSpacing.Xs))
 
-                    // Curator / metadata line: Playlist • N songs • duration • date.
+                    // Curator / metadata line: date · N songs · duration · source.
                     val trackCount = if (playlist.isYouTubeOnly) {
                         playlist.remoteTrackCount ?: playlist.tracks.size
                     } else {
@@ -439,12 +440,21 @@ fun PlaylistDetailScreen(
                     }
                     val metaTail = listOfNotNull(
                         formatPlaylistDuration(totalDurationMs).takeIf { it.isNotBlank() },
-                        formatDate(playlist.createdAtMillis),
                         stringResource(R.string.pd_yt_only).takeIf { playlist.isYouTubeOnly },
-                    ).joinToString(" \u2022 ")
+                    ).joinToString(" \u00B7 ")
+                    val metaDate = remember(playlist.createdAtMillis) { formatDate(playlist.createdAtMillis) }
+                    val metaLine = buildList {
+                        if (metaDate.isNotBlank()) add(metaDate)
+                        add(stringResource(R.string.pd_track_count, trackCount))
+                        if (metaTail.isNotBlank()) add(metaTail)
+                    }.joinToString(" \u00B7 ")
                     Text(
-                        text = "Playlist \u2022 " + stringResource(R.string.pd_subtitle_local, trackCount, metaTail),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        text = metaLine.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontFeatureSettings = "tnum",
+                            letterSpacing = 0.6.sp,
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
@@ -454,17 +464,18 @@ fun PlaylistDetailScreen(
                         Spacer(Modifier.height(CadenceSpacing.Xs))
                         Text(
                             text = playlist.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            maxLines = 3,
+                            maxLines = 4,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = CadenceSpacing.Sm),
                         )
                     }
 
                     Spacer(Modifier.height(CadenceSpacing.Lg))
 
-                    // Key actions: labelled Play (primary) + Shuffle (tonal) pills.
+                    // Key actions: labelled Play (primary) + Shuffle (tonal) buttons.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
@@ -481,13 +492,13 @@ fun PlaylistDetailScreen(
                                     )
                                 }
                             },
-                            shape = CadenceRadii.Full,
+                            shape = CadenceRadii.Default,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
@@ -495,7 +506,7 @@ fun PlaylistDetailScreen(
                             Icon(
                                 if (isThisPlaylistPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
@@ -530,12 +541,12 @@ fun PlaylistDetailScreen(
                                     )
                                 }
                             },
-                            shape = CadenceRadii.Full,
+                            shape = CadenceRadii.Default,
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = if (isThisPlaylistPlaying && playbackState.shuffleEnabled) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                    MaterialTheme.colorScheme.surfaceContainer
                                 },
                                 contentColor = if (isThisPlaylistPlaying && playbackState.shuffleEnabled) {
                                     MaterialTheme.colorScheme.onPrimary
@@ -543,7 +554,8 @@ fun PlaylistDetailScreen(
                                     MaterialTheme.colorScheme.primary
                                 },
                             ),
-                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                            elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
@@ -849,10 +861,18 @@ fun PlaylistDetailScreen(
                     val origIdx = displayTrackIndices.getOrElse(index) { index }
                     val stableKey = "track_${origIdx}_${track.url.ifBlank { "${track.name}_${track.artist}" }}"
 
+                    val rowShape = RoundedCornerShape(
+                        topStart = if (index == 0) 12.dp else 0.dp,
+                        topEnd = if (index == 0) 12.dp else 0.dp,
+                        bottomStart = if (index == displayTracks.lastIndex) 12.dp else 0.dp,
+                        bottomEnd = if (index == displayTracks.lastIndex) 12.dp else 0.dp,
+                    )
                     Box(
                         modifier = Modifier
                             .animateItem()
                             .zIndex(if (isDragging) 1f else 0f)
+                            .clip(rowShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                             .graphicsLayer {
                                 translationY = if (isDragging) dragOffsetY else 0f
                                 shadowElevation = if (isDragging) 18f else 0f
@@ -1014,7 +1034,6 @@ fun PlaylistDetailScreen(
                             HorizontalDivider(
                                 thickness = 0.5.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.padding(horizontal = CadenceSpacing.Base),
                             )
                         }
                         }
@@ -1045,13 +1064,16 @@ fun PlaylistDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Text-style back affordance (Cadence detail header).
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onBack()
-                    },
-                    modifier = Modifier.size(40.dp),
+                // Text-style back affordance (detail header).
+                Row(
+                    modifier = Modifier
+                        .clip(CadenceRadii.Default)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onBack()
+                        }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
@@ -1059,26 +1081,21 @@ fun PlaylistDetailScreen(
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp),
                     )
+                    Spacer(Modifier.width(2.dp))
+                    Text(
+                        text = stringResource(R.string.pd_back_cd),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
 
-                // Centered contextual label; swaps to the playlist title on scroll.
+                // Centered contextual title shown once the hero scrolls away.
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    HeaderAnimatedVisibility(
-                        visible = !showScrolledHeader,
-                        enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                        exit = fadeOut() + scaleOut(targetScale = 0.9f),
-                    ) {
-                        Text(
-                            text = "Playlist",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     HeaderAnimatedVisibility(
                         visible = showScrolledHeader,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
@@ -1104,26 +1121,48 @@ fun PlaylistDetailScreen(
                     }
                 }
 
-                // Translucent Actions Pill (Overflow)
-                Surface(
-                    shape = CadenceRadii.Full,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    Row {
-                        Box {
-                            IconButton(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                    overflowMenuOpen = true
-                                },
-                                modifier = Modifier.size(42.dp),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.MoreVert,
-                                    contentDescription = stringResource(R.string.pd_options_cd),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                // Actions: library state (add when remote) + overflow menu.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (playlist.isYouTubeOnly) {
+                        IconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                viewModel.makeLocal(playlistId)
+                            },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Rounded.BookmarkAdd,
+                                contentDescription = stringResource(R.string.pl_make_local),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = "In your library",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .size(24.dp),
+                        )
+                    }
+                    Box {
+                        IconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                overflowMenuOpen = true
+                            },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Rounded.MoreHoriz,
+                                contentDescription = stringResource(R.string.pd_options_cd),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
 
                         DropdownMenu(
                             expanded = overflowMenuOpen,
@@ -1299,7 +1338,6 @@ fun PlaylistDetailScreen(
                                 },
                             )
                         }
-                    }
                     }
                 }
             }
@@ -1574,15 +1612,15 @@ private fun NativeTrackRow(
     selected: Boolean? = null,
     modifier: Modifier = Modifier,
 ) {
-    // Cadence list-two-line row: flat on the canvas, hairline-divided by the
-    // caller, with the active row washed in 12% primary.
+    // Grouped-card row: hairline-divided by the caller, with the active row
+    // washed in 12% primary.
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CadenceRadii.Sm)
             .background(if (isPlaying) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.size(48.dp)) {

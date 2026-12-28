@@ -103,15 +103,15 @@ fun ShelfFeaturedCard(
                 onSuccess = { imageReady = true },
             )
             Box(Modifier.fillMaxWidth().fillMaxHeight(0.5f).align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)))))
             if (onMenuClick != null) {
                 Box(Modifier.fillMaxWidth().fillMaxHeight(0.34f).align(Alignment.TopCenter)
-                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.62f), Color.Transparent))))
+                    .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.62f), Color.Transparent))))
                 IconButton(
                     onClick = onMenuClick,
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(48.dp),
                 ) {
-                    Icon(Icons.Rounded.MoreVert, "More options for $title", Modifier.size(23.dp), tint = Color.White)
+                    Icon(Icons.Rounded.MoreVert, "More options for $title", Modifier.size(23.dp), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
             if (!caption.isNullOrBlank()) {

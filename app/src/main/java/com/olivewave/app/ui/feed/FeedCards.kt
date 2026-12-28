@@ -432,7 +432,7 @@ internal fun FeedMediaCard(
             if (badgeText != null) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color.Black.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp),
@@ -441,7 +441,7 @@ internal fun FeedMediaCard(
                         badgeText,
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.7.sp),
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                     )
                 }
@@ -500,7 +500,7 @@ internal fun RecentTrackCard(
             if (ago != null) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color.Black.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp),
@@ -509,7 +509,7 @@ internal fun RecentTrackCard(
                         ago,
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.4.sp),
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                     )
                 }
@@ -569,13 +569,13 @@ internal fun ChartTrackCard(
                         .padding(3.dp)
                         .size(24.dp)
                         .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.55f)),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.Rounded.PlayArrow,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(15.dp),
                     )
                 }

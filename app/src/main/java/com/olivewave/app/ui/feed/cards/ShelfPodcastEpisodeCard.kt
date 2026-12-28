@@ -80,7 +80,7 @@ fun ShelfPodcastEpisodeCard(
                 val hasProgress = progressPercentage != null && progressPercentage > 0f
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color.Black.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 8.dp, bottom = if (hasProgress) 10.dp else 8.dp),
@@ -92,7 +92,7 @@ fun ShelfPodcastEpisodeCard(
                             fontWeight = FontWeight.Medium,
                             letterSpacing = 0.sp,
                         ),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
@@ -106,7 +106,7 @@ fun ShelfPodcastEpisodeCard(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(Color.White.copy(alpha = 0.35f)),
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)),
                 ) {
                     Box(
                         modifier = Modifier

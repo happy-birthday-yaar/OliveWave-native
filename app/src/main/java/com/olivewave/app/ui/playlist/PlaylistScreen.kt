@@ -138,7 +138,7 @@ import java.util.Locale
  * capability set, matching the original's playlist.js menu exactly).
  */
 
-private enum class PlaylistFilter(@androidx.annotation.StringRes val labelRes: Int) {
+internal enum class PlaylistFilter(@androidx.annotation.StringRes val labelRes: Int) {
     ALL(R.string.pl_filter_all),
     LIKED(R.string.wave_widget_playlist_liked),
     GENERATED(R.string.pl_filter_generated),
@@ -188,6 +188,9 @@ fun PlaylistScreen(
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf(PlaylistFilter.ALL) }
+    // Mock's "Edit" nav action: enters multi-select mode so plain taps toggle
+    // selection (long-press selection keeps working as before).
+    var editMode by rememberSaveable { mutableStateOf(false) }
     var coverEditorPlaylistId by remember { mutableStateOf<Long?>(null) }
     var coverPickerPlaylistId by remember { mutableStateOf<Long?>(null) }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -232,13 +235,27 @@ fun PlaylistScreen(
                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.pl_delete_selected_cd), tint = MaterialTheme.colorScheme.error)
                         }
                         IconButton(
-                            onClick = { selectedPlaylists = setOf() },
+                            onClick = {
+                                selectedPlaylists = setOf()
+                                editMode = false
+                            },
                             modifier = Modifier.size(40.dp),
                         ) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.pl_clear_selection_cd))
                         }
                     } else {
-                        // Cadence: a 40dp circular icon button on the surface step.
+                        // Mock's iOS-style header: Edit / Done text action, the 40dp
+                        // create-playlist circle, and the listener avatar.
+                        TextButton(
+                            onClick = { editMode = !editMode },
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(
+                                text = if (editMode) stringResource(R.string.common_done) else "Edit",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         Surface(
                             onClick = viewModel::openCreateDialog,
                             shape = CircleShape,
@@ -254,6 +271,10 @@ fun PlaylistScreen(
                                 )
                             }
                         }
+                        com.olivewave.app.ui.home.ProfileAvatar(
+                            avatarUrl = null,
+                            modifier = Modifier.size(44.dp),
+                        )
                     }
                 },
             )
@@ -488,9 +509,13 @@ fun PlaylistScreen(
 
             val effectiveSpotify = if (state.isSpotifySyncEnabled) filteredSpotifyPlaylists else emptyList()
             val downloadedCount by viewModel.downloadedCount.collectAsStateWithLifecycle()
+            // Mock's grouped "Library categories" card owns the Downloads entry on the
+            // unfiltered view; every other view keeps the standalone Downloads row.
+            val showCategoryCard = searchQuery.isBlank() && selectedFilter == PlaylistFilter.ALL &&
+                !editMode && selectedPlaylists.isEmpty()
             // Downloads lives here now (it left the Home/Stats headers): always
             // shown, except while a search for something else is typed.
-            val showDownloadsCard = (searchQuery.isBlank() ||
+            val showDownloadsCard = !showCategoryCard && (searchQuery.isBlank() ||
                 "downloads".contains(searchQuery.trim(), ignoreCase = true)) &&
                 (selectedFilter == PlaylistFilter.ALL || selectedFilter == PlaylistFilter.IMPORTED)
 
@@ -573,6 +598,27 @@ fun PlaylistScreen(
                             }
                         }
 
+                        if (showCategoryCard) {
+                            item(key = "library_categories", contentType = "library_categories") {
+                                LibraryCategoryCard(
+                                    activeFilter = selectedFilter,
+                                    spotifyEnabled = state.isSpotifySyncEnabled,
+                                    downloadedCount = downloadedCount,
+                                    onSelectFilter = { filter ->
+                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                        selectedFilter = filter
+                                    },
+                                    onOpenDownloads = {
+                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                        viewModel.openDownloads()
+                                    },
+                                    modifier = Modifier
+                                        .padding(bottom = 28.dp)
+                                        .staggeredEntrance(0),
+                                )
+                            }
+                        }
+
                         if (recentlyAddedPlaylists.isNotEmpty()) {
                             item(key = "recently_added", contentType = "recently_added") {
                                 Column(
@@ -650,7 +696,7 @@ fun PlaylistScreen(
                                             isPlaying = playbackState.isPlaying,
                                             playbackSource = playbackState.sourceLabel,
                                             onClick = {
-                                                if (selectedPlaylists.isNotEmpty()) {
+                                                if (editMode || selectedPlaylists.isNotEmpty()) {
                                                     selectedPlaylists = if (selectedPlaylists.contains(playlist.id)) selectedPlaylists - playlist.id else selectedPlaylists + playlist.id
                                                 } else {
                                                     onOpenPlaylist(playlist.id)

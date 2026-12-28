@@ -65,9 +65,9 @@ fun PodcastHeroBackground(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to Color.Black.copy(alpha = 0.60f),
-                        0.30f to Color.Black.copy(alpha = 0.35f),
-                        0.60f to Color.Black.copy(alpha = 0.50f),
+                        0.0f to MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.60f),
+                        0.30f to MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f),
+                        0.60f to MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
                         0.85f to bgColor.copy(alpha = 0.85f),
                         1.0f to bgColor,
                     )

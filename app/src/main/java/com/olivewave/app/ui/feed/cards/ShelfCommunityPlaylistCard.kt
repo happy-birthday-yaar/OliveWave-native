@@ -246,7 +246,7 @@ private fun CommunityLoadingRows(height: Dp) {
         Row(Modifier.fillMaxWidth().height(height).drawWithContent {
             drawContent()
             val x = size.width * (phase.value * 2 - 0.5f)
-            drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.045f), Color.Transparent),
+            drawRect(Brush.linearGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f), Color.Transparent),
                 start = Offset(x - size.width / 2, 0f), end = Offset(x, size.height)))
         }.semantics { contentDescription = "Loading playlist preview" }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(4.dp)).background(base))

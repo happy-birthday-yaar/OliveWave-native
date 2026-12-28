@@ -1689,7 +1689,6 @@ internal fun FullPlayer(
                                     lyricsFontScale = lyricsFontScale,
                                     onLyricsFontScaleChange = onSetLyricsFontScale ?: {},
                                     controlsAutoHideSeconds = lyricsButtonsAutoHideSeconds,
-                                    onOpenQueue = { onTabChange(FullPlayerTab.QUEUE) },
                                     controlsVisibleState = lyricsControlsVisible,
                                     onControlsVisibleChange = { lyricsControlsVisible = it },
                                     translationLanguage = translationLanguage,
@@ -1776,12 +1775,6 @@ internal fun FullPlayer(
                                     state,
                                     player,
                                     bottomPadding = tabBottomInset,
-                                    progressState = progressState,
-                                    seekbarStyle = seekbarStyle,
-                                    wavySeekbarEnabled = wavySeekbarEnabled,
-                                    isLiked = isLiked,
-                                    onToggleLiked = onHeartClick,
-                                    onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .nestedScroll(queuePullDown)

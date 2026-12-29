@@ -681,6 +681,7 @@ internal fun SettingsIdentityCard(
     avatarUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badges: List<String> = emptyList(),
 ) {
     val initials = remember(name) {
         name.trim().split(' ', '\t', '\n')
@@ -742,6 +743,31 @@ internal fun SettingsIdentityCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (badges.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        badges.forEach { badge ->
+                            Surface(
+                                shape = CadenceRadii.Full,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ) {
+                                Text(
+                                    badge.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 10.sp,
+                                        letterSpacing = 0.8.sp,
+                                    ),
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                )
+                            }
+                        }
+                    }
+                }
             }
             Icon(
                 Icons.Rounded.ChevronRight,

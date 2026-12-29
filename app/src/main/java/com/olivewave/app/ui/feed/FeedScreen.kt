@@ -1485,8 +1485,9 @@ fun FeedScreen(
                     .onSizeChanged { if (it.height != topBarHeightPx) topBarHeightPx = it.height },
             ) {
             ExpressiveHeader(
-                // Cadence: the home tab leads with its iOS large title.
+                // Cadence: brand eyebrow over the home tab's iOS large title.
                 title = stringResource(R.string.feed_home),
+                eyebrow = stringResource(R.string.app_name),
                 containerColor = if (isPodcastsActive) Color.Transparent else Color.Unspecified,
                 backdrop = if (useFeedGlass) feedBackdrop else null,
                 actions = {

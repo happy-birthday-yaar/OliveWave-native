@@ -446,6 +446,12 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    fun setAutoplaySimilarEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setAutoplaySimilarEnabled(enabled)
+        }
+    }
+
     private val _lyricsState = MutableStateFlow<LyricsUiState>(LyricsUiState.Idle)
     val lyricsState = _lyricsState.asStateFlow()
 

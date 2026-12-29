@@ -557,6 +557,12 @@ fun SettingsScreen(
             if (spotifyConnected) add("Spotify")
         }.joinToString(" \u2022 ").ifBlank { "Local library" }
     }
+    val identityBadges = remember(misc.preferLosslessStreaming, misc.isBitPerfectEnabled) {
+        buildList {
+            if (misc.isBitPerfectEnabled) add("Bit-Perfect")
+            if (misc.preferLosslessStreaming) add("Lossless")
+        }
+    }
 
     // Last.fm web auth (Settings → Integrations): open the auth URL in Custom
     // Tabs the moment SettingsViewModel produces one.
@@ -826,6 +832,7 @@ fun SettingsScreen(
                                 name = identityName,
                                 subtitle = identitySubtitle,
                                 avatarUrl = avatarUrl,
+                                badges = identityBadges,
                                 onClick = { activeTab = SettingsTab.CONNECTORS },
                             )
                         }

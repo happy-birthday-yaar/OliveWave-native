@@ -395,6 +395,8 @@ internal fun FullPlayer(
     canvasGradientBlurEnabled: Boolean = false,
     currentTab: FullPlayerTab,
     onTabChange: (FullPlayerTab) -> Unit,
+    autoplaySimilarEnabled: Boolean = true,
+    onAutoplaySimilarChange: (Boolean) -> Unit = {},
     playerLyrics: Boolean = false,
     onPlayerLyricsChange: (Boolean) -> Unit = {},
     onRetryLyrics: () -> Unit,
@@ -1775,6 +1777,8 @@ internal fun FullPlayer(
                                     state,
                                     player,
                                     bottomPadding = tabBottomInset,
+                                    autoplaySimilarEnabled = autoplaySimilarEnabled,
+                                    onAutoplaySimilarChange = onAutoplaySimilarChange,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .nestedScroll(queuePullDown)

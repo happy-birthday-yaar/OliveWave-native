@@ -353,6 +353,8 @@ internal fun QueuePanel(
     player: MusicPlayer,
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
     modifier: Modifier = Modifier,
+    autoplaySimilarEnabled: Boolean = true,
+    onAutoplaySimilarChange: (Boolean) -> Unit = {},
 ) {
     val isQueueLocked = isQueueLockedState
     val listState = rememberLazyListState()
@@ -914,6 +916,59 @@ internal fun QueuePanel(
                             }
                         }
                     )
+                }
+            }
+            // Cadence Up Next: the existing radio-continuation setting lives here too.
+            item(key = "queue_autoplay", contentType = "autoplay") {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .padding(top = CadenceSpacing.Lg, bottom = CadenceSpacing.Sm),
+                    verticalArrangement = Arrangement.spacedBy(CadenceSpacing.Sm),
+                ) {
+                    Text(
+                        "Autoplay",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Surface(
+                        shape = CadenceRadii.Lg,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = CadenceSpacing.Base, vertical = CadenceSpacing.Md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(CadenceSpacing.Md),
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    stringResource(com.olivewave.app.R.string.set_autoplay_similar_songs),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    stringResource(
+                                        if (autoplaySimilarEnabled) com.olivewave.app.R.string.set_radio_on_sub
+                                        else com.olivewave.app.R.string.set_radio_off_sub,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = autoplaySimilarEnabled,
+                                onCheckedChange = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    onAutoplaySimilarChange(it)
+                                },
+                            )
+                        }
+                    }
                 }
             }
             item { Spacer(Modifier.height(12.dp)) }

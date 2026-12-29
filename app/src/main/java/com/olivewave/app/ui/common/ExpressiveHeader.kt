@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.olivewave.app.ui.theme.Backdrop
 import com.olivewave.app.ui.theme.LocalIsDarkTheme
@@ -102,6 +104,8 @@ fun ExpressiveHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** Optional uppercase brand/section line above the large title (Cadence Home). */
+    eyebrow: String? = null,
     onBack: (() -> Unit)? = null,
     containerColor: Color = Color.Unspecified,
     backdrop: Backdrop? = null,
@@ -208,6 +212,18 @@ fun ExpressiveHeader(
                     }
 
                     Column(Modifier.weight(1f)) {
+                        if (!eyebrow.isNullOrBlank()) {
+                            Text(
+                                eyebrow.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (useGlass) (if (isDark) Color.White.copy(alpha = 0.72f) else Color.Black.copy(alpha = 0.62f))
+                                else MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(1.dp))
+                        }
                         if (titleContent != null) {
                             titleContent()
                         } else {

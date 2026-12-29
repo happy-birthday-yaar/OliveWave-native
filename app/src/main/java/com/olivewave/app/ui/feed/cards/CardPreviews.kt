@@ -42,12 +42,12 @@ private fun PreviewCardArtworkPlaceholder(
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(CardTokens.coverCornerRadius))
-            .background(Color(0xFF282828)),
+            .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            color = Color(0xFFAAAAAA),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall,
         )
     }
@@ -222,7 +222,7 @@ fun CardMixedShelfRowPreview() {
 
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = Color(0xFF1E1E1E),
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.padding(16.dp),
     ) {
         Column(modifier = Modifier.padding(vertical = 16.dp)) {
@@ -230,7 +230,7 @@ fun CardMixedShelfRowPreview() {
                 text = "Darshan's Love Notes",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -354,7 +354,7 @@ fun PopularShowsRowPreview() {
 
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = Color(0xFF1E1E1E),
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.padding(16.dp),
     ) {
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
@@ -369,7 +369,7 @@ fun PopularShowsRowPreview() {
                     text = "Popular shows",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "See all >",

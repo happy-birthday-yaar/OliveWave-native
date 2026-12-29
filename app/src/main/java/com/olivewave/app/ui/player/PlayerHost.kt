@@ -939,6 +939,8 @@ internal fun ExpandedPlayer(
         canvasGradientBlurEnabled = settings.canvasGradientBlurEnabled,
         currentTab = currentTab,
         onTabChange = onTabChange,
+        autoplaySimilarEnabled = settings.autoplaySimilarEnabled,
+        onAutoplaySimilarChange = viewModel::setAutoplaySimilarEnabled,
         playerLyrics = playerLyrics,
         onPlayerLyricsChange = onPlayerLyricsChange,
         onRetryLyrics = onRetryLyrics,

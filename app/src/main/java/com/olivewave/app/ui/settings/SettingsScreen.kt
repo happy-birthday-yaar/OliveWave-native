@@ -563,6 +563,13 @@ fun SettingsScreen(
             if (misc.preferLosslessStreaming) add("Lossless")
         }
     }
+    val identityStatus = remember(misc.isBitPerfectEnabled, misc.preferLosslessStreaming, misc.wifiStreamingQuality) {
+        when {
+            misc.isBitPerfectEnabled -> "Bit-Perfect Output Active"
+            misc.preferLosslessStreaming -> "Hi-Res Lossless Active"
+            else -> "${streamingQualityLabel(misc.wifiStreamingQuality)} Streaming"
+        }
+    }
 
     // Last.fm web auth (Settings → Integrations): open the auth URL in Custom
     // Tabs the moment SettingsViewModel produces one.
@@ -833,8 +840,135 @@ fun SettingsScreen(
                                 subtitle = identitySubtitle,
                                 avatarUrl = avatarUrl,
                                 badges = identityBadges,
+                                statusText = identityStatus,
                                 onClick = { activeTab = SettingsTab.CONNECTORS },
                             )
+                        }
+
+                        // Cadence Account layout: the audio controls people change
+                        // most often sit directly on Settings root, wired to the same
+                        // state and dialogs as the full Audio tab below.
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SectionLabel("Audio & Playback")
+                                val wifiQualitySubtitle = streamingQualityLabel(misc.wifiStreamingQuality)
+                                SettingsGroup(rowCount = 4) { index, position ->
+                                    when (index) {
+                                        0 -> SettingsActionCard(
+                                            icon = Icons.Rounded.GraphicEq,
+                                            iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            title = "Audio Quality",
+                                            subtitle = "$wifiQualitySubtitle \u2022 ${misc.hiResStart.title}",
+                                            trailingText = if (misc.preferLosslessStreaming) "Lossless" else wifiQualitySubtitle,
+                                            onClick = {
+                                                editingCellularQuality = false
+                                                showQualityDialog = true
+                                            },
+                                            position = position,
+                                        )
+                                        1 -> SettingsActionCard(
+                                            icon = Icons.Rounded.HighQuality,
+                                            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            title = stringResource(R.string.set_auto_upgrade_hi_res),
+                                            subtitle = misc.hiResStart.title,
+                                            onClick = { showHiResStartDialog = true },
+                                            position = position,
+                                        )
+                                        2 -> SettingsToggleCard(
+                                            icon = Icons.Rounded.Tune,
+                                            iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            title = stringResource(R.string.settings_bit_perfect),
+                                            subtitle = stringResource(
+                                                if (misc.isBitPerfectEnabled) R.string.settings_bit_perfect_on_detail
+                                                else R.string.settings_bit_perfect_sub,
+                                            ),
+                                            checked = misc.isBitPerfectEnabled,
+                                            onCheckedChange = { enabled ->
+                                                if (enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                                                    pendingEnableBitPerfect = true
+                                                    showBitPerfectDriverDialog = true
+                                                } else {
+                                                    viewModel.setBitPerfectEnabled(enabled)
+                                                }
+                                            },
+                                            position = position,
+                                        )
+                                        else -> SettingsToggleCard(
+                                            icon = QualityGlyphs.Crossfade,
+                                            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            title = stringResource(R.string.settings_crossfade),
+                                            subtitle = if (misc.crossfadeEnabled && misc.isBitPerfectEnabled) {
+                                                textContext.getString(R.string.set_bit_perfect_paused)
+                                            } else if (misc.crossfadeEnabled) {
+                                                textContext.getString(R.string.set_crossfade_time, (misc.crossfadeSeconds).toString())
+                                            } else {
+                                                stringResource(R.string.settings_crossfade_sub)
+                                            },
+                                            checked = misc.crossfadeEnabled,
+                                            onCheckedChange = viewModel::setCrossfadeEnabled,
+                                            position = position,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SectionLabel("Downloads & Storage")
+                                val downloadSizeLabel = downloadTotalBytes?.takeIf { it > 0L }?.let {
+                                    android.text.format.Formatter.formatShortFileSize(textContext, it)
+                                }
+                                SettingsGroup(rowCount = 3) { index, position ->
+                                    when (index) {
+                                        0 -> SettingsActionCard(
+                                            icon = Icons.Rounded.Downloading,
+                                            iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            title = stringResource(R.string.settings_downloads_title),
+                                            subtitle = if (downloadCount > 0) {
+                                                val size = downloadSizeLabel ?: android.text.format.Formatter.formatShortFileSize(textContext, downloadTotalBytes ?: 0L)
+                                                textContext.getString(
+                                                    R.string.settings_downloads_sub,
+                                                    downloadCount,
+                                                    size,
+                                                    misc.downloadFolder,
+                                                )
+                                            } else {
+                                                stringResource(R.string.settings_downloads_empty)
+                                            },
+                                            trailingText = downloadSizeLabel,
+                                            onClick = onOpenDownloads,
+                                            position = position,
+                                        )
+                                        1 -> SettingsToggleCard(
+                                            icon = Icons.Rounded.Lyrics,
+                                            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            title = stringResource(R.string.settings_download_lyrics),
+                                            subtitle = stringResource(
+                                                if (misc.downloadLyrics) R.string.settings_download_lyrics_on else R.string.settings_download_lyrics_off,
+                                            ),
+                                            checked = misc.downloadLyrics,
+                                            onCheckedChange = viewModel::setDownloadLyrics,
+                                            position = position,
+                                        )
+                                        else -> SettingsActionCard(
+                                            icon = Icons.Rounded.FolderOpen,
+                                            iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            title = stringResource(R.string.settings_storage_title),
+                                            subtitle = stringResource(R.string.settings_storage_sub),
+                                            onClick = onOpenStorage,
+                                            position = position,
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         item {

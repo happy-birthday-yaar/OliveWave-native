@@ -40,10 +40,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Gradle
@@ -147,14 +147,11 @@ jobs:
           if-no-files-found: ignore
 
   full-unit-tests:
-    name: Full Unit Test Sweep (report only)
+    name: Full Unit Test Sweep
     if: ${{ !inputs.build_only }}
-    # 186 of the 272 unit test classes are outside the --tests filters of
-    # regression-tests, so a regression in any of them is invisible until a
-    # release build or a user hits it. This job runs all of them and reports
-    # what breaks without gating a PR on a long tail nobody has triaged yet.
-    # Drop continue-on-error once the list is clean.
-    continue-on-error: true
+    # Runs every unit test class in app and core, including the long tail
+    # outside the regression-tests --tests filters. Gating now that the sweep
+    # is clean.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

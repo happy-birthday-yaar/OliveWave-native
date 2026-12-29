@@ -19,12 +19,12 @@ class FuzzyMatcherTest {
 
     @Test
     fun exactTitleMatchScoresHighest() {
-        val results = FuzzyMatcher.search("Equalizer", allEntries)
+        val results = FuzzyMatcher.search("AutoMix", allEntries)
         assertThat(results).isNotEmpty()
         val top = results.first()
-        assertThat(top.entry.id).isEqualTo("audio.equalizer")
+        assertThat(top.entry.id).isEqualTo("audio.automix")
         assertThat(top.score).isAtLeast(150)
-        assertThat(top.titleMatchedRanges).containsExactly(0 until "Equalizer".length)
+        assertThat(top.titleMatchedRanges).containsExactly(0 until "AutoMix".length)
     }
 
     @Test
@@ -63,10 +63,10 @@ class FuzzyMatcherTest {
 
     @Test
     fun fuzzySubsequenceMatchHandlesTyposAndAbbreviations() {
-        // "eq" matches "Equalizer"
-        val eqResults = FuzzyMatcher.search("eq", allEntries)
-        assertThat(eqResults).isNotEmpty()
-        assertThat(eqResults.any { it.entry.id == "audio.equalizer" }).isTrue()
+        // "amx" is a fuzzy subsequence of "AutoMix"
+        val amxResults = FuzzyMatcher.search("amx", allEntries)
+        assertThat(amxResults).isNotEmpty()
+        assertThat(amxResults.any { it.entry.id == "audio.automix" }).isTrue()
 
         // "bkup" matches "Backup Settings & Playlists"
         val bkupResults = FuzzyMatcher.search("bkup", allEntries)

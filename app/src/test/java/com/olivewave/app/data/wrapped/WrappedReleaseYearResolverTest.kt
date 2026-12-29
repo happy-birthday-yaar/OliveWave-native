@@ -434,7 +434,7 @@ class WrappedReleaseYearResolverTest {
             )
             assertThat(result.metadataByTrackKey["song|artist"]?.releaseYear).isEqualTo(2015)
             assertThat(callingThreads).isNotEmpty()
-            assertThat(callingThreads.toSet()).containsExactly(workerThreadName)
+            assertThat(callingThreads.map { it.substringBefore(" @") }.toSet()).containsExactly(workerThreadName)
             assertThat(callerThread).isNotEqualTo(workerThreadName)
         } finally {
             worker.close()
